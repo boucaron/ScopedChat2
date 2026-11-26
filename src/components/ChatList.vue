@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import Markdown from './Markdown.vue'
+import VEditor from './VEditor.vue'
 import type { Session, SessionItem } from '../types'
 
 // The message list. Pure presentational over the reactive session items. Each
@@ -12,8 +13,11 @@ import type { Session, SessionItem } from '../types'
 //   - Each item is a PLAIN <div> with INLINE `borderRadius: '6px'` (Vue serializes
 //     it to `border-radius: 6px`); Quasar components use CSS classes, so this
 //     inline style is the ONLY `[style*="border-radius: 6px"]` match per item.
-//   - Inline edit uses a native <textarea>; content is rendered by the Markdown
-//     helper (synchronous for plain text).
+//   - The inline-edit box renders a <VEditor>, which in the test/jsdom env falls
+//     back to a native <textarea>. That box must be the FIRST <textarea> (it
+//     precedes the footer composer), so `w.find('textarea')` resolves to it; it
+//     carries no "Message" placeholder, so `w.find('textarea[placeholder*="Message"]')`
+//     stays unique to the composer.
 const props = defineProps<{
   session: Session
   editingSeq: number | null
@@ -28,10 +32,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'update:editDraft', value: string): void
 }>()
-
-function onEditInput(e: Event) {
-  emit('update:editDraft', (e.target as HTMLTextAreaElement).value)
-}
 </script>
 
 <template>
@@ -43,7 +43,14 @@ function onEditInput(e: Event) {
       :style="{ borderRadius: '6px' }"
     >
       <div v-if="editingSeq === it.seq" class="msg-edit">
-        <textarea :value="editDraft" @input="onEditInput" rows="3" />
+        <VEditor
+          :value="editDraft"
+          @update:value="emit('update:editDraft', $event)"
+          :busy="false"
+          placeholder="Type to edit…"
+          mountClass="vditor-edit"
+          nativeClass="vditor-edit-native"
+        />
         <div class="msg-actions">
           <button @click="saveEdit(it)">Save</button>
           <button @click="cancelEdit">Cancel</button>

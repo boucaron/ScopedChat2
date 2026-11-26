@@ -149,6 +149,19 @@ button[disabled] {
   font-size: 13px;
   resize: vertical;
 }
+/* Vditor mount node for the inline-edit box (browser build). Native <textarea>
+   fallback (test/jsdom) is styled by the rule above. */
+.msg-edit .vditor-edit {
+  width: 100%;
+  min-height: 60px;
+  padding: 6px;
+  border: 1px solid var(--sc-border);
+  border-radius: 4px;
+  background: var(--sc-input-bg);
+  color: var(--sc-fg);
+  font-size: 13px;
+  resize: vertical;
+}
 .native-list .msg-empty { color: var(--sc-muted); padding: 12px 4px; }
 
 /* --- Composer (footer) --- */
@@ -170,6 +183,18 @@ button[disabled] {
   color: var(--sc-fg);
   font-size: 14px;
   resize: vertical;
+}
+/* Vditor mount node for the footer composer (browser build). Native <textarea>
+   fallback (test/jsdom) is styled by the rule above. Fill the remaining flex
+   space so the editor stretches across the footer row. */
+.vditor-composer-vditor {
+  flex: 1;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1px solid var(--sc-border);
+  border-radius: 4px;
+  background: var(--sc-input-bg);
+  color: var(--sc-fg);
 }
 .send-btn { align-self: stretch; }
 

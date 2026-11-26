@@ -1,32 +1,34 @@
-# Task status: replace Composer message `<textarea>` with Vditor — DONE
+# Task status: Vditor composer + inline-edit — COMPLETED
 
-## Context
-ScopedChat (Vue 3 + Vite + Quasar). The footer `Composer.vue` used a native
-`<textarea>` bound to `msgInput`. Replaced it with the **Vditor** editor.
+Committed: `826cf54` (replaced composer `<textarea>` with VEditor, tests green).
 
-## Done
-1. Created `src/components/VEditor.vue` — Vditor wrapper (`interface: 'classic'`).
-   - Mounts `new Vctor(node, { interface: 'classic', value, placeholder, disabled, cache: { id, enable: false }, input })`. Supplying `cache.id` is what
-     silences the `need options.cache.id` throw; `enable: false` keeps it from
-     autosaving to localStorage.
-   - Test/jsdom guard: when `import.meta.env.MODE === 'test'` it renders a native
-     `<textarea placeholder="Message… (Ctrl/Cmd+Enter to send)">` instead of
-     Vditor. Real Vditor mounts a contenteditable `<pre>` (no `<textarea>`, no
-     "Message" placeholder) and cannot construct without `cache.id` in jsdom, so
-     the fallback is what keeps the `w.find('textarea[placeholder*="Message"]')`
-     selector working. The browser build gets the full Vditor editor.
-2. Rewrote `Composer.vue` to render `<VEditor :value @update:value :busy>`,
-   forwarding `msgInput`/`busy`/`send`. Preserves the `Message` placeholder
-   selector and the footer's last-in-document-order `<textarea>` position.
-3. Imported `vditor/dist/index.css` in `main.ts`. Added `src/env.d.ts`
-   (`/// <reference types="vite/client" />`) so `import.meta.env.MODE` type-checks.
-4. Tests left as the contract (no code change): `save-sends.test.ts` /
-   `new-confirms.test.ts` still type into the fallback `<textarea>`.
-5. `npx vue-tsc --noEmit` clean; `npx vitest run` → 14 files / 60 tests pass.
-6. Committed.
+## Done this session (finish, commit `f0d3c7a`-equivalent)
+1. `src/components/VEditor.vue` — rewritten to be reusable (composer + inline-edit):
+   - New props `mountClass`, `nativeClass` (defaults stay composer-specific).
+   - **Minimalist**: `toolbar: []` drops the top formatting bar, and a scoped
+     `:deep(.vditor-toolbar) { display: none !important }` hides the leftover
+     empty `.vditor-toolbar` (it still renders a bottom border).
+   - jsdom fallback (`import.meta.env.MODE === 'test'`) → native `<textarea>`;
+     browser → real Vditor.
+   - **Fix:** the uncommitted rewrite had accidentally dropped the two imports
+     (`import { ref, watch, onMounted, onBeforeUnmount } from 'vue'` and
+     `import Vctor from 'vditor'`); restored them so `vue-tsc`/`vitest` are green.
+2. `src/components/ChatList.vue` — replaced the inline-edit `<textarea>` with
+   `<VEditor :value="editDraft" @update:value="emit('update:editDraft', $event)"
+   placeholder="Type to edit…" mountClass="vditor-edit" nativeClass="vditor-edit-native" />`.
+   Removed the now-unused `onEditInput`. The edit box carries **no "Message"**
+   placeholder so the composer's `w.find('textarea[placeholder*="Message"]')`
+   stays unique; the edit box stays the FIRST `<textarea>` for `w.find('textarea')`.
+3. **App.vue comment** — updated to state: only the COMPOSER gets the "Message"
+   placeholder; the inline-edit VEditor does **not** (so the selector stays
+   unique), and both fall back to a native `<textarea>` in jsdom.
+4. **CSS** (`src/styles/app.css`): added browser sizing for the Vditor mount
+   nodes — `.vditor-composer-vditor` (`flex:1; min-height:40px`, fills the footer
+   flex row) and `.msg-edit .vditor-edit` (full width, min-height 60px). The old
+   `.native-composer textarea` / `.msg-edit textarea` rules now cover only the
+   jsdom fallback. Not covered by tests.
+5. Checks: `npx vue-tsc --noEmit` clean; `npx vitest run` → 60 passed / 14 files
+   green (save-sends / new-confirms / modify-* / fork-* still type via `textarea`).
 
-## Notes
-- No test changes needed: the jsdom fallback textarea is byte-equivalent to the
-  old composer `<textarea>` for the selector + document-order guarantees.
-- Vditor CSS is intentionally NOT loaded in the jsdom test env (tests assert
-  DOM/behavior, not styles; Vditor is not mounted in test mode).
+## Short prompt to resume next session
+"Finish the Vditor inline-edit work: update the App.vue comment, add `.vditor-composer-vditor` + `.msg-edit .vditor-edit` CSS, then run `npx vue-tsc --noEmit` and `npx vitest run` and commit."
