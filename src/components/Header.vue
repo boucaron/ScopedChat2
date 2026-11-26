@@ -30,12 +30,19 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'update:endpoint', value: string): void
   (e: 'update:model-input', value: string): void
+  (e: 'toggle-settings'): void
 }>()
 
 // Hidden file input for the Import button; clicking the button opens the dialog.
 const fileRef = ref<HTMLInputElement | null>(null)
 function pickImport() {
   fileRef.value?.click()
+}
+
+// Opens the settings dialog (rendered by ControlsRow) that holds the optional
+// request-body toggles, so the header's session bar stays clean.
+function toggleSettings() {
+  emit('toggle-settings')
 }
 
 // Theme toggle: mirrors Quasar's Dark plugin (which toggles the body--dark class
@@ -109,6 +116,13 @@ watch(darkMode, (on) => {
     <button @click="restore">Restore from context</button>
     <button @click="exportAll">Export</button>
     <button class="q-btn" @click="pickImport">Import</button>
+    <button
+      class="q-btn icon-btn settings-gear"
+      type="button"
+      @click="toggleSettings"
+      aria-label="Settings"
+      title="Settings"
+    >⚙</button>
     <input
       ref="fileRef"
       type="file"

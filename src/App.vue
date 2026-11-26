@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, type ComputedRef } from 'vue'
+import { computed, ref, type ComputedRef } from 'vue'
 import { buildMessages, type Msg } from './memory'
 import type { RequestExtra } from './types'
 import { exportAll, importAll, listSessions, setActive } from './store'
@@ -35,6 +35,11 @@ const fk = useFork({
 })
 
 // --- explicit public bindings (no magic spread) -----------------------------
+// --- shared UI state ---
+// The settings dialog open flag lives here (composition root) so both the header
+// gear button (opener) and ControlsRow (dialog body) share a single source.
+const settingsOpen = ref(false)
+
 // Each name is pulled from exactly one composable, so there's no cross-composable
 // shadowing and every unqualified template binding is traceable. The template is
 // byte-identical to before.
@@ -89,6 +94,7 @@ function onFile(e: Event) {
     :restore="restore"
     :export-all="exportAll"
     :on-file="onFile"
+    @toggle-settings="settingsOpen = !settingsOpen"
   />
   <ControlsRow
     :rp-progress="rpProgress"
@@ -99,6 +105,8 @@ function onFile(e: Event) {
     :openai-mode="openaiMode"
     :persist-setting="persistSetting"
     :reset-request-settings="resetRequestSettings"
+    :settings-open="settingsOpen"
+    @update:settings-open="settingsOpen = $event"
     @update:rp-progress="rpProgress = $event"
     @update:ping-input="pingInput = $event"
     @update:use-tools="useTools = $event"
