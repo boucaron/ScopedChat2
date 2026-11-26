@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+dist/
+dist-ssr/
+*.local
+.DS_Store
+
+# Editor / backup files (Emacs volatile-lock, Emacs backup, generic tilde backup)
+.#*
+\#*#
+*~
+*.log
