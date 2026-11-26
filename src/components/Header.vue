@@ -2,22 +2,17 @@
 import { ref, watch } from 'vue'
 import ForkNav from './ForkNav.vue'
 
-// The app header: endpoint / key / model inputs, fork back+forward nav, and the
-// session controls (New / Clear / Fork / Fork selection / Remove / Restore /
-// Import / Export). Pure presentational — every binding forwards to a prop owned
-// by App.vue's composable wiring, so behavior is unchanged from the reference.
+// The app header: fork back+forward nav, and the session controls (New /
+// Clear / Fork / Fork selection / Remove / Restore / Import / Export). The
+// endpoint / key / model inputs moved to the Settings dialog (ControlsRow),
+// which now owns the Connection group. Pure presentational — every binding
+// forwards to a prop owned by App.vue's composable wiring, so behavior is
+// unchanged from the reference.
 // Native elements styled with Quasar's q-* classes (Quasar-as-library skin).
 const props = defineProps<{
-  endpoint: string
-  keyInput: string
-  modelInput: string
   forkMode: boolean
   prevForkSession: () => void
   nextForkSession: () => void
-  onKeyInput: (e: Event) => void
-  clearKey: () => void
-  onModelInput: (e: Event) => void
-  clearModel: () => void
   newNow: () => void
   clearSession: () => void
   fork: (isSel?: boolean) => void
@@ -28,8 +23,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:endpoint', value: string): void
-  (e: 'update:model-input', value: string): void
   (e: 'toggle-settings'): void
 }>()
 
@@ -67,42 +60,6 @@ watch(darkMode, (on) => {
       :aria-checked="darkMode"
       type="button"
     >🌙</button>
-    <input
-      class="q-input native-input"
-      type="text"
-      :value="endpoint"
-      @input="$emit('update:endpoint', ($event.target as HTMLInputElement).value)"
-      placeholder="llama.cpp endpoint (http://host:8080/v1)"
-    />
-    <span class="native-field">
-      <input
-        type="password"
-        :value="keyInput"
-        @input="onKeyInput($event)"
-        placeholder="API key"
-      />
-      <button
-        :disabled="!keyInput"
-        @click="clearKey"
-        aria-label="Clear stored API key"
-        title="Clear stored API key"
-        class="q-btn icon-btn"
-      >×</button>
-    </span>
-    <span class="native-field">
-      <input
-        :value="modelInput"
-        @input="onModelInput($event)"
-        placeholder="model (required)"
-      />
-      <button
-        :disabled="!modelInput"
-        @click="clearModel"
-        aria-label="Clear stored model"
-        title="Clear stored model"
-        class="q-btn icon-btn"
-      >×</button>
-    </span>
     <ForkNav
       :fork-mode="forkMode"
       :prev-fork-session="prevForkSession"

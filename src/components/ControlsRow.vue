@@ -1,11 +1,20 @@
 <script lang="ts" setup>
 
-// Optional request-body toggles, now shown in a settings dialog opened by the
-// header gear button (controlled by the `settingsOpen` prop). Pure presentational
-// — each control forwards its change to the parent's reactive refs (via the
-// update:* emits wired in App.vue) and persists the new value, exactly as the
+// Connection group (endpoint / key / model) moved here from Header.vue, plus the
+// optional request-body toggles, shown in a settings dialog opened by the header
+// gear button (controlled by the `settingsOpen` prop). Pure presentational —
+// each control forwards its change to the parent's reactive refs (via the onXxx
+// / update:* wiring in App.vue) and persists the new value, exactly as the
 // original ControlsRow did. Native elements in a Quasar-skinned dialog.
 const props = defineProps<{
+  endpoint: string
+  keyInput: string
+  modelInput: string
+  onEndpoint: (v: string) => void
+  onKeyInput: (e: Event) => void
+  onModelInput: (e: Event) => void
+  clearKey: () => void
+  clearModel: () => void
   rpProgress: boolean
   pingInput: string
   useTools: boolean
@@ -18,6 +27,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
+  (e: 'update:endpoint', value: string): void
+  (e: 'update:model-input', value: string): void
   (e: 'update:rpProgress', value: boolean): void
   (e: 'update:pingInput', value: string): void
   (e: 'update:useTools', value: boolean): void
@@ -26,6 +37,17 @@ const emit = defineEmits<{
   (e: 'update:openaiMode', value: boolean): void
   (e: 'update:settings-open', value: boolean): void
 }>()
+
+// Connection handlers. onEndpointValue updates the composable endpoint ref directly
+// (its watch persists + normalizes it). onModelInput updates + persists the model,
+// so setModel just forwards to it — exactly as the original Header's model input
+// did (its `update:model-input` emit was declared but never emitted either).
+function onEndpointValue(e: Event) {
+  props.onEndpoint((e.target as HTMLInputElement).value)
+}
+function setModel(e: Event) {
+  props.onModelInput(e)
+}
 
 // Close the dialog after a change so it shuts on interaction.
 function close() {
@@ -87,6 +109,46 @@ function doReset() {
         >✕</button>
       </div>
       <div class="settings-body">
+        <div class="settings-connection">
+          <span class="native-field">
+            <input
+              class="q-input native-input"
+              type="text"
+              :value="endpoint"
+              @input="onEndpointValue"
+              placeholder="llama.cpp endpoint (http://host:8080/v1)"
+            />
+          </span>
+          <span class="native-field">
+            <input
+              type="password"
+              :value="keyInput"
+              @input="onKeyInput($event)"
+              placeholder="API key"
+            />
+            <button
+              :disabled="!keyInput"
+              @click="clearKey"
+              aria-label="Clear stored API key"
+              title="Clear stored API key"
+              class="q-btn icon-btn"
+            >×</button>
+          </span>
+          <span class="native-field">
+            <input
+              :value="modelInput"
+              @input="setModel"
+              placeholder="model (required)"
+            />
+            <button
+              :disabled="!modelInput"
+              @click="clearModel"
+              aria-label="Clear stored model"
+              title="Clear stored model"
+              class="q-btn icon-btn"
+            >×</button>
+          </span>
+        </div>
         <label>
           <input type="checkbox" :checked="openaiMode" @change="setOpenAI" />
           <code>OpenAI mode</code>

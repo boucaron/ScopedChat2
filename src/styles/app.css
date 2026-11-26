@@ -210,6 +210,24 @@ button[disabled] {
   gap: 12px;
 }
 .settings-body label { display: flex; align-items: center; gap: 8px; }
+
+/* --- Connection group (endpoint / key / model) at the top of the dialog --- */
+.settings-connection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--sc-border);
+}
+.settings-connection .native-field {
+  width: 100%;
+}
+.settings-connection .native-field input[type="text"],
+.settings-connection .native-field input[type="password"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .settings-foot {
   padding: 10px 14px;
   border-top: 1px solid var(--sc-border);

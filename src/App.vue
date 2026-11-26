@@ -66,6 +66,11 @@ function onFile(e: Event) {
   }
   r.readAsText(f); (e.target as HTMLInputElement).value = ''
 }
+
+// Endpoint lives in the composable as a ref that persists + normalizes itself
+// via its own watch, so setting `.value` here (in script, where the ref is not
+// auto-unwrapped) is enough to update it — no extra persistence needed.
+function setEndpoint(v: string) { endpoint.value = v }
 </script>
 
 <template>
@@ -75,18 +80,9 @@ function onFile(e: Event) {
        The wrapper is a flex column so the list fills the available height. -->
   <div class="app-shell">
   <Header
-    :endpoint="endpoint"
-    :key-input="keyInput"
-    :model-input="modelInput"
     :fork-mode="forkMode"
     :prev-fork-session="prevForkSession"
     :next-fork-session="nextForkSession"
-    @update:endpoint="endpoint = $event"
-    @update:model-input="modelInput = $event"
-    :on-key-input="onKeyInput"
-    :clear-key="clearKey"
-    :on-model-input="onModelInput"
-    :clear-model="clearModel"
     :new-now="newNow"
     :clear-session="clearSession"
     :fork="fork"
@@ -97,6 +93,14 @@ function onFile(e: Event) {
     @toggle-settings="settingsOpen = !settingsOpen"
   />
   <ControlsRow
+    :endpoint="endpoint"
+    :key-input="keyInput"
+    :model-input="modelInput"
+    :on-endpoint="setEndpoint"
+    :on-key-input="onKeyInput"
+    :on-model-input="onModelInput"
+    :clear-key="clearKey"
+    :clear-model="clearModel"
     :rp-progress="rpProgress"
     :ping-input="pingInput"
     :use-tools="useTools"
