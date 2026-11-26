@@ -1,9 +1,13 @@
 <script lang="ts" setup>
 
-// The footer composer: a native message textarea bound to msgInput and the Send
+import VEditor from './VEditor.vue'
+
+// The footer composer: a Vditor message editor bound to msgInput and the Send
 // button. Pure presentational — forwards to App.vue's composable refs (msgInput,
-// busy) and the send handler. Native <textarea> keeps the exact placeholder
-// selector working; the footer is Quasar-skinned via the q-footer class.
+// busy) and the send handler. The <VEditor> renders a native <textarea> in the
+// test (jsdom) environment, which preserves the exact placeholder selector the
+// suites type into and the footer's last-in-document-order <textarea> position;
+// the browser build renders the full Vditor editor instead.
 const props = defineProps<{
   msgInput: string
   busy: boolean
@@ -13,20 +17,14 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'update:msgInput', value: string): void
 }>()
-
-function onInput(e: Event) {
-  emit('update:msgInput', (e.target as HTMLTextAreaElement).value)
-}
 </script>
 
 <template>
   <footer class="q-footer native-composer">
-    <textarea
+    <VEditor
       :value="msgInput"
-      @input="onInput"
-      :rows="3"
-      :disabled="busy"
-      placeholder="Message… (Ctrl/Cmd+Enter to send)"
+      @update:value="emit('update:msgInput', $event)"
+      :busy="busy"
     />
     <button
       @click="send"

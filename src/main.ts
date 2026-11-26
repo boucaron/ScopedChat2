@@ -3,6 +3,7 @@ import { Quasar, type QuasarPluginOptions } from 'quasar'
 // Base Quasar stylesheet (q-* classes) loaded in the entry. The app's native-
 // element skin (compact, consistent theming) follows so it can override it.
 import 'quasar/dist/quasar.css'
+import 'vditor/dist/index.css'
 import './styles/app.css'
 // font stylesheet + its woff2 are vendored under public/ (served from /
 // via index.html's <link>) because @quasar/extras has NO public .css subpath in

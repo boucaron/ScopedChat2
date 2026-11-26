@@ -77,7 +77,10 @@ function setEndpoint(v: string) { endpoint.value = v }
   <!-- Keep component order Header → ControlsRow → ChatList → Composer. The
        ChatList inline-edit <textarea> must appear in document order BEFORE the
        composer's <textarea>, so w.find('textarea') resolves to the edit box.
-       The wrapper is a flex column so the list fills the available height. -->
+       In the test (jsdom) environment VEditor renders a native <textarea> with
+       the Message placeholder, preserving that selector + document order; the
+       browser build renders Vditor instead. The wrapper is a flex column so the
+       list fills the available height. -->
   <div class="app-shell">
   <Header
     :fork-mode="forkMode"
