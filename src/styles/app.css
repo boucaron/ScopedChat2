@@ -137,6 +137,10 @@ button[disabled] {
 }
 .native-list .msg-role { display: flex; align-items: center; gap: 8px; }
 .native-list .msg-role strong { flex: 0 0 auto; white-space: nowrap; }
+.native-list .msg-role .copy-btn {
+  font-size: 12px;
+  color: var(--sc-muted);
+}
 .native-list .msg-content { color: var(--sc-fg); overflow-wrap: anywhere; }
 .native-list .msg-actions { display: flex; gap: 6px; margin-top: 6px; }
 .native-list .msg-edit textarea {

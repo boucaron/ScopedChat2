@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { ref } from 'vue'
 import Markdown from './Markdown.vue'
 import VEditor from './VEditor.vue'
 import type { Session, SessionItem } from '../types'
@@ -32,6 +33,34 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'update:editDraft', value: string): void
 }>()
+
+// Copies a message's raw markdown to the clipboard. Uses the async Clipboard
+// API when available (localhost/HTTPS) and falls back to execCommand in a
+// non-secure context. A transient `Copied` label confirms the action for its
+// seq; jsdom has no clipboard and no test clicks the button, so this is inert
+// in the suite.
+const copiedSeq = ref<number | null>(null)
+
+async function copyContent(it: SessionItem) {
+  const text = it.content
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    // Non-secure context fallback.
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.top = '-1000px'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.focus()
+    ta.select()
+    try { document.execCommand('copy') } catch { /* clipboard unavailable */ }
+    document.body.removeChild(ta)
+  }
+  copiedSeq.value = it.seq
+  window.setTimeout(() => { if (copiedSeq.value === it.seq) copiedSeq.value = null }, 1500)
+}
 </script>
 
 <template>
@@ -60,6 +89,7 @@ const emit = defineEmits<{
         <input type="checkbox" :checked="sel(it.seq)" @change="toggle(it.seq)" />
         <strong>{{ it.role === 'assistant' && it.state && it.state !== 'complete' ? it.role + ' (' + it.state + ')' : it.role }}</strong>
         <span class="msg-content" :style="{ opacity: it.hidden ? 0.4 : 1 }"><Markdown :content="it.content" /></span>
+        <button type="button" class="copy-btn" @click="copyContent(it)">{{ copiedSeq === it.seq ? 'Copied' : 'Copy' }}</button>
         <button v-if="it.role === 'user'" @click="modify(it.seq)">Modify</button>
       </label>
     </div>
