@@ -1,54 +1,47 @@
-# Task status: Vditor composer + inline-edit — in progress (theme wiring done, commit pending)
+# Task status: Vditor composer + inline-edit — state summary
 
-Committed: `826cf54` (replaced composer `<textarea>` with VEditor, tests green).
+Composer + inline-edit use `src/components/VEditor.vue` (real Vditor in the
+browser, native `<textarea>` fallback under `import.meta.env.MODE === 'test'`).
+The read-only message list renders markdown via `src/components/Markdown.vue`.
+`vue-tsc --noEmit` clean; `vitest run` → 60 passed / 14 files throughout.
 
-## Done this session (finish, commit `f0d3c7a`-equivalent)
-1. `src/components/VEditor.vue` — rewritten to be reusable (composer + inline-edit):
-   - New props `mountClass`, `nativeClass` (defaults stay composer-specific).
-   - **Minimalist**: `toolbar: []` drops the top formatting bar, and a scoped
-     `:deep(.vditor-toolbar) { display: none !important }` hides the leftover
-     empty `.vditor-toolbar` (it still renders a bottom border).
-   - jsdom fallback (`import.meta.env.MODE === 'test'`) → native `<textarea>`;
-     browser → real Vditor.
-   - **Fix:** the uncommitted rewrite had accidentally dropped the two imports
-     (`import { ref, watch, onMounted, onBeforeUnmount } from 'vue'` and
-     `import Vctor from 'vditor'`); restored them so `vue-tsc`/`vitest` are green.
-2. `src/components/ChatList.vue` — replaced the inline-edit `<textarea>` with
-   `<VEditor :value="editDraft" @update:value="emit('update:editDraft', $event)"
-   placeholder="Type to edit…" mountClass="vditor-edit" nativeClass="vditor-edit-native" />`.
-   Removed the now-unused `onEditInput`. The edit box carries **no "Message"**
-   placeholder so the composer's `w.find('textarea[placeholder*="Message"]')`
-   stays unique; the edit box stays the FIRST `<textarea>` for `w.find('textarea')`.
-3. **App.vue comment** — updated to state: only the COMPOSER gets the "Message"
-   placeholder; the inline-edit VEditor does **not** (so the selector stays
-   unique), and both fall back to a native `<textarea>` in jsdom.
-4. **CSS** (`src/styles/app.css`): added browser sizing for the Vditor mount
-   nodes — `.vditor-composer-vditor` (`flex:1; min-height:40px`, fills the footer
-   flex row) and `.msg-edit .vditor-edit` (full width, min-height 60px). The old
-   `.native-composer textarea` / `.msg-edit textarea` rules now cover only the
-   jsdom fallback. Not covered by tests.
-5. Checks: `npx vue-tsc --noEmit` clean; `npx vitest run` → 60 passed / 14 files
-   green (save-sends / new-confirms / modify-* / fork-* still type via `textarea`).
+## Done
+1. **Drop viditor day/night theme wiring** (`649da4f`, `VEditor.vue`) — removed
+   the `isDark()` helper, the `darkObserver` MutationObserver toggling
+   `vditor--dark`, and the `theme: 'dark'/'classic'` option. Viditor now renders
+   its own default; app dark-mode (`body--dark`) sync for the EDITOR is deferred.
+2. **Cursor jump fix** (`2bbb40e`, `VEditor.vue`) — the composer/inline-edit
+   binding looped `input` → parent value update → `editor.setValue()`, which
+   re-rendered the contenteditable and reset the caret on every keystroke. Added
+   a `fromUser` guard set true during the `input` emit and cleared on
+   `nextTick`, so `setValue` only runs for external value changes. Both editors
+   share this fix.
+3. **Read-only rendering** (`131a0f0`, `Markdown.vue`) — the read-only message
+   list renders markdown through viditor's own `md2html` converter (was: bare
+   `<span v-html>`). Plain text still renders synchronously in a `<span>`
+   (unchanged test contract — no test content is markdown, so the async path is
+   never hit in the suite); markdown renders in a `.vditor-reset` div.
 
-## Dark / day theme for the Vditor editor (footer + inline-edit)
-6. `src/components/VEditor.vue` — the app's dark mode lives only in the
-   `body--dark` class on `<body>` (Quasar's Dark plugin); viditor instead keys
-   its dark palette off a `vditor--dark` class on its root element (`setTheme`
-   reacts to `options.theme === 'dark'`). Wired the editor to the app's theme:
-   - resolve `isDark = document.body.classList.contains('body--dark')` and pass
-     `theme: isDark() ? 'dark' : 'classic'` at mount, so the editor shows the
-     correct day (classic) or night (`vditor--dark`) palette.
-   - a `MutationObserver` on `document.body` toggles the `vditor--dark` class on
-     the viditor root (the `.vditor` child of the mount node) live, so toggling
-     dark mode re-skins the editor without a re-mount. Observer disconnected in
-     `onBeforeUnmount`.
-   - Access the root via `mountNode.value.querySelector('.vditor')` (the default
-     `Vctor` instance type does not expose `.element`).
-   - The mount-node CSS already keys off the app's `--sc-*` vars (which swap with
-     `body--dark`), so it stays consistent; viditor's inner root covers it.
-   This applies to BOTH editors since they share VEditor.
+## Known issue (todo)
+- Read-only markdown does **not** match the app theme. The standalone
+  `.vditor-reset` div in `Markdown.vue` inherits viditor's own CSS, which
+  hardcodes light-mode colors (`--textarea-text-color: #24292e`,
+  `--blockquote-text-color: #5f6368`, `--border-color: #d1d5da`, …) that are
+  **undefined** on our div (no `.vditor` root defines them → fallbacks apply).
+  Result: text is `#24292e` regardless of `--sc-fg`, and it is broken in dark
+  mode (dark text on a dark background). Fix path: style the read-only surface
+  with the app's own `--sc-*` vars under a non-viditor class (rename
+  `vditor-reset` → e.g. `md-content` in `Markdown.vue` so viditor's hardcoded
+  rules don't leak, then add scoped `.md-content` CSS for headings / code /
+  `pre` / `blockquote` / lists / tables / links / hr, all keyed off
+  `--sc-fg` / `--sc-muted` / `--sc-border` / `--sc-accent` — dark mode falls
+  out automatically since those vars flip under `body.body--dark`). Keep the
+  synchronous plain-text `<span>` path untouched (test contract).
 
 ## Short prompt to resume next session
-"Apply dark/day style correctly on the Vditor footer editor (match body--dark), run vue-tsc + vitest, commit."
-
-Checks: vue-tsc clean, vitest 60/60 green.
+"Fix the read-only message rendering in Markdown.vue so it matches the app
+theme: rename the `.vditor-reset` wrapper to a non-viditor class (e.g.
+`md-content`), then add app.css rules scoped to that class styling headings,
+code/pre, blockquote, lists, tables and links using the app --sc-* vars
+(--sc-fg/--sc-muted/--sc-border/--sc-accent), so it also works in dark mode.
+Do not change the synchronous plain-text <span> path. Run vue-tsc + vitest."

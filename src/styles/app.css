@@ -162,7 +162,58 @@ button[disabled] {
   font-size: 13px;
   resize: vertical;
 }
-.native-list .msg-empty { color: var(--sc-muted); padding: 12px 4px; }
+.native-list .msg-empty { color: var(--sc-muted); padding: 12px 4px }
+
+/* --- Read-only Markdown rendering (Markdown.vue + VEditor read-only) ---
+     The read-only message mounts the SAME Vditor instance as the edit box
+     (classic interface, `disabled`). The editor root carries its own CSS
+     (vditor/dist/index.css) with a `.vditor-reset` surface; the app vars below
+     key its text/accent to the theme (dark mode falls out via body.body--dark).
+     The composer's flex/border styling must not leak into the message surface. */
+.vditor-readonly {
+  color: var(--sc-fg);
+  overflow-wrap: anywhere;
+}
+/* Present as a text block rather than a bordered editor card. */
+.vditor-readonly .vditor {
+  border: none;
+  background: transparent;
+  padding: 0;
+  min-height: 1em;
+}
+.vditor-readonly .vditor-toolbar {
+  display: none;
+}
+.vditor-readonly .vditor-reset h1,
+.vditor-readonly .vditor-reset h2,
+.vditor-readonly .vditor-reset h3 {
+  margin: 12px 0 8px;
+  font-weight: 600;
+}
+.vditor-readonly .vditor-reset code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--sc-border);
+}
+.vditor-readonly .vditor-reset pre {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--sc-border);
+  border-radius: 6px;
+}
+.vditor-readonly .vditor-reset blockquote {
+  padding: 4px 12px;
+  border-left: 3px solid var(--sc-border);
+  color: var(--sc-muted);
+}
+.vditor-readonly .vditor-reset a {
+  color: var(--sc-accent);
+  text-decoration: none;
+}
+.vditor-readonly .vditor-reset a:hover {
+  text-decoration: underline;
+}
 
 /* --- Composer (footer) --- */
 .native-composer {

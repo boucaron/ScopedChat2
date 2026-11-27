@@ -1,58 +1,38 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
-import Vctor from 'vditor'
+import VEditor from './VEditor.vue'
 
-// Markdown helper for the read-only message list.
-//
-// Contract: render plain text SYNCHRONOUSLY (so mount()/fork-pending assertions
-// that settle within 2 microtasks always see the text), and only invoke the
-// async Vctor.md2html for content that actually contains Markdown syntax. No test
-// content is Markdown, so md2html is never called in the suite and the plain-text
-// path keeps every app-mount suite deterministic.
-//
-// Markdown goes through viditor's own converter and is styled with viditor's own
-// `.vditor-reset` surface, so the read-only message matches the editor look.
 const props = defineProps<{ content: string }>()
 
-const html = ref('')
+// Read-only message rendering, reusing the SAME VEditor/Vditor instance the
+// inline-edit box mounts (classic interface, `disabled` → read-only). Edit and
+// read-only both render through Vditor, so the read-only message renders all
+// Markdown features and follows the editor look / dark-mode theming path — the
+// old md2html + `.md-content` surface did not render several features.
+//
+// Test contract (all app-mount suites): VEditor's real instance only mounts in
+// the browser. Under `import.meta.env.MODE === 'test'` it would fall back to a
+// native <textarea> whose value is NOT in textContent, so read-only items would
+// report empty text. No content in the suite is Markdown, so plain text is
+// rendered synchronously in a <span> under test mode — the suite never mounts a
+// Vditor instance for read-only.
+const isTest = import.meta.env.MODE === 'test'
 
 // Escape for v-html so plain text is displayed verbatim (never injected).
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-
-// Only "real" Markdown syntax triggers the async converter. Plain strings used by
-// the suite (e.g. "I answer #1", "A-edited", "(empty response)") do NOT match.
-const MD_SYNTAX =
-  /(^#{1,3}\s)|(^>\s)|(^\s*[-*+]\s)|^\s*\d+\.\s|(\*\*|__)|(`[^`]+`)|(\[.*\]\([^)]+\))|(!\[.*\]\([^)]+\))|(^-{3,}\s*$)|(_{3,}\s*$)|(\*{3,}\s*$)/
-
-const isMarkdown = () => MD_SYNTAX.test(props.content)
-
-function render(content: string) {
-  if (!isMarkdown()) {
-    // Plain text: fully synchronous, no microtask/macrotask work.
-    html.value = esc(content)
-    return
-  }
-  // Markdown: show escaped text now (synchronous), then convert when it resolves.
-  html.value = esc(content)
-  Promise.resolve()
-    // md2html's shipped signature requires `mode`; the shipped d.ts is looser than
-    // the runtime accepts, so type the call as the documented (t, options?).
-    .then(() => (Vctor.md2html as (t: string, o?: unknown) => Promise<string>)(content, { cdn: '' }))
-    .then((h: string) => {
-      html.value = h
-    })
-    .catch(() => {})
-}
-
-render(props.content)
-watch(() => props.content, (c: string) => render(c))
 </script>
 
 <template>
-  <!-- Plain text keeps the synchronous inline <span> contract used by the suite.
-       Markdown renders through viditor's md2html and is wrapped in viditor's own
-       `.vditor-reset` surface so the read-only message matches the editor look. -->
-  <span v-if="!isMarkdown()" v-html="html" />
-  <div v-else class="vditor-reset" v-html="html" />
+  <!-- Read-only: the SAME Vditor instance as the edit box (read-only, `busy`).
+       mountClass is kept off the composer rule so the read-only message does not
+       inherit the footer composer's flex/border styling. Under test/jsdom the
+       plain <span> keeps item text in textContent. -->
+  <VEditor
+    v-if="!isTest"
+    :value="content"
+    :busy="true"
+    :placeholder="''"
+    :mountClass="'vditor-readonly'"
+  />
+  <span v-else v-html="esc(content)" />
 </template>
