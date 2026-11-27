@@ -14,6 +14,7 @@
   --sc-page-bg: #f7f7f8;
   --sc-item-bg: #ffffff;
   --sc-fg: #1a1a1a;
+  --sc-blockquote-fg: #5f6368;
   --sc-muted: #7a7a7a;
   --sc-border: #dddddd;
   --sc-input-bg: #ffffff;
@@ -27,6 +28,7 @@ body.body--dark {
   --sc-page-bg: #161618;
   --sc-item-bg: #222226;
   --sc-fg: #ececec;
+  --sc-blockquote-fg: #9aa0a6;
   --sc-muted: #9a9a9a;
   --sc-border: #3a3a42;
   --sc-input-bg: #2c2c32;
@@ -203,10 +205,17 @@ button[disabled] {
    viditor's .vditor / .vditor--dark declarations) so the editor's text
    foreground matches every other input. --sc-fg already flips with body--dark,
    so a single declaration covers day and dark. The inner .vditor root carries
-   no own background, so the mount node's --sc-input-bg shows as the fill. */
+   no own background, so the mount node's --sc-input-bg shows as the fill.
+   Blockquote text uses viditor's --blockquote-text-color (#5f6368 light /
+   #9aa0a6 dark), which would drift from the app too; override it with the
+   same --sc-blockquote-fg so it stays in the app's foreground ladder. The bare
+   .vditor selector also catches the content-theme (dark) root the mount-only
+   rules miss.
 .vditor-composer-vditor .vditor,
+.vditor,
 .msg-edit .vditor-edit .vditor {
   --textarea-text-color: var(--sc-fg);
+  --blockquote-text-color: var(--sc-blockquote-fg);
 }
 .send-btn { align-self: stretch; }
 
