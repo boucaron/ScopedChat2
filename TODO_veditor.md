@@ -1,4 +1,4 @@
-# Task status: Vditor composer + inline-edit — COMPLETE (all checks green)
+# Task status: Vditor composer + inline-edit — in progress (theme wiring done, commit pending)
 
 Committed: `826cf54` (replaced composer `<textarea>` with VEditor, tests green).
 
@@ -47,20 +47,8 @@ Committed: `826cf54` (replaced composer `<textarea>` with VEditor, tests green).
    - The mount-node CSS already keys off the app's `--sc-*` vars (which swap with
      `body--dark`), so it stays consistent; viditor's inner root covers it.
    This applies to BOTH editors since they share VEditor.
-7. **Text foreground color match** (`src/styles/app.css`) — the live editing
-   surface `.vditor-sv` sets `color: var(--textarea-text-color)` (viditor's own
-   `#24292e` / `#d1d5da`), NOT the app's `--sc-fg`, so its text drifted from
-   every other input in both modes. Override scoped to our mount nodes:
-   ```
-   .vditor-composer-vditor .vditor,
-   .msg-edit .vditor-edit .vditor { --textarea-text-color: var(--sc-fg); }
-   ```
-   Specificity (0,2,0) beats viditor's `.vditor` / `.vditor--dark` (0,1,0),
-   and `--sc-fg` flips with `body--dark`, so one declaration matches in day AND
-   dark. The inner `.vditor` root has no own background, so the mount node's
-   `--sc-input-bg` shows as the fill.
-
-Checks: vue-tsc clean; vitest 60/60 green (14 files). Working tree clean.
 
 ## Short prompt to resume next session
-"Finish the Vditor inline-edit work: update the App.vue comment, add .vditor-composer-vditor + .msg-edit .vditor-edit CSS, then run `npx vue-tsc --noEmit` and `npx vitest run` and commit."
+"Apply dark/day style correctly on the Vditor footer editor (match body--dark), run vue-tsc + vitest, commit."
+
+Checks: vue-tsc clean, vitest 60/60 green.

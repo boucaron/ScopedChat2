@@ -196,18 +196,6 @@ button[disabled] {
   background: var(--sc-input-bg);
   color: var(--sc-fg);
 }
-
-/* Viditor keys its text color off its own --textarea-text-color
-   (#24292e light / #d1d5da dark), which would drift from the app's --sc-fg in
-   both modes. Override it (scoped to our mount nodes, so specificity beats
-   viditor's .vditor / .vditor--dark declarations) so the editor's text
-   foreground matches every other input. --sc-fg already flips with body--dark,
-   so a single declaration covers day and dark. The inner .vditor root carries
-   no own background, so the mount node's --sc-input-bg shows as the fill. */
-.vditor-composer-vditor .vditor,
-.msg-edit .vditor-edit .vditor {
-  --textarea-text-color: var(--sc-fg);
-}
 .send-btn { align-self: stretch; }
 
 /* --- Settings dialog (opened by the header gear button) --- */
