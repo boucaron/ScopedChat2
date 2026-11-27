@@ -36,7 +36,14 @@ const nativeClass = props.nativeClass ?? 'vditor-composer-native'
 const isTest = import.meta.env.MODE === 'test'
 
 let editor: InstanceType<typeof Vctor> | null = null
+let darkObserver: MutationObserver | null = null
 const mountNode = ref<HTMLElement | null>(null)
+
+// Viditor applies its dark palette by adding the `vditor--dark` class to its
+// root element (see setTheme in the viditor build). The app drives dark mode
+// via the `body--dark` class set by Quasar's Dark plugin, so resolve the theme
+// from there and keep it in sync when the user toggles dark mode.
+const isDark = () => document.body.classList.contains('body--dark')
 
 function mountVditor() {
   if (isTest || editor || !mountNode.value) return
@@ -48,9 +55,21 @@ function mountVditor() {
     placeholder,
     disabled: props.busy,
     toolbar: [],
+    // 'dark'/'classic' toggles viditor's `vditor--dark` class to match the app.
+    theme: isDark() ? 'dark' : 'classic',
     cache: { id: 'scopechat-composer', enable: false },
     input: (md: string) => emit('update:value', md),
   } as any)
+
+  // Keep the theme in sync with the app's dark mode (body--dark toggled by
+  // Quasar's Dark plugin). Toggling viditor's class directly avoids a re-mount;
+  // the viditor root element is the `.vditor` child of the mount node.
+  darkObserver = new MutationObserver(() => {
+    const root = mountNode.value?.querySelector('.vditor')
+    if (!root) return
+    root.classList.toggle('vditor--dark', isDark())
+  })
+  darkObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] })
 }
 
 function onInput(e: Event) {
@@ -67,6 +86,8 @@ onMounted(mountVditor)
 onBeforeUnmount(() => {
   editor?.destroy()
   editor = null
+  darkObserver?.disconnect()
+  darkObserver = null
 })
 </script>
 

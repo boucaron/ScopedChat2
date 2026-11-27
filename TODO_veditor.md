@@ -1,4 +1,4 @@
-# Task status: Vditor composer + inline-edit — COMPLETED
+# Task status: Vditor composer + inline-edit — in progress (theme wiring done, commit pending)
 
 Committed: `826cf54` (replaced composer `<textarea>` with VEditor, tests green).
 
@@ -30,5 +30,25 @@ Committed: `826cf54` (replaced composer `<textarea>` with VEditor, tests green).
 5. Checks: `npx vue-tsc --noEmit` clean; `npx vitest run` → 60 passed / 14 files
    green (save-sends / new-confirms / modify-* / fork-* still type via `textarea`).
 
+## Dark / day theme for the Vditor editor (footer + inline-edit)
+6. `src/components/VEditor.vue` — the app's dark mode lives only in the
+   `body--dark` class on `<body>` (Quasar's Dark plugin); viditor instead keys
+   its dark palette off a `vditor--dark` class on its root element (`setTheme`
+   reacts to `options.theme === 'dark'`). Wired the editor to the app's theme:
+   - resolve `isDark = document.body.classList.contains('body--dark')` and pass
+     `theme: isDark() ? 'dark' : 'classic'` at mount, so the editor shows the
+     correct day (classic) or night (`vditor--dark`) palette.
+   - a `MutationObserver` on `document.body` toggles the `vditor--dark` class on
+     the viditor root (the `.vditor` child of the mount node) live, so toggling
+     dark mode re-skins the editor without a re-mount. Observer disconnected in
+     `onBeforeUnmount`.
+   - Access the root via `mountNode.value.querySelector('.vditor')` (the default
+     `Vctor` instance type does not expose `.element`).
+   - The mount-node CSS already keys off the app's `--sc-*` vars (which swap with
+     `body--dark`), so it stays consistent; viditor's inner root covers it.
+   This applies to BOTH editors since they share VEditor.
+
 ## Short prompt to resume next session
-"Finish the Vditor inline-edit work: update the App.vue comment, add `.vditor-composer-vditor` + `.msg-edit .vditor-edit` CSS, then run `npx vue-tsc --noEmit` and `npx vitest run` and commit."
+"Apply dark/day style correctly on the Vditor footer editor (match body--dark), run vue-tsc + vitest, commit."
+
+Checks: vue-tsc clean, vitest 60/60 green.
