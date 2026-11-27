@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Vctor from 'vditor'
 
 // Generic Vditor-backed text editor, used by:
@@ -36,6 +36,10 @@ const nativeClass = props.nativeClass ?? 'vditor-composer-native'
 const isTest = import.meta.env.MODE === 'test'
 
 let editor: InstanceType<typeof Vctor> | null = null
+// Guards against the value-sync loop: user typing -> input -> parent updates
+// value -> setValue re-renders and resets the caret. Set true while emitting a
+// user keystroke, cleared after the next tick so only external changes re-run.
+let fromUser = false
 const mountNode = ref<HTMLElement | null>(null)
 
 function mountVditor() {
@@ -49,16 +53,22 @@ function mountVditor() {
     disabled: props.busy,
     toolbar: [],
     cache: { id: 'scopechat-composer', enable: false },
-    input: (md: string) => emit('update:value', md),
+    input: (md: string) => {
+      fromUser = true
+      emit('update:value', md)
+      nextTick(() => { fromUser = false })
+    },
   } as any)
-
 }
 
 function onInput(e: Event) {
   emit('update:value', (e.target as HTMLTextAreaElement).value)
 }
 
-watch(() => props.value, (v) => { if (editor) editor.setValue(v) })
+// Only push external value changes back into the editor. Skipping updates that
+// originate from the user's own typing avoids setValue re-rendering on every
+// keystroke, which would reset the caret (cursor jumps while typing).
+watch(() => props.value, (v) => { if (editor && !fromUser) editor.setValue(v) })
 watch(() => props.busy, (b) => {
   if (!editor) return
   b ? editor.disabled() : editor.enable()
