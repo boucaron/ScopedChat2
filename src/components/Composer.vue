@@ -1,13 +1,17 @@
 <script lang="ts" setup>
 
 import VEditor from './VEditor.vue'
+import { useAppLocale } from '../i18n/app'
 
 // The footer composer: a Vditor message editor bound to msgInput and the Send
 // button. Pure presentational — forwards to App.vue's composable refs (msgInput,
 // busy) and the send handler. The <VEditor> renders a native <textarea> in the
 // test (jsdom) environment, which preserves the exact placeholder selector the
 // suites type into and the footer's last-in-document-order <textarea> position;
-// the browser build renders the full Vditor editor instead.
+// the browser build renders the full Vditor editor instead. The Send button
+// label is localized; en_US keeps the default test locale's label as "Send".
+const { t } = useAppLocale()
+
 const props = defineProps<{
   msgInput: string
   busy: boolean
@@ -29,8 +33,8 @@ const emit = defineEmits<{
     <button
       @click="send"
       :disabled="busy || !msgInput.trim()"
-      aria-label="Send"
+      :aria-label="t('send')"
       class="q-btn send-btn"
-    >{{ busy ? '…' : 'Send' }}</button>
+    >{{ busy ? '…' : t('send') }}</button>
   </footer>
 </template>

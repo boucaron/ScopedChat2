@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import Markdown from './Markdown.vue'
 import VEditor from './VEditor.vue'
+import { useAppLocale } from '../i18n/app'
 import type { Session, SessionItem } from '../types'
 
 // The message list. Pure presentational over the reactive session items. Each
@@ -34,6 +35,8 @@ const emit = defineEmits<{
   (e: 'update:editDraft', value: string): void
 }>()
 
+const { t } = useAppLocale()
+
 // Copies a message's raw markdown to the clipboard. Uses the async Clipboard
 // API when available (localhost/HTTPS) and falls back to execCommand in a
 // non-secure context. A transient `Copied` label confirms the action for its
@@ -41,8 +44,7 @@ const emit = defineEmits<{
 // in the suite.
 const copiedSeq = ref<number | null>(null)
 
-async function copyContent(it: SessionItem) {
-  const text = it.content
+async function copyContent(text: string, seq?: number) {
   try {
     await navigator.clipboard.writeText(text)
   } catch {
@@ -58,8 +60,10 @@ async function copyContent(it: SessionItem) {
     try { document.execCommand('copy') } catch { /* clipboard unavailable */ }
     document.body.removeChild(ta)
   }
-  copiedSeq.value = it.seq
-  window.setTimeout(() => { if (copiedSeq.value === it.seq) copiedSeq.value = null }, 1500)
+  if (seq != null) {
+    copiedSeq.value = seq
+    window.setTimeout(() => { if (copiedSeq.value === seq) copiedSeq.value = null }, 1500)
+  }
 }
 </script>
 
@@ -76,23 +80,26 @@ async function copyContent(it: SessionItem) {
           :value="editDraft"
           @update:value="emit('update:editDraft', $event)"
           :busy="false"
-          placeholder="Type to edit…"
+          :placeholder="t('editPlaceholder')"
           mountClass="vditor-edit"
           nativeClass="vditor-edit-native"
         />
-        <div class="msg-actions">
-          <button @click="saveEdit(it)">Save</button>
-          <button @click="cancelEdit">Cancel</button>
+        <div class="q-toolbar msg-actions">
+          <button @click="copyContent(editDraft, it.seq)">{{ t('copy') }}</button>
+          <button @click="saveEdit(it)">{{ t('save') }}</button>
+          <button @click="cancelEdit">{{ t('cancel') }}</button>
         </div>
       </div>
       <label v-else class="msg-role">
         <input type="checkbox" :checked="sel(it.seq)" @change="toggle(it.seq)" />
         <strong>{{ it.role === 'assistant' && it.state && it.state !== 'complete' ? it.role + ' (' + it.state + ')' : it.role }}</strong>
         <span class="msg-content" :style="{ opacity: it.hidden ? 0.4 : 1 }"><Markdown :content="it.content" /></span>
-        <button type="button" class="copy-btn" @click="copyContent(it)">{{ copiedSeq === it.seq ? 'Copied' : 'Copy' }}</button>
-        <button v-if="it.role === 'user'" @click="modify(it.seq)">Modify</button>
+        <div class="q-toolbar msg-actions">
+          <button type="button" class="copy-btn" @click="copyContent(it.content, it.seq)">{{ copiedSeq === it.seq ? t('copied') : t('copy') }}</button>
+          <button v-if="it.role === 'user'" @click="modify(it.seq)">Modify</button>
+        </div>
       </label>
     </div>
-    <div v-if="!session.items.length" class="msg-empty">No messages yet.</div>
+    <div v-if="!session.items.length" class="msg-empty">{{ t('noMessagesYet') }}</div>
   </div>
 </template>

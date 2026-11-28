@@ -5,7 +5,12 @@
 // gear button (controlled by the `settingsOpen` prop). Pure presentational —
 // each control forwards its change to the parent's reactive refs (via the onXxx
 // / update:* wiring in App.vue) and persists the new value, exactly as the
-// original ControlsRow did. Native elements in a Quasar-skinned dialog.
+// original ControlsRow did. Native elements in a Quasar-skinned dialog. All
+// visible labels are localized via the shared app locale.
+import { useAppLocale } from '../i18n/app'
+
+const { t } = useAppLocale()
+
 const props = defineProps<{
   endpoint: string
   keyInput: string
@@ -99,13 +104,13 @@ function doReset() {
   <div v-if="settingsOpen" class="settings-backdrop" @click="close">
     <div class="settings-dialog" @click.stop>
       <div class="settings-head">
-        <span>Settings</span>
+        <span>{{ t('settings') }}</span>
         <button
           type="button"
           class="q-btn icon-btn"
           @click="close"
-          aria-label="Close settings"
-          title="Close settings"
+          :aria-label="t('closeSettings')"
+          :title="t('closeSettings')"
         >✕</button>
       </div>
       <div class="settings-body">
@@ -116,7 +121,7 @@ function doReset() {
               type="text"
               :value="endpoint"
               @input="onEndpointValue"
-              placeholder="llama.cpp endpoint (http://host:8080/v1)"
+              :placeholder="t('endpoint')"
             />
           </span>
           <span class="native-field">
@@ -124,13 +129,13 @@ function doReset() {
               type="password"
               :value="keyInput"
               @input="onKeyInput($event)"
-              placeholder="API key"
+              :placeholder="t('apiKey')"
             />
             <button
               :disabled="!keyInput"
               @click="clearKey"
-              aria-label="Clear stored API key"
-              title="Clear stored API key"
+              :aria-label="t('clearApiKey')"
+              :title="t('clearApiKey')"
               class="q-btn icon-btn"
             >×</button>
           </span>
@@ -138,44 +143,44 @@ function doReset() {
             <input
               :value="modelInput"
               @input="setModel"
-              placeholder="model (required)"
+              :placeholder="t('model')"
             />
             <button
               :disabled="!modelInput"
               @click="clearModel"
-              aria-label="Clear stored model"
-              title="Clear stored model"
+              :aria-label="t('clearModel')"
+              :title="t('clearModel')"
               class="q-btn icon-btn"
             >×</button>
           </span>
         </div>
         <label>
           <input type="checkbox" :checked="openaiMode" @change="setOpenAI" />
-          <code>OpenAI mode</code>
+          <code>{{ t('openaiMode') }}</code>
         </label>
         <label>
           <input type="checkbox" :checked="rpProgress" @change="setRp" />
-          <code>return_progress</code>
+          <code>{{ t('returnProgress') }}</code>
         </label>
         <label>
-          sse_ping_interval
+          {{ t('ssePingInterval') }}
           <input type="number" min="0" step="1" :value="pingInput" @input="setPing" style="width:56px" />
         </label>
         <label>
           <input type="checkbox" :checked="useTools" @change="setUseTools" />
-          tools
+          {{ t('tools') }}
         </label>
         <label>
           <input type="checkbox" :checked="toolsTime" @change="setToolsTime" />
-          get_datetime
+          {{ t('getDatetime') }}
         </label>
         <label>
           <input type="checkbox" :checked="toolsInfo" @change="setToolsInfo" />
-          get_info
+          {{ t('getInfo') }}
         </label>
       </div>
       <div class="settings-foot">
-        <button type="button" class="q-btn" @click="doReset">Reset settings</button>
+        <button type="button" class="q-btn" @click="doReset">{{ t('resetSettings') }}</button>
       </div>
     </div>
   </div>

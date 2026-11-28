@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 import ForkNav from './ForkNav.vue'
+import LanguageSwitch from './LanguageSwitch.vue'
+import { useAppLocale } from '../i18n/app'
 
 // The app header: fork back+forward nav, and the session controls (New /
 // Clear / Fork / Fork selection / Remove / Restore / Import / Export). The
@@ -43,6 +45,7 @@ function toggleSettings() {
 // whole-app dark/light skin without a Quasar layout component. Self-contained —
 // no $q dependency, no prop drilling. Defaults to dark (matches main.ts config).
 const darkMode = ref(true)
+const { t } = useAppLocale()
 watch(darkMode, (on) => {
   document.body.classList.toggle('body--dark', on)
 }, { immediate: true })
@@ -50,12 +53,12 @@ watch(darkMode, (on) => {
 
 <template>
   <header class="q-header native-header">
-    <strong>ScopedChat</strong>
+    <strong>{{ t('brand') }}</strong>
     <button
       class="q-btn icon-btn"
       @click="darkMode = !darkMode"
-      aria-label="Toggle dark mode"
-      title="Toggle dark mode"
+      :aria-label="t('darkMode')"
+      :title="t('darkMode')"
       role="switch"
       :aria-checked="darkMode"
       type="button"
@@ -65,21 +68,22 @@ watch(darkMode, (on) => {
       :prev-fork-session="prevForkSession"
       :next-fork-session="nextForkSession"
     />
-    <button @click="newNow">New</button>
-    <button @click="clearSession">Clear</button>
-    <button @click="fork(false)">Fork</button>
-    <button @click="fork(true)">Fork selection</button>
-    <button @click="remove">Remove from context</button>
-    <button @click="restore">Restore from context</button>
-    <button @click="exportAll">Export</button>
-    <button class="q-btn" @click="pickImport">Import</button>
+    <button @click="newNow">{{ t('newSession') }}</button>
+    <button @click="clearSession">{{ t('clearSession') }}</button>
+    <button @click="fork(false)">{{ t('forkSession') }}</button>
+    <button @click="fork(true)">{{ t('forkSelection') }}</button>
+    <button @click="remove">{{ t('removeFromContext') }}</button>
+    <button @click="restore">{{ t('restoreFromContext') }}</button>
+    <button @click="exportAll">{{ t('exportAll') }}</button>
+    <button class="q-btn" @click="pickImport">{{ t('importSession') }}</button>
     <button
       class="q-btn icon-btn settings-gear"
       type="button"
       @click="toggleSettings"
-      aria-label="Settings"
-      title="Settings"
+      :aria-label="t('settings')"
+      :title="t('settings')"
     >⚙</button>
+    <LanguageSwitch />
     <input
       ref="fileRef"
       type="file"
