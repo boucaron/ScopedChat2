@@ -47,7 +47,7 @@ const {
   endpoint, msgInput, busy, activeId, keyInput, modelInput, forkMode,
   session, onModelInput, onKeyInput, clearKey, clearModel, sel, toggle
 } = st
-const { rpProgress, pingInput, useTools, toolsTime, toolsInfo, openaiMode, persistSetting, resetRequestSettings } = rt
+const { rpProgress, pingInput, useTools, toolsTime, toolsInfo, openaiMode, thinkingLevel, persistSetting, resetRequestSettings } = rt
 const { send } = sd
 const { editingSeq, editDraft, modify, saveEdit, cancelEdit } = ed
 const { fork, remove, restore, prevForkSession, nextForkSession, newNow, clearSession } = fk
@@ -122,6 +122,8 @@ function setEndpoint(v: string) { endpoint.value = v }
     @update:tools-time="toolsTime = $event"
     @update:tools-info="toolsInfo = $event"
     @update:openai-mode="openaiMode = $event"
+    :thinking-level="thinkingLevel"
+    @update:thinking-level="thinkingLevel = $event"
   />
   <ChatList
     :session="session"

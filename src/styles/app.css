@@ -189,6 +189,32 @@ button[disabled] {
 @keyframes sc-spin {
   to { transform: rotate(360deg); } }
 
+/* Collapsible reasoning/thinking phase per assistant reply. The toggle button
+   starts collapsed ("Show thinking (N)"); the body is a muted, inset panel of
+   the model's raw thinking tokens, rendered as Markdown. */
+.msg-item .reasoning-box { margin-top: 6px; }
+.msg-item .reasoning-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--sc-muted);
+  font-size: 12px;
+  padding: 2px 0;
+}
+.msg-item .reasoning-toggle:hover { color: var(--sc-fg); }
+.msg-item .reasoning-body {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--sc-accent);
+  border-radius: 4px;
+  background: var(--sc-input-bg);
+  color: var(--sc-muted);
+  font-size: 13px;
+}
+
 /* --- Read-only Markdown rendering (Markdown.vue + VEditor read-only) ---
      The read-only message mounts the SAME Vditor instance as the edit box
      (classic interface, `disabled`). The editor root carries its own CSS
@@ -352,6 +378,18 @@ button[disabled] {
   gap: 12px;
 }
 .settings-body label { display: flex; align-items: center; gap: 8px; }
+/* Thinking-level <select>: themed border + input surface, matching the other
+   settings inputs (number/checkbox live below). */
+.settings-body label.thinking-field select {
+  margin-left: auto;
+  min-width: 72px;
+  padding: 4px 6px;
+  border: 1px solid var(--sc-border);
+  border-radius: 4px;
+  background: var(--sc-input-bg);
+  color: var(--sc-fg);
+  font-size: 13px;
+}
 
 /* --- Connection group (endpoint / key / model) at the top of the dialog --- */
 .settings-connection {

@@ -49,6 +49,13 @@ export interface RequestExtra {
   timings_per_token?: boolean
   return_progress?: boolean
   sse_ping_interval?: number
+  // Thinking/reasoning control, mapped per protocol (see useRequestSettings):
+  //  - OpenAI-compatible mode: `reasoning_effort` (low|medium|high).
+  //  - llama.cpp native mode:  `thinking_budget` tokens (low|medium|high).
+  // Absent when the level is `off`. `reasoning_effort` is only written on
+  // OpenAI-compatible servers; `thinking_budget` only on the llama.cpp body.
+  reasoning_effort?: 'low' | 'medium' | 'high'
+  thinking_budget?: number
   tools?: ToolDef[]
 }
 

@@ -8,6 +8,7 @@
 // original ControlsRow did. Native elements in a Quasar-skinned dialog. All
 // visible labels are localized via the shared app locale.
 import { useAppLocale } from '../i18n/app'
+import type { ThinkingLevel } from '../composables/useRequestSettings'
 
 const { t } = useAppLocale()
 
@@ -26,6 +27,7 @@ const props = defineProps<{
   toolsTime: boolean
   toolsInfo: boolean
   openaiMode: boolean
+  thinkingLevel: ThinkingLevel
   persistSetting: (k: string, v: unknown) => void
   resetRequestSettings: () => void
   settingsOpen: boolean
@@ -40,6 +42,7 @@ const emit = defineEmits<{
   (e: 'update:toolsTime', value: boolean): void
   (e: 'update:toolsInfo', value: boolean): void
   (e: 'update:openaiMode', value: boolean): void
+  (e: 'update:thinkingLevel', value: ThinkingLevel): void
   (e: 'update:settings-open', value: boolean): void
 }>()
 
@@ -92,6 +95,12 @@ function setOpenAI(e: Event) {
   const checked = (e.target as HTMLInputElement).checked
   emit('update:openaiMode', checked)
   props.persistSetting('fcp_openai_mode', checked)
+  close()
+}
+function setThinking(e: Event) {
+  const value = (e.target as HTMLSelectElement).value as ThinkingLevel
+  emit('update:thinkingLevel', value)
+  props.persistSetting('fcp_thinking_level', value)
   close()
 }
 function doReset() {
@@ -177,6 +186,15 @@ function doReset() {
         <label>
           <input type="checkbox" :checked="toolsInfo" @change="setToolsInfo" />
           {{ t('getInfo') }}
+        </label>
+        <label class="thinking-field">
+          {{ t('thinkingLevel') }}
+          <select :value="thinkingLevel" @change="setThinking">
+            <option value="off">{{ t('thinkingOff') }}</option>
+            <option value="low">{{ t('thinkingLow') }}</option>
+            <option value="medium">{{ t('thinkingMedium') }}</option>
+            <option value="high">{{ t('thinkingHigh') }}</option>
+          </select>
         </label>
       </div>
       <div class="settings-foot">

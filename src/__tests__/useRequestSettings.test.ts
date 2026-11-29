@@ -105,6 +105,49 @@ describe('useRequestSettings', () => {
     expect(extra.tools!.map(t => t.function.name).sort()).toEqual(['get_datetime', 'get_info'])
   })
 
+  it('defaults thinking to medium and sends the llama.cpp budget (2048)', () => {
+    const { requestExtra, thinkingLevel } = mk()
+    expect(thinkingLevel.value).toBe('medium')
+    const extra = requestExtra()
+    expect(extra.thinking_budget).toBe(2048)
+  })
+
+  it('thinking=off sends no thinking budget and no reasoning_effort', () => {
+    _s['fcp_thinking_level'] = 'off'
+    const { requestExtra } = mk()
+    const extra = requestExtra()
+    expect(extra.thinking_budget).toBeUndefined()
+    expect(extra.reasoning_effort).toBeUndefined()
+  })
+
+  it('thinking level maps to budgets low/medium/high on the llama.cpp body', () => {
+    for (const [level, budget] of [['low', 512], ['medium', 2048], ['high', 4096]] as const) {
+      _s['fcp_thinking_level'] = level
+      const { requestExtra } = mk()
+      expect(requestExtra().thinking_budget).toBe(budget)
+    }
+  })
+
+  it('openaiMode sends reasoning_effort (not the budget) except when off', () => {
+    _s['fcp_thinking_level'] = 'high'
+    const hi = mk()
+    hi.openaiMode.value = true
+    const he = hi.requestExtra()
+    expect(he.reasoning_effort).toBe('high')
+    expect(he.thinking_budget).toBeUndefined()
+    // 'off' -> fresh composable (the ref reads storage only at construction)
+    _s['fcp_thinking_level'] = 'off'
+    expect(mk().requestExtra().reasoning_effort).toBeUndefined()
+  })
+
+  it('restoreThinkingLevel from storage and reset to default', () => {
+    _s['fcp_thinking_level'] = 'low'
+    expect(mk().thinkingLevel.value).toBe('low')
+    mk().resetRequestSettings()
+    expect(_s['fcp_thinking_level']).toBeUndefined()
+    expect(mk().thinkingLevel.value).toBe('medium')
+  })
+
   it('openaiMode persists, loads on a fresh composable, and resets to default', () => {
     mk().persistSetting('fcp_openai_mode', true)
     expect(_s['fcp_openai_mode']).toBe('true')
