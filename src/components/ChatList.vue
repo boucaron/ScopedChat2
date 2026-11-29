@@ -71,8 +71,9 @@ function isThinking(it: SessionItem): boolean {
   return it.role === 'assistant' && (it.state === 'sending' || it.state === 'receiving')
 }
 
-// Per-item collapse state for the streaming reasoning/thinking tokens. Empty
-// default = hidden; a single button toggles the thinking phase in/out.
+// Per-item collapse state for the streaming reasoning/thinking tokens. The
+// watch below auto-expands the latest reply once tokens arrive; the button
+// toggles it in/out either way.
 const expandedReasoning = ref<Record<number, boolean>>({})
 function reasonExpanded(seq: number): boolean { return !!expandedReasoning.value[seq] }
 function toggleReasoning(seq: number) {
@@ -81,6 +82,22 @@ function toggleReasoning(seq: number) {
 function reasoningTokenCount(text?: string): number {
   return text ? (text.match(/\S+/g) || []).length : 0
 }
+
+// Auto-expand the latest assistant reply's reasoning panel as soon as thinking
+// tokens stream in, so the thinking is visible by default. Collapsible via the
+// toggle button; once expanded it never re-collapses on its own. The explicit
+// collapse stays in the user's hand.
+watch(
+  () => props.session.items,
+  (items) => {
+    const withTokens = items.filter((i) => i.role === 'assistant' && reasoningTokenCount(i.reasoning) > 0)
+    const latest = withTokens[withTokens.length - 1]
+    if (latest && !expandedReasoning.value[latest.seq]) {
+      expandedReasoning.value = { ...expandedReasoning.value, [latest.seq]: true }
+    }
+  },
+  { deep: true }
+)
 
 async function copyContent(text: string, seq?: number) {
   try {
@@ -135,11 +152,18 @@ async function copyContent(text: string, seq?: number) {
           <span v-if="isThinking(it)" class="thinking-spinner" role="status" aria-hidden="true"></span>
         </div>
         <span class="msg-content" :style="{ opacity: it.hidden ? 0.4 : 1 }"><Markdown :content="it.content" /></span>
-        <div v-if="it.reasoning" class="reasoning-box">
+        <!-- Always-visible show/hide control for the thinking phase on assistant
+             replies. Collapsed by default until tokens arrive, when the watch
+             above auto-expands it; the button then hides it again. An assistant
+             reply with no reasoning tokens shows a clear empty state. -->
+        <div v-if="it.role === 'assistant'" class="reasoning-box">
           <button type="button" class="reasoning-toggle" @click="toggleReasoning(it.seq)">
-            {{ reasonExpanded(it.seq) ? t('hideThinking') : t('showThinking') }}<span v-if="!reasonExpanded(it.seq)"> ({{ reasoningTokenCount(it.reasoning) }})</span>
+            {{ reasonExpanded(it.seq) ? t('hideThinking') : t('showThinking') }}<span v-if="reasoningTokenCount(it.reasoning) > 0"> ({{ reasoningTokenCount(it.reasoning) }})</span>
           </button>
-          <div v-if="reasonExpanded(it.seq)" class="reasoning-body"><Markdown :content="it.reasoning" /></div>
+          <div v-if="reasonExpanded(it.seq)" class="reasoning-body">
+            <span v-if="!it.reasoning">{{ t('noThinking') }}</span>
+            <Markdown v-else :content="it.reasoning" />
+          </div>
         </div>
         <div class="q-toolbar msg-actions">
           <button type="button" class="copy-btn" @click="copyContent(it.content, it.seq)">{{ copiedSeq === it.seq ? t('copied') : t('copy') }}</button>

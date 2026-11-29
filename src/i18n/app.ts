@@ -57,6 +57,7 @@ export type AppKey =
   | 'noMessagesYet'
   | 'showThinking'
   | 'hideThinking'
+  | 'noThinking'
   | 'thinkingLevel'
   | 'thinkingOff'
   | 'thinkingLow'
@@ -121,6 +122,7 @@ const M = {
     showThinking: 'Show thinking…',
     hideThinking: 'Hide thinking…',
     thinkingLevel: 'Thinking',
+    noThinking: 'No thinking tokens.',
     thinkingOff: 'Off',
     thinkingLow: 'Low',
     thinkingMedium: 'Medium',
@@ -168,6 +170,7 @@ const M = {
     showThinking: 'Denken anzeigen…',
     hideThinking: 'Denken verbergen…',
     thinkingLevel: 'Denken',
+    noThinking: 'Keine Denk-Tokens.',
     thinkingOff: 'Aus',
     thinkingLow: 'Niedrig',
     thinkingMedium: 'Mittel',
@@ -215,6 +218,7 @@ const M = {
     showThinking: 'Mostrar pensamiento…',
     hideThinking: 'Ocultar pensamiento…',
     thinkingLevel: 'Pensamiento',
+    noThinking: 'No hay tokens de pensamiento.',
     thinkingOff: 'Desactivado',
     thinkingLow: 'Bajo',
     thinkingMedium: 'Medio',
@@ -262,6 +266,7 @@ const M = {
     showThinking: 'Afficher la réflexion…',
     hideThinking: 'Masquer la réflexion…',
     thinkingLevel: 'Réflexion',
+    noThinking: 'Aucun jeton de réflexion.',
     thinkingOff: 'Désactivé',
     thinkingLow: 'Faible',
     thinkingMedium: 'Moyen',
@@ -309,6 +314,7 @@ const M = {
     showThinking: '思考を表示…',
     hideThinking: '思考を隠す…',
     thinkingLevel: '思考',
+    noThinking: '思考トークンがありません。',
     thinkingOff: 'OFF',
     thinkingLow: '低',
     thinkingMedium: '中',
@@ -356,6 +362,7 @@ const M = {
     showThinking: '사고 표시…',
     hideThinking: '사고 숨김…',
     thinkingLevel: '사고',
+    noThinking: '사고 토큰이 없습니다.',
     thinkingOff: '꺼짐',
     thinkingLow: '낮음',
     thinkingMedium: '중간',
@@ -403,6 +410,7 @@ const M = {
     showThinking: 'Mostrar pensamento…',
     hideThinking: 'Ocultar pensamento…',
     thinkingLevel: 'Pensamento',
+    noThinking: 'Nenhuma token de pensamento.',
     thinkingOff: 'Desativado',
     thinkingLow: 'Baixo',
     thinkingMedium: 'Médio',
@@ -450,6 +458,7 @@ const M = {
     showThinking: 'Показать рассуждение…',
     hideThinking: 'Скрыть рассуждение…',
     thinkingLevel: 'Рассуждение',
+    noThinking: 'Токенов рассуждения нет.',
     thinkingOff: 'Выключено',
     thinkingLow: 'Низкий',
     thinkingMedium: 'Средний',
@@ -497,6 +506,7 @@ const M = {
     showThinking: '展示思考…',
     hideThinking: '隐藏思考…',
     thinkingLevel: '思考',
+    noThinking: '没有思考令牌。',
     thinkingOff: '关闭',
     thinkingLow: '低',
     thinkingMedium: '中',
