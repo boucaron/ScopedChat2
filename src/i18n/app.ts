@@ -55,6 +55,8 @@ export type AppKey =
   | 'cancel'
   | 'copied'
   | 'noMessagesYet'
+  | 'showThinking'
+  | 'hideThinking'
   | 'language'
   | 'languageLabel'
 
@@ -111,6 +113,8 @@ const M = {
     cancel: 'Cancel',
     copied: 'Copied',
     noMessagesYet: 'No messages yet.',
+    showThinking: 'Show thinking…',
+    hideThinking: 'Hide thinking…',
     language: 'Language',
     languageLabel: 'Select a language',
   },
@@ -151,6 +155,8 @@ const M = {
     cancel: 'Abbrechen',
     copied: 'Kopiert',
     noMessagesYet: 'Noch keine Nachrichten.',
+    showThinking: 'Denken anzeigen…',
+    hideThinking: 'Denken verbergen…',
     language: 'Sprache',
     languageLabel: 'Sprache auswählen',
   },
@@ -191,6 +197,8 @@ const M = {
     cancel: 'Cancelar',
     copied: 'Copiado',
     noMessagesYet: 'Aún no hay mensajes.',
+    showThinking: 'Mostrar pensamiento…',
+    hideThinking: 'Ocultar pensamiento…',
     language: 'Idioma',
     languageLabel: 'Seleccionar idioma',
   },
@@ -231,6 +239,8 @@ const M = {
     cancel: 'Annuler',
     copied: 'Copié',
     noMessagesYet: 'Aucun message pour le moment.',
+    showThinking: 'Afficher la réflexion…',
+    hideThinking: 'Masquer la réflexion…',
     language: 'Langue',
     languageLabel: 'Sélectionner la langue',
   },
@@ -271,6 +281,8 @@ const M = {
     cancel: 'キャンセル',
     copied: 'コピーしました',
     noMessagesYet: 'メッセージがありません。',
+    showThinking: '思考を表示…',
+    hideThinking: '思考を隠す…',
     language: '言語',
     languageLabel: '言語を選択',
   },
@@ -311,6 +323,8 @@ const M = {
     cancel: '취소',
     copied: '복사됨',
     noMessagesYet: '메시지 없습니다.',
+    showThinking: '사고 표시…',
+    hideThinking: '사고 숨김…',
     language: '언어',
     languageLabel: '언어 선택',
   },
@@ -351,6 +365,8 @@ const M = {
     cancel: 'Cancelar',
     copied: 'Copiado',
     noMessagesYet: 'Nenhuma mensagem ainda.',
+    showThinking: 'Mostrar pensamento…',
+    hideThinking: 'Ocultar pensamento…',
     language: 'Idioma',
     languageLabel: 'Selecionar idioma',
   },
@@ -391,6 +407,8 @@ const M = {
     cancel: 'Отмена',
     copied: 'Скопировано',
     noMessagesYet: 'Сообщения пока нет.',
+    showThinking: 'Показать рассуждение…',
+    hideThinking: 'Скрыть рассуждение…',
     language: 'Язык',
     languageLabel: 'Выбрать язык',
   },
@@ -431,6 +449,8 @@ const M = {
     cancel: '取消',
     copied: '已复制',
     noMessagesYet: '暂无消息。',
+    showThinking: '展示思考…',
+    hideThinking: '隐藏思考…',
     language: '语言',
     languageLabel: '选择语言',
   },

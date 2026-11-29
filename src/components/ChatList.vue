@@ -71,6 +71,17 @@ function isThinking(it: SessionItem): boolean {
   return it.role === 'assistant' && (it.state === 'sending' || it.state === 'receiving')
 }
 
+// Per-item collapse state for the streaming reasoning/thinking tokens. Empty
+// default = hidden; a single button toggles the thinking phase in/out.
+const expandedReasoning = ref<Record<number, boolean>>({})
+function reasonExpanded(seq: number): boolean { return !!expandedReasoning.value[seq] }
+function toggleReasoning(seq: number) {
+  expandedReasoning.value = { ...expandedReasoning.value, [seq]: !expandedReasoning.value[seq] }
+}
+function reasoningTokenCount(text?: string): number {
+  return text ? (text.match(/\S+/g) || []).length : 0
+}
+
 async function copyContent(text: string, seq?: number) {
   try {
     await navigator.clipboard.writeText(text)
@@ -124,6 +135,12 @@ async function copyContent(text: string, seq?: number) {
           <span v-if="isThinking(it)" class="thinking-spinner" role="status" aria-hidden="true"></span>
         </div>
         <span class="msg-content" :style="{ opacity: it.hidden ? 0.4 : 1 }"><Markdown :content="it.content" /></span>
+        <div v-if="it.reasoning" class="reasoning-box">
+          <button type="button" class="reasoning-toggle" @click="toggleReasoning(it.seq)">
+            {{ reasonExpanded(it.seq) ? t('hideThinking') : t('showThinking') }}<span v-if="!reasonExpanded(it.seq)"> ({{ reasoningTokenCount(it.reasoning) }})</span>
+          </button>
+          <div v-if="reasonExpanded(it.seq)" class="reasoning-body"><Markdown :content="it.reasoning" /></div>
+        </div>
         <div class="q-toolbar msg-actions">
           <button type="button" class="copy-btn" @click="copyContent(it.content, it.seq)">{{ copiedSeq === it.seq ? t('copied') : t('copy') }}</button>
           <button v-if="it.role === 'user'" @click="modify(it.seq)">Modify</button>

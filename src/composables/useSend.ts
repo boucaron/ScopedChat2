@@ -52,7 +52,7 @@ export function useSend(deps: UseSendDeps) {
     let superseded = false
     try {
       live.state = 'receiving'
-      await streamChat(endpoint.value, payload.value.messages, d => { live.content += d }, keyInput.value, requestExtra(), controller.signal)
+      await streamChat(endpoint.value, payload.value.messages, d => { live.content += d }, keyInput.value, requestExtra(), controller.signal, r => { live.reasoning = (live.reasoning || '') + r })
       if (!live.content) live.content = '(empty response)'
     } catch (e) {
       // Superseded by a newer reply -> drop our orphan slot (no error shown).

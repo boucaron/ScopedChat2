@@ -21,6 +21,9 @@ export interface SessionItem {
   state?: ReplyState
   /** Reply id, set once the assistant item is confirmed/finalized. */
   __rid?: string
+  /** Streaming reasoning/thinking tokens (llama.cpp `delta.reasoning`).
+    Absent when the backend did not emit a thinking phase. */
+  reasoning?: string
 }
 
 /** A saved session (localStorage shape, mirrored by fork windows). */

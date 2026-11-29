@@ -1,21 +1,63 @@
 import type { Msg } from './memory'
 import type { RequestExtra } from './types'
 
+// The dev proxy target origin (PROXY_ORIGIN), read from the SAME build-time
+// value (VITE_ENDPOINT) that vite.config.ts mounts `/v1` onto. Keeping the two
+// in sync is what lets the SPA stay CORS-free: only endpoints whose origin
+// equals this one are forwarded through the same-origin dev proxy; everything
+// else is the user's explicit session choice and goes direct.
+const PROXY_ORIGIN = (() => {
+  const ep = (import.meta as unknown as { env?: { VITE_ENDPOINT?: string } }).env?.VITE_ENDPOINT
+  // VITE_ENDPOINT is the single build-time value that also drives the vite
+  // proxy target (vite.config.ts) and the app's loopback default endpoint
+  // (useSession: http://localhost:8080/v1). Fall back to that default so the
+  // loopback connection stays CORS-free even with no .env present.
+  // NOTE: match the *client-facing* origin (localhost), not the proxy's
+  // server-side target (127.0.0.1) — they point at the same machine, but the
+  // comparison here is against the endpoint the app generates, which is localhost.
+  try {
+    return new URL(ep || 'http://localhost:8080').origin
+  } catch {
+    return ''
+  }
+})()
+
 /**
  * Resolve the endpoint to the URL the fetch should hit.
  *
- * In the Vite dev server requests must be same-origin so the dev proxy (see
- * `vite.config.ts`) can forward them to the configured target — otherwise a
- * cross-origin `Authorization`-authored request would fail its CORS preflight.
- * Only the path is kept; the host/port is supplied by the proxy target. In
- * production (build/preview) keep the full endpoint, which the server must
- * allow CORS for (or be served from the same origin).
+ * The user's session configuration takes precedence, honoured in two ways:
+ *
+ *  - Matches the dev proxy target (origin == PROXY_ORIGIN, from VITE_ENDPOINT):
+ *    route through the same-origin dev proxy (vite `/v1`, see vite.config.ts)
+ *    so NO CORS headers are needed on the local server. The browser only ever
+ *    talks to the dev server (localhost:5173), which forwards to the proxy
+ *    target. This is the default loopback connection (VITE_ENDPOINT default
+ *    127.0.0.1:8080, matching the app's loopback default) — CORS-free.
+ *  - Any other host: hit the user's configured endpoint directly. The user's
+ *    session configuration wins over the proxy target here, and that server
+ *    must send CORS headers for the dev origin (or be served same-origin).
+ *
+ * Production (build/preview) always keeps the full endpoint, host and port.
+ *
+ * Note: this only applies in dev (`import.meta.env.DEV`). In a built app the
+ * same-origin `/v1` proxy does not exist, so the endpoint is used as-is.
  */
 function resolveEndpoint(endpoint: string): string {
   const dev = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV
   if (!dev) return endpoint
+  // No proxy target configured (e.g. VITE_ENDPOINT unset) — nothing is CORS-free
+  // via the proxy, so use the endpoint as-is.
+  if (!PROXY_ORIGIN) return endpoint
   try {
-    return new URL(endpoint).pathname.replace(/\/$/, '')
+    const u = new URL(endpoint)
+    // CORS-free path: same-origin via the dev proxy to the proxy target.
+    if (u.origin === PROXY_ORIGIN) {
+      // Drop any trailing slash on the path; the proxy re-mounts /v1.
+      return u.pathname.replace(/\/+$/, '')
+    }
+    // Remote / non-matching host: the user's session configuration wins —
+    // hit it directly (that server must allow CORS for the dev origin).
+    return endpoint
   } catch {
     return endpoint
   }
@@ -32,7 +74,8 @@ export async function streamChat(
   onDelta: (d: string) => void,
   apiKey?: string,
   extra: RequestExtra = {},
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onReasoning?: (r: string) => void
 ): Promise<void> {
   const url = `${resolveEndpoint(endpoint).replace(/\/$/, '')}/chat/completions`
   const res = await fetch(url, {
@@ -68,9 +111,15 @@ export async function streamChat(
       const payload = line.slice(5).trim()
       if (payload === '[DONE]') return
       // A streaming chunk: `JSON.parse` yields `any`; narrow it to the shape we read.
-      try { const chunk = JSON.parse(payload) as { choices?: Array<{ delta?: { content?: string } }> }
-        const d = chunk.choices?.[0]?.delta?.content
-        if (d) onDelta(d) } catch {}
+      try { const chunk = JSON.parse(payload) as { choices?: Array<{ delta?: { content?: string; reasoning?: string } }> }
+        const delta = chunk.choices?.[0]?.delta
+        const d = delta?.content
+        if (d) onDelta(d)
+        // Reasoning/thinking tokens (llama.cpp emits them under
+        // `delta.reasoning`). Surface them separately so the UI can show the
+        // thinking phase; the final answer still comes via onDelta.
+        const r = delta?.reasoning
+        if (r && onReasoning) onReasoning(r) } catch {}
     }
   }
 }

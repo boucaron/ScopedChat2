@@ -1,6 +1,14 @@
 <script lang="ts" setup>
 import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Vctor from 'vditor'
+import { resolveVitorLang, VITOR_LOCALES } from '../i18n/vditor'
+import { useAppLocale } from '../i18n/app'
+
+// Vditor's UI language: resolved from the browser locale, driven by the app's
+// supported subset (src/i18n/vditor.ts). Passing BOTH `lang` and an inline
+// `i18n` object makes Vditor use our bundled translation instead of fetching
+// `<cdn>/dist/js/i18n/<lang>.js` from a CDN — fully offline. Computed once, at
+// mount time (navigator.language is stable for the session).
 
 // Generic Vditor-backed text editor, used by:
 //   - the footer composer (user message input), and
@@ -35,6 +43,7 @@ const nativeClass = props.nativeClass ?? 'vditor-composer-native'
 // Vitest sets MODE='test'; the browser (vite dev/build) uses the real Vditor.
 const isTest = import.meta.env.MODE === 'test'
 
+const { locale } = useAppLocale()
 let editor: InstanceType<typeof Vctor> | null = null
 // Guards against the value-sync loop: user typing -> input -> parent updates
 // value -> setValue re-renders and resets the caret. Set true while emitting a
@@ -46,12 +55,15 @@ function mountVditor() {
   if (isTest || editor || !mountNode.value) return
   // `cache.id` silences the jsdom throw; `enable:false` avoids an autosave.
   // `toolbar: []` makes it minimalist (no top formatting bar).
+  const vlang = resolveVitorLang(locale.value)
   editor = new Vctor(mountNode.value, {
     interface: 'classic',
     value: props.value,
     placeholder,
     disabled: props.busy,
     toolbar: [],
+    lang: vlang,
+    i18n: VITOR_LOCALES[vlang],
     cache: { id: 'scopechat-composer', enable: false },
     input: (md: string) => {
       fromUser = true
@@ -72,6 +84,17 @@ watch(() => props.value, (v) => { if (editor && !fromUser) editor.setValue(v) })
 watch(() => props.busy, (b) => {
   if (!editor) return
   b ? editor.disabled() : editor.enable()
+})
+
+// Switching the language on the fly: destroy + remount Vlator in the new
+// language. Skipped until the first mount (onMounted) created the editor, and
+// in the test/native path where no Vlator instance exists.
+watch(locale, () => {
+  if (editor) {
+    editor.destroy()
+    editor = null
+    mountVditor()
+  }
 })
 
 onMounted(mountVditor)
