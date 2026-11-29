@@ -139,6 +139,8 @@ button[disabled] {
 }
 .native-list .msg-role { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .native-list .msg-role strong { flex: 0 0 auto; white-space: nowrap; }
+/* Row holding the role label and its "thinking" spinner inline together. */
+.native-list .msg-role-head { display: flex; align-items: center; gap: 6px; }
 .native-list .msg-role .copy-btn {
   font-size: 12px;
   color: var(--sc-muted);
@@ -171,6 +173,21 @@ button[disabled] {
   resize: vertical;
 }
 .native-list .msg-empty { color: var(--sc-muted); padding: 12px 4px }
+/* Animated "thinking" spinner beside a live assistant reply. A border-ring
+   spinner keyed to the theme accent; the element is decorative (role="status"
+   with aria-hidden keeps it out of the text-content the suites assert on). */
+.thinking-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 8px;
+  border: 2px solid var(--sc-border);
+  border-top-color: var(--sc-accent);
+  border-radius: 50%;
+  animation: sc-spin 0.7s linear infinite;
+}
+@keyframes sc-spin {
+  to { transform: rotate(360deg); } }
 
 /* --- Read-only Markdown rendering (Markdown.vue + VEditor read-only) ---
      The read-only message mounts the SAME Vditor instance as the edit box
@@ -249,6 +266,19 @@ button[disabled] {
   color: var(--sc-fg);
   background: var(--sc-input-bg);
   border: 1px solid var(--sc-border);
+}
+/* Admonition (Vditor callout). Vditor keys these to its own hardcoded
+   values — the `--blockquote-text-color` grey, a fixed per-subtype marker
+   colour, and no border/bg of ours — so the box stays light-mode in dark
+   mode. Key the surface text/border/background and the ::before marker bar to
+   the app --sc-* vars; dark mode falls out via body.body--dark. */
+.vditor-readonly .callout {
+  color: var(--sc-muted);
+  background: var(--sc-item-bg);
+  border: 1px solid var(--sc-border);
+}
+.vditor-readonly .callout::before {
+  background-color: var(--sc-accent);
 }
 
 /* --- Composer (footer) --- */

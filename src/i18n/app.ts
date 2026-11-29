@@ -48,6 +48,7 @@ export type AppKey =
   | 'nextSession'
   | 'nextSessionForward'
   | 'send'
+  | 'thinking'
   | 'editPlaceholder'
   | 'copy'
   | 'save'
@@ -103,6 +104,7 @@ const M = {
     nextSession: 'Next session',
     nextSessionForward: 'Next session (forward)',
     send: 'Send',
+    thinking: 'Thinking…',
     editPlaceholder: 'Type to edit…',
     copy: 'Copy',
     save: 'Save',
@@ -142,6 +144,7 @@ const M = {
     nextSession: 'Nächste Sitzung',
     nextSessionForward: 'Nächste Sitzung (vor)',
     send: 'Senden',
+    thinking: 'Denkt…',
     editPlaceholder: 'Zum Bearbeiten eingeben…',
     copy: 'Kopieren',
     save: 'Speichern',
@@ -181,6 +184,7 @@ const M = {
     nextSession: 'Sesión siguiente',
     nextSessionForward: 'Sesión siguiente (adelante)',
     send: 'Enviar',
+    thinking: 'Pensando…',
     editPlaceholder: 'Escribe para editar…',
     copy: 'Copiar',
     save: 'Guardar',
@@ -220,6 +224,7 @@ const M = {
     nextSession: 'Session suivante',
     nextSessionForward: 'Session suivante (suivant)',
     send: 'Envoyer',
+    thinking: 'En écriture…',
     editPlaceholder: 'Écrire pour modifier…',
     copy: 'Copier',
     save: 'Enregistrer',
@@ -259,6 +264,7 @@ const M = {
     nextSession: '次のセッション',
     nextSessionForward: '次のセッション（進む）',
     send: '送信',
+    thinking: '思考中…',
     editPlaceholder: '入力して編集…',
     copy: 'コピー',
     save: '保存',
@@ -298,6 +304,7 @@ const M = {
     nextSession: '다음 세션',
     nextSessionForward: '다음 세션 (앞)',
     send: '보내기',
+    thinking: '생각 중…',
     editPlaceholder: '입력하여 편집…',
     copy: '복사',
     save: '저장',
@@ -337,6 +344,7 @@ const M = {
     nextSession: 'Sessão seguinte',
     nextSessionForward: 'Sessão seguinte (avançar)',
     send: 'Enviar',
+    thinking: 'Pensando…',
     editPlaceholder: 'Digite para editar…',
     copy: 'Copiar',
     save: 'Salvar',
@@ -376,6 +384,7 @@ const M = {
     nextSession: 'Следующая сессия',
     nextSessionForward: 'Следующая сессия (вперед)',
     send: 'Отправить',
+    thinking: 'Думает…',
     editPlaceholder: 'Введите для редактирования…',
     copy: 'Копировать',
     save: 'Сохранить',
@@ -415,6 +424,7 @@ const M = {
     nextSession: '下一个会话',
     nextSessionForward: '下一个会话（前进）',
     send: '发送',
+    thinking: '思考中…',
     editPlaceholder: '输入以编辑…',
     copy: '复制',
     save: '保存',

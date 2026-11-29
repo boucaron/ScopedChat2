@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, watch, nextTick } from 'vue'
 import Markdown from './Markdown.vue'
 import VEditor from './VEditor.vue'
 import { useAppLocale } from '../i18n/app'
@@ -44,6 +44,33 @@ const { t } = useAppLocale()
 // in the suite.
 const copiedSeq = ref<number | null>(null)
 
+// The list container, used to auto-follow the newest message.
+const listRef = ref<HTMLElement | null>(null)
+
+// Auto-scroll: when a new message is pushed (array length grows) always follow;
+// when only an existing message's content changes (streaming reply), follow only
+// if the user is already near the bottom so reading history isn't yanked.
+watch(
+  () => props.session.items,
+  async (newItems, oldItems) => {
+    await nextTick()
+    const el = listRef.value
+    if (!el) return
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight <= 64
+    const appended = !oldItems || newItems.length > oldItems.length
+    if (appended || nearBottom) {
+      try { el.scrollTo({ top: el.scrollHeight }) } catch { /* non-scrollable env */ }
+    }
+  },
+  { deep: true }
+)
+
+// A message is "thinking" while it holds a live assistant reply that has not
+// settled — show a spinner beside its role label during sending/receiving.
+function isThinking(it: SessionItem): boolean {
+  return it.role === 'assistant' && (it.state === 'sending' || it.state === 'receiving')
+}
+
 async function copyContent(text: string, seq?: number) {
   try {
     await navigator.clipboard.writeText(text)
@@ -68,7 +95,7 @@ async function copyContent(text: string, seq?: number) {
 </script>
 
 <template>
-  <div class="native-list">
+  <div ref="listRef" class="native-list">
     <div
       v-for="it in session.items"
       :key="it.seq"
@@ -92,7 +119,10 @@ async function copyContent(text: string, seq?: number) {
       </div>
       <label v-else class="msg-role">
         <input type="checkbox" :checked="sel(it.seq)" @change="toggle(it.seq)" />
-        <strong>{{ it.role === 'assistant' && it.state && it.state !== 'complete' ? it.role + ' (' + it.state + ')' : it.role }}</strong>
+        <div class="msg-role-head">
+          <strong>{{ it.role === 'assistant' && it.state && it.state !== 'complete' ? it.role + ' (' + it.state + ')' : it.role }}</strong>
+          <span v-if="isThinking(it)" class="thinking-spinner" role="status" aria-hidden="true"></span>
+        </div>
         <span class="msg-content" :style="{ opacity: it.hidden ? 0.4 : 1 }"><Markdown :content="it.content" /></span>
         <div class="q-toolbar msg-actions">
           <button type="button" class="copy-btn" @click="copyContent(it.content, it.seq)">{{ copiedSeq === it.seq ? t('copied') : t('copy') }}</button>
