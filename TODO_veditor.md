@@ -4,7 +4,7 @@ Composer + inline-edit use `src/components/VEditor.vue` (real Vditor in the
 browser, native `<textarea>` fallback under `import.meta.env.MODE === 'test'`).
 Read-only messages now render through the SAME `VEditor` instance (read-only,
 `disabled`), in `src/components/Markdown.vue`. `vue-tsc --noEmit` clean;
-`vitest run` → 60 passed / 14 files throughout.
+`vitest run` → 65 passed / 14 files throughout.
 
 ## Done
 1. **Drop viditor day/night theme wiring** (`649da4f`, `VEditor.vue`) — removed
@@ -49,14 +49,34 @@ Read-only messages now render through the SAME `VEditor` instance (read-only,
    same-origin dev proxy (CORS-free); any REMOTE endpoint hits directly and must
    send CORS for the dev origin. Verified defaults match; typecheck + vitest
    clean.
+8. **Editor + read-only dark-mode sync** (`src/styles/app.css`) — the editable
+   Vditor (composer + inline-edit, classic interface) has TWO text surfaces:
+   (a) root theme vars on `.vditor` (`--panel-background-color`,
+   `--textarea-background-color`, `--textarea-text-color`,
+   `--toolbar-background-color`, `--border-color`, `--second-color`,
+   `--toolbar-icon-color`, `--toolbar-icon-hover-color`, …), all hard-coded to
+   light greys and IGNORING `body--dark`; (b) the live editable contenteditable
+   is `.vditor-reset` (VEditor.vue mounts a contenteditable <pre>, NOT a
+   `<textarea>`), and Vditor hardcodes `.vditor-reset { color:#24292e }`, which
+   reads as dark text on the dark editor bg #2c2c32 in dark mode — the
+   "too dark when active" bug.
+   Fix: (a) `body.body--dark .vditor { … }` re-maps the root vars to the app
+   `--sc-*` keys, so the editor toolbar/bg follow dark mode as a LIVE sync
+   (Quasar toggles the class, no JS observer); (b) keyed the live editable
+   `.vditor:not(.vditor-readonly) .vditor-reset { … }` base text + themed
+   elements (h1-h3, code, pre, blockquote, links, hr, table, kbd) to `--sc-*`,
+   mirrored from the readonly block — same path as the readonly `.vditor-readonly`
+   surface keyed above. Because `--sc-*` are defined in both `:root` and
+   `body--dark`, it corrects both modes. Typecheck + vitest clean (65/65).
 
 ## Known issue (resolved)
 - Read-only Vditor instance styling now follows app dark mode. The `.vditor-readonly`
   surface (headings / code / pre / blockquote / links / hr / tables / kbd) is keyed
   to the app `--sc-*` vars, so dark mode falls out via `body.body--dark`. Admonition
   (Vditor `.callout`) surfaces were added too — their leaked hard-coded greys and
-  `::before` marker are keyed to `--sc-*`. (The composer/editor live dark-mode sync
-  is still deferred.)
+  `::before` marker are keyed to `--sc-*`. The composer/editor live dark-mode sync
+  is done — see Done item 8 (Vditor root vars remapped to `--sc-*` under
+  `body--dark`, plus the read-only `.vditor-reset` base text keyed to `--sc-fg`).
 
 ## Not done (next)
 - **Dev proxy / CORS — DECIDED: keep-proxy for loopback, go-direct for remote.**
@@ -66,10 +86,13 @@ Read-only messages now render through the SAME `VEditor` instance (read-only,
   settings at a **remote / non-loopback** host, that request goes direct and the
   server MUST send `Access-Control-Allow-Origin` for the dev origin (or be served
   same-origin). Only that case needs a CORS config change.
-- **Composer/editor live dark-mode sync** — still deferred (see Known issue).
+- **Composer/editor live dark-mode sync** — DONE (see Done item 8). Vditor's
+   root theme vars now map to `--sc-*` under `body--dark`, and the read-only
+   `.vditor-reset` base text is keyed to `--sc-fg`.
 
 ## Short prompt to resume next session
 "Composer/editor live dark-mode sync: the read-only `.vditor-readonly` surface and
-the editor both still use Vditor's own light theme even in body--dark. Sync
-Vditor's classic theme (or the read-only surface) to body--dark. Run vue-tsc +
+the editor both still use Vditor's own light theme even in body--dark. Sync Vditor to body--dark (see Done item 8). If a new Vditor surface still shows
+Vditor's light theme in dark mode, key it to the app `--sc-*` vars (or add its
+root Vditor variable to the `body.body--dark .vditor` override); run vue-tsc +
 vitest."

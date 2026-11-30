@@ -235,6 +235,14 @@ button[disabled] {
 .vditor-readonly .vditor-toolbar {
   display: none;
 }
+/* Base text of the rendered markdown surface (paragraphs, list items, inline
+   spans, headings not covered below) is left at Vditor's hard-coded #24292e,
+   which reads poorly on the dark editor bg in dark mode. Key it to the app fg so
+   it follows dark mode (dark mode falls out via body.body--dark, same path as
+   the per-element rules below). */
+.vditor-readonly .vditor-reset {
+  color: var(--sc-fg);
+}
 .vditor-readonly .vditor-reset h1,
 .vditor-readonly .vditor-reset h2,
 .vditor-readonly .vditor-reset h3 {
@@ -307,6 +315,75 @@ button[disabled] {
   background-color: var(--sc-accent);
 }
 
+/* Live editable editor (composer + inline-edit, VEditor.vue: classic interface,
+   contenteditable <pre> — the `.vditor-reset` surface, NOT a textarea). Vditor
+   hardcodes its base text to #24292e on `.vditor-reset` (a per-element value that
+   no CSS variable governs), so unlike `.vditor-input` (which the root-var override
+   above fixes) the active editing text stays the dark grey #24292e on the dark
+   editor bg #2c2c32 in dark mode — the "too dark when active" bug. Key the base
+   text and its themed elements to the app --sc-* vars (defined in :root and
+   body--dark) exactly as the readonly surface above is keyed, so the editable
+   text lightens in dark mode and darkens in light mode.
+   Scoped to `.vditor:not(.vditor-readonly)` so the readonly `.vditor-reset`
+   rules above keep their own selectors; same --sc-* fallback path. */
+.vditor:not(.vditor-readonly) .vditor-reset {
+  color: var(--sc-fg);
+}
+.vditor:not(.vditor-readonly) .vditor-reset h1,
+.vditor:not(.vditor-readonly) .vditor-reset h2,
+.vditor:not(.vditor-readonly) .vditor-reset h3 {
+  margin: 12px 0 8px;
+  font-weight: 600;
+}
+.vditor:not(.vditor-readonly) .vditor-reset code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--sc-border);
+}
+.vditor:not(.vditor-readonly) .vditor-reset pre {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--sc-border);
+  background: var(--sc-input-bg);
+}
+.vditor:not(.vditor-readonly) .vditor-reset blockquote {
+  padding: 4px 12px;
+  border-left: 3px solid var(--sc-border);
+  color: var(--sc-muted);
+}
+.vditor:not(.vditor-readonly) .vditor-reset a {
+  color: var(--sc-accent);
+  text-decoration: none;
+}
+.vditor:not(.vditor-readonly) .vditor-reset a:hover {
+  text-decoration: underline;
+}
+.vditor:not(.vditor-readonly) .vditor-reset hr {
+  border: 0;
+  border-top: 1px solid var(--sc-border);
+  background: transparent;
+}
+.vditor:not(.vditor-readonly) .vditor-reset table {
+  background: var(--sc-item-bg);
+}
+.vditor:not(.vditor-readonly) .vditor-reset table tr {
+  background: var(--sc-item-bg);
+  border-top: 1px solid var(--sc-border);
+}
+.vditor:not(.vditor-readonly) .vditor-reset table tbody tr:nth-child(2n) {
+  background: var(--sc-item-bg);
+}
+.vditor:not(.vditor-readonly) .vditor-reset table td,
+.vditor:not(.vditor-readonly) .vditor-reset table th {
+  border: 1px solid var(--sc-border);
+}
+.vditor:not(.vditor-readonly) .vditor-reset kbd {
+  color: var(--sc-fg);
+  background: var(--sc-input-bg);
+  border: 1px solid var(--sc-border);
+}
+
 /* --- Composer (footer) --- */
 .native-composer {
   display: flex;
@@ -339,6 +416,32 @@ button[disabled] {
   background: var(--sc-input-bg);
   color: var(--sc-fg);
 }
+
+/* --- Editor (composer + inline-edit) live dark-mode sync ---
+     The editable Vditor (classic interface) drives its entire theme from CSS
+     variables defined on the `.vditor` root (see vditor/dist/index.css):
+     --panel-background-color, --textarea-background-color,
+     --textarea-text-color, --toolbar-background-color, --border-color,
+     --second-color, --toolbar-icon-color, --toolbar-icon-hover-color, ... — all
+     hard-coded to light greys. App dark mode only toggles `body--dark`; these
+     vars ignore it, so the editable editor (the `.vditor-input` textarea plus
+     its toolbar) stays Vditor's light theme in dark mode. Re-map the vars to
+     the app --sc-* keys under body--dark. This is a LIVE sync: when Quasar
+     toggles the class the editor recolors automatically (no JS observer),
+     complementing the readonly surface which is keyed directly to --sc-*.
+     Scoped to body--dark so the light-mode Vditor defaults are untouched. */
+body.body--dark .vditor {
+  --panel-background-color: var(--sc-input-bg);
+  --textarea-background-color: var(--sc-input-bg);
+  --textarea-text-color: var(--sc-fg);
+  --toolbar-background-color: var(--sc-input-bg);
+  --border-color: var(--sc-border);
+  --second-color: var(--sc-border);
+  --toolbar-icon-color: var(--sc-muted);
+  --toolbar-icon-hover-color: var(--sc-accent);
+  --count-background-color: rgba(255, 255, 255, 0.14);
+}
+
 .send-btn { align-self: stretch; }
 
 /* --- Settings dialog (opened by the header gear button) --- */
