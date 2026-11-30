@@ -23,12 +23,12 @@ defineProps<{
     :aria-label="t('prevSession')"
     :title="t('prevSessionBack')"
     class="q-btn nav-btn"
-  >‹</button>
+  ><q-icon name="chevron_left" /></button>
   <button
     v-if="forkMode"
     @click="nextForkSession"
     :aria-label="t('nextSession')"
     :title="t('nextSessionForward')"
     class="q-btn nav-btn"
-  >›</button>
+  ><q-icon name="chevron_right" /></button>
 </template>

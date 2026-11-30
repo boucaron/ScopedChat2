@@ -87,6 +87,14 @@ button[disabled] {
   white-space: nowrap;
 }
 .native-header .spacer { flex: 1; min-width: 6px; }
+/* Top-bar buttons: shrink Quasar's 14px q-btn text (and its tall line-height /
+   min-height, which would outsize the 12px labels) back down to 12px. */
+.native-header .q-btn {
+  font-size: 12px;
+  line-height: 1.1;
+  min-height: auto;
+  padding: 4px 9px;
+}
 
 /* --- Controls row --- */
 .native-controls {
@@ -516,4 +524,12 @@ body.body--dark .vditor {
   border-top: 1px solid var(--sc-border);
   display: flex;
   justify-content: flex-end;
+}
+/* Settings dialog buttons: shrink Quasar's 14px q-btn text (and its tall
+   line-height / min-height) down to 12px, matching the top-bar buttons. */
+.settings-dialog .q-btn {
+  font-size: 12px;
+  line-height: 1.1;
+  min-height: auto;
+  padding: 4px 9px;
 }

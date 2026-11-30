@@ -1,5 +1,9 @@
 import { createApp } from 'vue'
-import { Quasar, type QuasarPluginOptions } from 'quasar'
+import { Quasar, QIcon, type QuasarPluginOptions } from 'quasar'
+// QIcon registered globally so the <q-icon> usages in the header / composer /
+// settings dialog actually render (Quasar-as-library does not auto-register
+// components; the plugin only provides styles + $q). It falls back to the
+// Material Icons ligature set, matching the font loaded in public/.
 // Base Quasar stylesheet (q-* classes) loaded in the entry. The app's native-
 // element skin (compact, consistent theming) follows so it can override it.
 import 'quasar/dist/quasar.css'
@@ -19,7 +23,9 @@ import App from './App.vue'
 // quasar.css). The `connect` option is a runtime-only config that the shipped d.ts
 // omits, hence the cast. All ScopedChat logic (composables, store, session/memory)
 // stays framework-agnostic and untouched.
-createApp(App)
+const app = createApp(App)
+app.component('q-icon', QIcon)
+app
   .use(Quasar, {
     config: {
       dark: true

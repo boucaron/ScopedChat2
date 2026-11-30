@@ -35,6 +35,6 @@ const emit = defineEmits<{
       :disabled="busy || !msgInput.trim()"
       :aria-label="t('send')"
       class="q-btn send-btn"
-    >{{ busy ? t('thinking') : t('send') }}</button>
+    ><q-icon name="send" class="q-mr-xs" /><span>{{ busy ? t('thinking') : t('send') }}</span></button>
   </footer>
 </template>

@@ -140,9 +140,9 @@ async function copyContent(text: string, seq?: number) {
           nativeClass="vditor-edit-native"
         />
         <div class="q-toolbar msg-actions">
-          <button @click="copyContent(editDraft, it.seq)">{{ t('copy') }}</button>
-          <button @click="saveEdit(it)">{{ t('save') }}</button>
-          <button @click="cancelEdit">{{ t('cancel') }}</button>
+          <button @click="copyContent(editDraft, it.seq)"><q-icon name="content_copy" class="q-mr-xs" /><span>{{ t('copy') }}</span></button>
+          <button @click="saveEdit(it)"><q-icon name="save" class="q-mr-xs" /><span>{{ t('save') }}</span></button>
+          <button @click="cancelEdit"><q-icon name="close" class="q-mr-xs" /><span>{{ t('cancel') }}</span></button>
         </div>
       </div>
       <label v-else class="msg-role">
@@ -166,8 +166,8 @@ async function copyContent(text: string, seq?: number) {
           </div>
         </div>
         <div class="q-toolbar msg-actions">
-          <button type="button" class="copy-btn" @click="copyContent(it.content, it.seq)">{{ copiedSeq === it.seq ? t('copied') : t('copy') }}</button>
-          <button v-if="it.role === 'user'" @click="modify(it.seq)">Modify</button>
+          <button type="button" class="copy-btn" @click="copyContent(it.content, it.seq)"><q-icon name="content_copy" class="q-mr-xs" /><span>{{ copiedSeq === it.seq ? t('copied') : t('copy') }}</span></button>
+          <button v-if="it.role === 'user'" class="modify-btn" @click="modify(it.seq)"><q-icon name="edit" class="q-mr-xs" /><span>Modify</span></button>
         </div>
       </label>
     </div>
