@@ -1,0 +1,98 @@
+# Development log — ScopedChat
+
+Internal, running notes on decisions made during development. This is **not**
+user-facing — see the [`README`](../README.md) for the public overview. Kept here
+so future sessions have context; it is intentionally kept lean and deduplicated.
+
+> If you're starting fresh, read the `README` first. Only open this file if you're
+> picking up in-flight decisions.
+
+---
+
+## Stack & framing
+
+- **Vite 8 + Vitest 5**, Vue **3.5.45**.
+- **Quasar 2.35.6** used as a **library** (not the full `@quasar/app-vite` scaffold).
+- **Vditor 4.0.1** for Markdown rendering of the message list.
+- The **domain layer stays framework-agnostic** and untouched: `types.ts`,
+  `session.ts`, `memory.ts`, `llm.ts`, `store.ts`, `composables/*`, `__tests__/*`.
+- Test env: jsdom 31. `vue-tsc --noEmit` clean; Vitest **65/65** across 14 files.
+
+---
+
+## Key decisions
+
+### Composer & editor — native, not a live Vditor
+
+- Composer stays a native `<textarea>` (the `QInput type="textarea"` path yields a
+  native `<textarea>` in jsdom). A live Vditor editor does **not** render in jsdom,
+  so it can't be a testable composer.
+- Read-only messages render through the same `VEditor` in `disabled` mode in the
+  browser; under `MODE === 'test'` it falls back to synchronous plain text
+  (no test content is Markdown, so no Vditor instance mounts in the suite).
+- `Vditor.md2html` is only called for content that actually contains Markdown
+  syntax (needs a macrotask; tests must settle within 2 microtasks).
+
+### Critical DOM contracts (preserve when rewriting SFCs)
+
+- Composer input: `textarea[placeholder*="Message"]`.
+- Inline-edit draft: `w.find('textarea')` must resolve to the ChatList edit
+  textarea, not the composer's. Keep order **Header → ControlsRow → ChatList →
+  Composer** in `App.vue` (ChatList edit `<textarea>` appears before the composer's).
+- Item wrapper: `findAll('[style*="border-radius: 6px"]')` — the item `<div>` must
+  carry an **inline** style with `border-radius: 6px` (Quasar uses CSS classes, so
+  no false matches).
+- Buttons matched by exact `textContent` or `aria-label`: New, Clear, Fork,
+  Fork selection, Remove from context, Restore from context, Export, Import, Send,
+  Save, Cancel, Modify, Previous session, Next session, Reset settings.
+  `'Fork'` vs `'Fork selection'` must stay exact-distinct.
+- `fork-pending-transfer` asserts after only 2 microtask flushes — the plain-text
+  renderer must stay synchronous.
+
+### Thinking tokens & level (commits `b4dc2bf`, `3103f34`, `227f4eb`)
+
+- `streamChat()` accepts a 7th callback emitting each `delta.reasoning` chunk
+  separately from `delta.content`; stored on `SessionItem.reasoning`.
+- `useRequestSettings` adds `thinkingLevel` (`off | low | medium | high`, default
+  `medium`), persisted under `fcp_thinking_level`. Mapping: OpenAI →
+  `reasoning_effort`; llama.cpp → `reasoning_format='auto'` + `reasoning_control=true`
+  + `thinking_budget` (512 / 2048 / 4096). `off` sends neither.
+- Reasoning box now renders on **every** assistant reply, auto-expands the latest
+  reply via a deep `watch` on `props.session.items`, and shows a `noThinking` empty
+  state when the server emits no tokens. The control only shows tokens if the
+  backend emits `delta.reasoning` — otherwise it's a server-side field question.
+
+### Dev proxy / endpoint routing (`vite.config.ts` + `src/llm.ts`)
+
+- **Decision: keep proxy for loopback, go direct for remote.**
+- `VITE_ENDPOINT` (full endpoint incl. `/v1`, default `http://localhost:8080/v1`,
+  matching `useSession` `DEFAULT_ENDPOINT`) drives **both** the proxy target origin
+  (`127.0.0.1:8080`) and the app default.
+- `resolveEndpoint()` in `llm.ts` proxies the request **only** when its origin
+  equals the dev proxy target (loopback normalizes to `127.0.0.1`). Any other host
+  is hit directly and must send CORS for the dev origin.
+- The runtime UI endpoint field **cannot** drive the static Vite proxy — it only
+  works for CORS-enabled servers (direct fetch). For a no-CORS LAN server, set
+  `VITE_ENDPOINT` at build/run time.
+- User confirmed the inference server is reached at the default loopback, so it
+  routes through the proxy and needs **no** CORS headers.
+
+### Vditor theming (commit `6c87c6f`)
+
+- Two editable surfaces: the editor root vars (`--panel-*`, `--toolbar-*`,
+  `--border-color`, …) were hard-coded light and ignored `body--dark`; the live
+  editable `.vditor-reset` text was hard-coded dark-on-dark.
+- Fix: `body.body--dark .vditor` remaps root vars to the app `--sc-*` keys; the
+  base text and block elements are keyed to `--sc-*` too, so dark mode falls out
+  via Quasar's class toggle (no JS observer). Admonition (`.callout`) surfaces are
+  keyed to `--sc-*` as well.
+
+---
+
+## Verifier commands
+
+```bash
+npx vue-tsc --noEmit   # → exit 0
+npx vitest run         # → 65/65
+npx vite build         # → dist/ succeeds
+```
