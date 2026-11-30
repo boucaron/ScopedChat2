@@ -13,6 +13,14 @@ llama.cpp inference servers. It runs a session entirely in your browser, talks
 to a local or LAN endpoint through Vite's dev proxy (no CORS needed on loopback),
 and renders Markdown with [Quasar](https://quasar.dev) + [Vditor](https://github.com/Vanessa219/vditor).
 
+**This is a continuation of the `llmchat` proof-of-concept.** The original
+`llmchat` is the stable **domain layer** here — same session model,
+`buildMessages`, fork/modify/remove-restore logic, and tests. ScopedChat
+builds on top of it with a **friendlier UI** (Quasar) and a **real Markdown editor**
+([Vditor](https://github.com/Vanessa219/vditor) for the composer, inline edits, and
+read-only message rendering), plus streaming thinking tokens, a selectable thinking
+level, dark mode, and nine languages.
+
 **Live demo** · **Issues** · **[Getting Started](#getting-started)** · **[How it works](#how-it-works)**
 
 </div>
