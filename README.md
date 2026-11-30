@@ -21,7 +21,7 @@ builds on top of it with a **friendlier UI** (Quasar) and a **real Markdown edit
 read-only message rendering), plus streaming thinking tokens, a selectable thinking
 level, dark mode, and nine languages.
 
-**Live demo** · **Issues** · **[Getting Started](#getting-started)** · **[How it works](#how-it-works)**
+**[Repository](https://github.com/boucaron/ScopedChat2)** · **[Issues](https://github.com/boucaron/ScopedChat2/issues)** · **[Getting Started](#getting-started)** · **[How it works](#how-it-works)**
 
 </div>
 
