@@ -21,7 +21,7 @@ and renders Markdown with [Quasar](https://quasar.dev) + [Vditor](https://github
 - **Thinking tokens** — streams the model's reasoning/thinking inline, with a always-visible show/hide toggle.
 - **Selectable thinking level** — `off / low / medium / high`, mapped to `reasoning_effort` (OpenAI) or `thinking_budget` (llama.cpp).
 - **OpenAI-compatible + llama.cpp** — works with any compatible endpoint, on loopback or the LAN.
-- **Markdown rendering** — messages render through Vditor (read-only) in a compact Quasar skin.
+- **Markdown rendering** — messages render through Vditor (read-only) in a compact Quasar skin, and the composer + inline edits use the same Vditor instance.
 - **Fork & modify** — fork a session or a selection, edit messages in place, resend.
 - **9 languages** — en, de, es, fr, ja, ko, pt-BR, ru, zh-CN; remembered per browser.
 - **Dark mode** — real theming, keyed off Quasar's `body--dark` class.
@@ -82,8 +82,10 @@ npm run typecheck     # vue-tsc --noEmit
 
 - **Framework:** Vue 3.5 + [Quasar](https://quasar.dev) as a *library* (native
   elements skinned with Quasar's `q-*` classes — not the full scaffold).
-- **Editor / Markdown:** [Vditor](https://github.com/Vanessa219/vditor) for read-only
-  message rendering; the composer stays a native `<textarea>` (kept test-safe).
+- **Composer / inline-edit / Markdown:** [Vditor](https://github.com/Vanessa219/vditor)
+  through `src/components/VEditor.vue` — used for the composer, inline edits, and
+  read-only message rendering in the real app. Under the test environment it falls
+  back to a native `<textarea>`/plain text so the test suite stays deterministic.
 - **Domain layer is framework-agnostic:** composables, store, session, and memory
   stay untouched and are fully covered by unit tests.
 
@@ -111,20 +113,6 @@ The endpoint is driven at build time by `VITE_ENDPOINT`
 ([`.env.example`](.env.example), read via `loadEnv` in
 [`vite.config.ts`](vite.config.ts)); the session settings field provides the
 remembered default and live override for CORS-enabled servers.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome. When changing any component, keep the existing DOM
-contracts intact so the test suite stays green (e.g. the composer placeholder
-`Message…`, item `border-radius: 6px`, exact button labels, and the
-Header → ControlsRow → ChatList → Composer render order).
-
-1. Fork the repo
-2. Create your feature branch (`git checkout -b feat/your-feature`)
-3. Commit your changes (`npm run test` + `npm run typecheck` must pass)
-4. Open a pull request
 
 ---
 
