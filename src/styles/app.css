@@ -400,6 +400,9 @@ button[disabled] {
   padding: var(--sc-pad);
   border-top: 1px solid var(--sc-border);
   background: var(--sc-item-bg);
+  /* Cap the composer at ~half the viewport so the message list keeps room,
+     regardless of how tall a prompt gets (the textarea/Vditor still resizes). */
+  max-height: 50vh;
 }
 .native-composer textarea {
   flex: 1;
