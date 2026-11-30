@@ -268,6 +268,9 @@ button[disabled] {
   padding: 8px 10px;
   border: 1px solid var(--sc-border);
   border-radius: 6px;
+  /* Match the editable <pre>, which keys its bg to --sc-input-bg; without this
+     the read-only code block stays transparent and blends into the item bg. */
+  background: var(--sc-input-bg);
 }
 .vditor-readonly .vditor-reset blockquote {
   padding: 4px 12px;
@@ -308,6 +311,9 @@ button[disabled] {
   color: var(--sc-fg);
   background: var(--sc-input-bg);
   border: 1px solid var(--sc-border);
+  /* Vditor hardcodes an inset top highlight (inset 0 -1px 0 #d1d5da) that
+     leaks a light line on the dark kbd bg in dark mode; nuke it. */
+  box-shadow: none;
 }
 /* Admonition (Vditor callout). Vditor keys these to its own hardcoded
    values — the `--blockquote-text-color` grey, a fixed per-subtype marker
@@ -390,6 +396,8 @@ button[disabled] {
   color: var(--sc-fg);
   background: var(--sc-input-bg);
   border: 1px solid var(--sc-border);
+  /* Same Vditor inset-highlight leak as the readonly kbd above. */
+  box-shadow: none;
 }
 
 /* --- Composer (footer) --- */
