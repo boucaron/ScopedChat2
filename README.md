@@ -1,15 +1,19 @@
 <br/>
 
-# ScopedChat
+# ScopedChat&nbsp;&nbsp;<img src="https://img.shields.io/badge/status-experimental-F59E0B.svg?style=flat-square" alt="Status: experimental" height="18">
 
 <div align="center">
+
+ScopedChat is in **experimental** status — the domain layer is stable and well
+tested, but the UI and integrations may change between versions. Use it for
+personal/local setups; don't rely on it in production yet.
 
 ScopedChat is a small, local-first chat web app for OpenAI-compatible and
 llama.cpp inference servers. It runs a session entirely in your browser, talks
 to a local or LAN endpoint through Vite's dev proxy (no CORS needed on loopback),
 and renders Markdown with [Quasar](https://quasar.dev) + [Vditor](https://github.com/Vanessa219/vditor).
 
-**Live demo** · **Issues** · **[Getting Started](#getting-started)** · **[How it works](#how-it-works)** · **[Contributing](#contributing)**
+**Live demo** · **Issues** · **[Getting Started](#getting-started)** · **[How it works](#how-it-works)**
 
 </div>
 
