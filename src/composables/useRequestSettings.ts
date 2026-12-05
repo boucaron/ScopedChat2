@@ -86,8 +86,14 @@ export function useRequestSettings({ modelInput }: { modelInput?: Ref<string> } 
       if (rpProgress.value) extra.return_progress = true
       const ping = Number(pingInput.value)
       if (Number.isFinite(ping) && ping >= 0) extra.sse_ping_interval = ping
-      // Thinking level -> token budget for the llama.cpp body.
-      if (level !== 'off') extra.thinking_budget = THINKING_BUDGET[level]
+      // Thinking level -> token budget for the llama.cpp body, plus the
+      // template-level switch: llama.cpp's jinja templates (Qwen3, DeepSeek-R1,
+      // ...) gate their reasoning phase on `enable_thinking`, so without this
+      // the server often never emits reasoning tokens at all.
+      if (level !== 'off') {
+        extra.thinking_budget = THINKING_BUDGET[level]
+        extra.chat_template_kwargs = { enable_thinking: true }
+      }
     } else if (level !== 'off') {
       // OpenAI-compatible body carries the level as `reasoning_effort`.
       extra.reasoning_effort = level

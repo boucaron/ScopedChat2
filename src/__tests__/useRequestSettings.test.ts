@@ -112,12 +112,25 @@ describe('useRequestSettings', () => {
     expect(extra.thinking_budget).toBe(2048)
   })
 
-  it('thinking=off sends no thinking budget and no reasoning_effort', () => {
+  it('thinking=off sends no thinking budget, no enable_thinking and no reasoning_effort', () => {
     _s['fcp_thinking_level'] = 'off'
     const { requestExtra } = mk()
     const extra = requestExtra()
     expect(extra.thinking_budget).toBeUndefined()
+    expect(extra.chat_template_kwargs).toBeUndefined()
     expect(extra.reasoning_effort).toBeUndefined()
+  })
+
+  it('llama.cpp thinking sends chat_template_kwargs.enable_thinking (template gate)', () => {
+    const { requestExtra } = mk()
+    expect(requestExtra().chat_template_kwargs).toEqual({ enable_thinking: true })
+  })
+
+  it('openaiMode never sends chat_template_kwargs', () => {
+    _s['fcp_thinking_level'] = 'high'
+    const { requestExtra, openaiMode } = mk()
+    openaiMode.value = true
+    expect(requestExtra().chat_template_kwargs).toBeUndefined()
   })
 
   it('thinking level maps to budgets low/medium/high on the llama.cpp body', () => {

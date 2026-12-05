@@ -56,6 +56,10 @@ export interface RequestExtra {
   // OpenAI-compatible servers; `thinking_budget` only on the llama.cpp body.
   reasoning_effort?: 'low' | 'medium' | 'high'
   thinking_budget?: number
+  // llama.cpp: asks the (jinja) chat template to run its thinking phase. The
+  // template-level switch (Qwen3/DeepSeek-R1 templates check `enable_thinking`)
+  // — without it the server may never emit reasoning tokens at all.
+  chat_template_kwargs?: { enable_thinking?: boolean }
   tools?: ToolDef[]
 }
 

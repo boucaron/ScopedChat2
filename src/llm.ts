@@ -138,14 +138,16 @@ export async function streamChat(
       const payload = line.slice(5).trim()
       if (payload === '[DONE]') return
       // A streaming chunk: `JSON.parse` yields `any`; narrow it to the shape we read.
-      try { const chunk = JSON.parse(payload) as { choices?: Array<{ delta?: { content?: string; reasoning?: string } }> }
+      try { const chunk = JSON.parse(payload) as { choices?: Array<{ delta?: { content?: string; reasoning?: string; reasoning_content?: string } }> }
         const delta = chunk.choices?.[0]?.delta
         const d = delta?.content
         if (d) onDelta(d)
-        // Reasoning/thinking tokens (llama.cpp emits them under
-        // `delta.reasoning`). Surface them separately so the UI can show the
-        // thinking phase; the final answer still comes via onDelta.
-        const r = delta?.reasoning
+        // Reasoning/thinking tokens. llama.cpp emits them under
+        // `delta.reasoning`; other OpenAI-compatible servers (DeepSeek, vLLM,
+        // LM Studio, ...) use `delta.reasoning_content` — accept both.
+        // Surface them separately so the UI can show the thinking phase; the
+        // final answer still comes via onDelta.
+        const r = delta?.reasoning ?? delta?.reasoning_content
         if (r && onReasoning) onReasoning(r) } catch {}
     }
   }
