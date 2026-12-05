@@ -1,4 +1,4 @@
-# ScopedChat
+# ScopedChat2
 
 <div align="center">
 
