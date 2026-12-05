@@ -45,7 +45,7 @@ const settingsOpen = ref(false)
 // byte-identical to before.
 const {
   endpoint, msgInput, busy, activeId, keyInput, modelInput, forkMode,
-  session, onModelInput, onKeyInput, clearKey, clearModel, sel, toggle
+  session, onModelInput, setModel, onKeyInput, clearKey, clearModel, sel, toggle
 } = st
 const { rpProgress, pingInput, useTools, toolsTime, toolsInfo, openaiMode, thinkingLevel, persistSetting, resetRequestSettings } = rt
 const { send } = sd
@@ -104,6 +104,7 @@ function setEndpoint(v: string) { endpoint.value = v }
     :on-endpoint="setEndpoint"
     :on-key-input="onKeyInput"
     :on-model-input="onModelInput"
+    :set-model="setModel"
     :clear-key="clearKey"
     :clear-model="clearModel"
     :rp-progress="rpProgress"

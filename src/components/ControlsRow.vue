@@ -7,8 +7,10 @@
 // / update:* wiring in App.vue) and persists the new value, exactly as the
 // original ControlsRow did. Native elements in a Quasar-skinned dialog. All
 // visible labels are localized via the shared app locale.
+import { ref, watch } from 'vue'
 import { useAppLocale } from '../i18n/app'
 import type { ThinkingLevel } from '../composables/useRequestSettings'
+import { listModels } from '../llm'
 
 const { t } = useAppLocale()
 
@@ -19,6 +21,7 @@ const props = defineProps<{
   onEndpoint: (v: string) => void
   onKeyInput: (e: Event) => void
   onModelInput: (e: Event) => void
+  setModel: (v: string) => void
   clearKey: () => void
   clearModel: () => void
   rpProgress: boolean
@@ -53,8 +56,42 @@ const emit = defineEmits<{
 function onEndpointValue(e: Event) {
   props.onEndpoint((e.target as HTMLInputElement).value)
 }
-function setModel(e: Event) {
+function setModelInput(e: Event) {
   props.onModelInput(e)
+}
+
+// --- model picker (llama.cpp mode) ----------------------------------------
+// In llama.cpp mode the model is chosen from the server's /models list; in
+// OpenAI-compatible mode the user types the model name (no reliable listing).
+const models = ref<string[]>([])
+const modelsLoading = ref(false)
+const modelsError = ref('')
+
+async function fetchModels() {
+  if (props.openaiMode) return
+  modelsLoading.value = true
+  modelsError.value = ''
+  try {
+    models.value = await listModels(props.endpoint, props.keyInput || undefined)
+  } catch (err) {
+    models.value = []
+    modelsError.value = err instanceof Error ? err.message : String(err)
+  } finally {
+    modelsLoading.value = false
+  }
+}
+
+// Load the list when the dialog opens (llama.cpp mode) and when the mode is
+// switched back off OpenAI mode, so the picker is ready on show.
+watch(() => props.settingsOpen, (open) => {
+  if (open && !props.openaiMode) fetchModels()
+})
+watch(() => props.openaiMode, (off) => {
+  if (!off) fetchModels()
+})
+
+function onModelPick(e: Event) {
+  props.setModel((e.target as HTMLSelectElement).value)
 }
 
 // Close the dialog after a change so it shuts on interaction.
@@ -149,11 +186,34 @@ function doReset() {
             ><q-icon size="16" name="backspace" /></button>
           </span>
           <span class="native-field">
+            <!-- OpenAI mode: the user types the model name. llama.cpp mode:
+                 pick from the server's /models list (auto-loaded, refreshable). -->
             <input
+              v-if="openaiMode"
               :value="modelInput"
-              @input="setModel"
+              @input="setModelInput"
               :placeholder="t('model')"
             />
+            <select
+              v-else
+              :value="modelInput"
+              :disabled="modelsLoading"
+              @change="onModelPick"
+              :title="modelsError || undefined"
+            >
+              <option v-if="modelsLoading" value="">{{ t('loadingModels') }}</option>
+              <option v-else-if="!models.length && modelsError" value="">{{ t('modelListError') }}</option>
+              <option v-else-if="!models.length" value="">{{ t('noModels') }}</option>
+              <option v-for="m in models" :key="m" :value="m">{{ m }}</option>
+            </select>
+            <button
+              v-if="!openaiMode"
+              :disabled="modelsLoading"
+              @click="fetchModels"
+              :aria-label="t('refreshModels')"
+              :title="t('refreshModels')"
+              class="q-btn icon-btn"
+            ><q-icon size="16" name="refresh" /></button>
             <button
               :disabled="!modelInput"
               @click="clearModel"

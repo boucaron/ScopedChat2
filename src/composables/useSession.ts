@@ -21,6 +21,7 @@ export interface UseSessionReturn {
   session: ComputedRef<Session>
   ensure(): void
   onModelInput(e: Event): void
+  setModel(v: string): void
   onKeyInput(e: Event): void
   clearKey(): void
   clearModel(): void
@@ -97,11 +98,13 @@ export function useSession(): UseSessionReturn {
   function resetEphemeral() { selected.value = new Set<number>() }
 
   // --- header / key / model inputs ------------------------------------------
-  function onModelInput(e: Event) {
-    const v = (e.target as HTMLInputElement).value
+  function setModel(v: string) {
     modelInput.value = v
     if (v) localStorage.setItem('model', v)
     else localStorage.removeItem('model')
+  }
+  function onModelInput(e: Event) {
+    setModel((e.target as HTMLInputElement).value)
   }
   function onKeyInput(e: Event) {
     const v = (e.target as HTMLInputElement).value
@@ -203,7 +206,7 @@ export function useSession(): UseSessionReturn {
   return {
     endpoint, sysInput, msgInput, busy, activeId, selected, keyInput, modelInput,
     forkMode, forkSig, session,
-    ensure, onModelInput, onKeyInput, clearKey, clearModel,
+    ensure, onModelInput, setModel, onKeyInput, clearKey, clearModel,
     loadForkStore, saveForkStore, createForkSession,
     forkSessionList, forkIndex, setForkActive, resetEphemeral,
     sel, toggle

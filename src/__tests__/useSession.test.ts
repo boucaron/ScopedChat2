@@ -25,6 +25,7 @@ interface SessionVm {
   forkSig: number
   sel(seq: number): boolean
   toggle(seq: number): void
+  setModel(v: string): void
   createForkSession(system: string): Session
   setForkActive(id: string): void
   resetEphemeral(): void
@@ -121,6 +122,14 @@ describe('useSession', () => {
     await flush()
     expect(w.getEndpoint()).toBe('http://localhost:8080/v1')
     expect(_s['fcp_endpoint']).toBe('http://localhost:8080/v1')
+  })
+
+  it('setModel() updates and persists the model, and clears storage when empty', async () => {
+    const w = mountSession(); await flush()
+    w.setModel('some-model')
+    expect(_s['model']).toBe('some-model')
+    w.setModel('')
+    expect(_s['model']).toBeUndefined()
   })
 
   it('resetEphemeral() clears selected + streamed text', async () => {

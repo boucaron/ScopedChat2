@@ -68,6 +68,33 @@ function resolveEndpoint(endpoint: string): string {
  * and call `onDelta(content)` for each assistant chunk. `extra` carries the
  * optional server fields (model, reasoning flags, tools, ...).
  */
+/**
+ * List the models the endpoint serves: GET `/models` (llama.cpp exposes the
+ * OpenAI-compatible route). Returns the model ids sorted alphabetically; the
+ * settings dialog uses this to offer a picker in llama.cpp mode. Throws on
+ * non-2xx with the server's error detail (same handling as streamChat).
+ */
+export async function listModels(endpoint: string, apiKey?: string): Promise<string[]> {
+  const url = `${resolveEndpoint(endpoint).replace(/\/$/, '')}/models`
+  const res = await fetch(url, {
+    headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : undefined
+  })
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '')
+    let detail = ''
+    try { const parsed = JSON.parse(errText); detail = parsed?.error?.message || errText } catch { detail = errText }
+    throw new Error(`HTTP ${res.status}${detail ? ': ' + detail : ''}`)
+  }
+  const data = await res.json() as { data?: unknown }
+  // OpenAI shape: { object: 'list', data: [{ id: '...' }] }. Be lenient about
+  // missing/odd entries so a partially non-conforming server still lists what it can.
+  if (!Array.isArray(data?.data)) return []
+  return (data.data as unknown[])
+    .map(m => (m as { id?: unknown })?.id)
+    .filter((id): id is string => typeof id === 'string' && id.length > 0)
+    .sort((a, b) => a.localeCompare(b))
+}
+
 export async function streamChat(
   endpoint: string,
   messages: Msg[],
