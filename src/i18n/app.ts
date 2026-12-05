@@ -89,7 +89,7 @@ export const LOCALE_NAMES: Record<AppLocale, string> = {
 // sensibly. Technical tokens below are identical across locales on purpose.
 const M = {
   en_US: {
-    brand: 'ScopedChat',
+    brand: 'ScopedChat2',
     darkMode: 'Toggle dark mode',
     newSession: 'New',
     clearSession: 'Clear',
@@ -143,7 +143,7 @@ const M = {
     languageLabel: 'Select a language',
   },
   de_DE: {
-    brand: 'ScopedChat',
+    brand: 'ScopedChat2',
     darkMode: 'Dark-Modell umschalten',
     newSession: 'Neu',
     clearSession: 'Löschen',
@@ -197,7 +197,7 @@ const M = {
     languageLabel: 'Sprache auswählen',
   },
   es_ES: {
-    brand: 'ScopedChat',
+    brand: 'ScopedChat2',
     darkMode: 'Alternar modo oscuro',
     newSession: 'Nueva',
     clearSession: 'Limpiar',
@@ -251,7 +251,7 @@ const M = {
     languageLabel: 'Seleccionar idioma',
   },
   fr_FR: {
-    brand: 'ScopedChat',
+    brand: 'ScopedChat2',
     darkMode: 'Basculer le mode sombre',
     newSession: 'Nouveau',
     clearSession: 'Effacer',
@@ -305,7 +305,7 @@ const M = {
     languageLabel: 'Sélectionner la langue',
   },
   ja_JP: {
-    brand: 'ScopedChat',
+    brand: 'ScopedChat2',
     darkMode: 'ダークモード切替',
     newSession: '新規',
     clearSession: 'クリア',
@@ -359,7 +359,7 @@ const M = {
     languageLabel: '言語を選択',
   },
   ko_KR: {
-    brand: 'ScopedChat',
+    brand: 'ScopedChat2',
     darkMode: '다크 모드 전환',
     newSession: '신규',
     clearSession: '삭제',
@@ -413,7 +413,7 @@ const M = {
     languageLabel: '언어 선택',
   },
   pt_BR: {
-    brand: 'ScopedChat',
+    brand: 'ScopedChat2',
     darkMode: 'Alternar modo escuro',
     newSession: 'Nova',
     clearSession: 'Limpar',
@@ -467,7 +467,7 @@ const M = {
     languageLabel: 'Selecionar idioma',
   },
   ru_RU: {
-    brand: 'ScopedChat',
+    brand: 'ScopedChat2',
     darkMode: 'Переключить тёмную тему',
     newSession: 'Новая',
     clearSession: 'Очистить',
@@ -521,7 +521,7 @@ const M = {
     languageLabel: 'Выбрать язык',
   },
   zh_CN: {
-    brand: 'ScopedChat',
+    brand: 'ScopedChat2',
     darkMode: '切换深色模式',
     newSession: '新建',
     clearSession: '清除',
