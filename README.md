@@ -1,6 +1,4 @@
-<br/>
-
-# ScopedChat&nbsp;&nbsp;<img src="https://img.shields.io/badge/status-experimental-F59E0B.svg?style=flat-square" alt="Status: experimental" height="18">
+# ScopedChat
 
 <div align="center">
 
@@ -30,7 +28,7 @@ level, dark mode, and nine languages.
 ## ✨ Features
 
 - **Local-first sessions** — every conversation is stored in `localStorage`; import/export as JSON.
-- **Thinking tokens** — streams the model's reasoning/thinking inline, with a always-visible show/hide toggle.
+- **Thinking tokens** — streams the model's reasoning/thinking inline, with an always-visible show/hide toggle.
 - **Selectable thinking level** — `off / low / medium / high`, mapped to `reasoning_effort` (OpenAI) or `thinking_budget` (llama.cpp).
 - **OpenAI-compatible + llama.cpp** — works with any compatible endpoint, on loopback or the LAN.
 - **Markdown rendering** — messages render through Vditor (read-only) in a compact Quasar skin, and the composer + inline edits use the same Vditor instance.
@@ -44,7 +42,14 @@ level, dark mode, and nine languages.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 18+ and [npm](https://www.npmjs.com/)
+- [Node.js](https://nodejs.org/) 20.19+ (or 22.12+) and [npm](https://www.npmjs.com/) — required by Vite 8
+
+### Clone
+
+```bash
+git clone https://github.com/boucaron/ScopedChat2.git
+cd ScopedChat2
+```
 
 ### Install
 
