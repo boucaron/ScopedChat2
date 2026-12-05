@@ -55,6 +55,7 @@ export type AppKey =
   | 'thinking'
   | 'editPlaceholder'
   | 'copy'
+  | 'copyThinking'
   | 'save'
   | 'cancel'
   | 'copied'
@@ -123,6 +124,7 @@ const M = {
     thinking: 'Thinking…',
     editPlaceholder: 'Type to edit…',
     copy: 'Copy',
+    copyThinking: 'Copy thinking',
     save: 'Save',
     cancel: 'Cancel',
     copied: 'Copied',
@@ -177,6 +179,7 @@ const M = {
     copy: 'Kopieren',
     save: 'Speichern',
     cancel: 'Abbrechen',
+    copyThinking: 'Denken kopieren',
     copied: 'Kopiert',
     noMessagesYet: 'Noch keine Nachrichten.',
     showThinking: 'Denken anzeigen…',
@@ -229,6 +232,7 @@ const M = {
     copy: 'Copiar',
     save: 'Guardar',
     cancel: 'Cancelar',
+    copyThinking: 'Copiar pensamiento',
     copied: 'Copiado',
     noMessagesYet: 'Aún no hay mensajes.',
     showThinking: 'Mostrar pensamiento…',
@@ -281,6 +285,7 @@ const M = {
     copy: 'Copier',
     save: 'Enregistrer',
     cancel: 'Annuler',
+    copyThinking: 'Copier la réflexion',
     copied: 'Copié',
     noMessagesYet: 'Aucun message pour le moment.',
     showThinking: 'Afficher la réflexion…',
@@ -333,6 +338,7 @@ const M = {
     copy: 'コピー',
     save: '保存',
     cancel: 'キャンセル',
+    copyThinking: '思考をコピー',
     copied: 'コピーしました',
     noMessagesYet: 'メッセージがありません。',
     showThinking: '思考を表示…',
@@ -385,6 +391,7 @@ const M = {
     copy: '복사',
     save: '저장',
     cancel: '취소',
+    copyThinking: '사고 복사',
     copied: '복사됨',
     noMessagesYet: '메시지 없습니다.',
     showThinking: '사고 표시…',
@@ -437,6 +444,7 @@ const M = {
     copy: 'Copiar',
     save: 'Salvar',
     cancel: 'Cancelar',
+    copyThinking: 'Copiar pensamento',
     copied: 'Copiado',
     noMessagesYet: 'Nenhuma mensagem ainda.',
     showThinking: 'Mostrar pensamento…',
@@ -489,6 +497,7 @@ const M = {
     copy: 'Копировать',
     save: 'Сохранить',
     cancel: 'Отмена',
+    copyThinking: 'Копировать рассуждение',
     copied: 'Скопировано',
     noMessagesYet: 'Сообщения пока нет.',
     showThinking: 'Показать рассуждение…',
@@ -541,6 +550,7 @@ const M = {
     copy: '复制',
     save: '保存',
     cancel: '取消',
+    copyThinking: '复制思考',
     copied: '已复制',
     noMessagesYet: '暂无消息。',
     showThinking: '展示思考…',

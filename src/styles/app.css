@@ -222,6 +222,21 @@ button[disabled] {
   color: var(--sc-muted);
   font-size: 13px;
 }
+/* 'Copy thinking' action at the end of the expanded reasoning panel. */
+.msg-item .reasoning-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  cursor: pointer;
+  border: 1px solid var(--sc-border);
+  border-radius: 4px;
+  background: none;
+  color: var(--sc-muted);
+  font-size: 12px;
+  padding: 2px 8px;
+}
+.msg-item .reasoning-copy:hover { color: var(--sc-fg); border-color: var(--sc-fg); }
 
 /* --- Read-only Markdown rendering (Markdown.vue + VEditor read-only) ---
      The read-only message mounts the SAME Vditor instance as the edit box

@@ -43,6 +43,8 @@ const { t } = useAppLocale()
 // seq; jsdom has no clipboard and no test clicks the button, so this is inert
 // in the suite.
 const copiedSeq = ref<number | null>(null)
+// Same transient confirmation, tracked per reasoning panel ('Copy thinking').
+const copiedReasoningSeq = ref<number | null>(null)
 
 // The list container, used to auto-follow the newest message.
 const listRef = ref<HTMLElement | null>(null)
@@ -99,7 +101,9 @@ watch(
   { deep: true }
 )
 
-async function copyContent(text: string, seq?: number) {
+// Write text to the clipboard: async Clipboard API when available
+// (localhost/HTTPS), execCommand fallback in non-secure contexts.
+async function writeClipboard(text: string) {
   try {
     await navigator.clipboard.writeText(text)
   } catch {
@@ -115,6 +119,19 @@ async function copyContent(text: string, seq?: number) {
     try { document.execCommand('copy') } catch { /* clipboard unavailable */ }
     document.body.removeChild(ta)
   }
+}
+
+// Copies the raw thinking/reasoning text of an assistant reply; the transient
+// 'Copied' label is tracked per reasoning panel (copiedReasoningSeq).
+async function copyThinking(it: SessionItem) {
+  if (!it.reasoning) return
+  await writeClipboard(it.reasoning)
+  copiedReasoningSeq.value = it.seq
+  window.setTimeout(() => { if (copiedReasoningSeq.value === it.seq) copiedReasoningSeq.value = null }, 1500)
+}
+
+async function copyContent(text: string, seq?: number) {
+  await writeClipboard(text)
   if (seq != null) {
     copiedSeq.value = seq
     window.setTimeout(() => { if (copiedSeq.value === seq) copiedSeq.value = null }, 1500)
@@ -162,7 +179,10 @@ async function copyContent(text: string, seq?: number) {
           </button>
           <div v-if="reasonExpanded(it.seq)" class="reasoning-body">
             <span v-if="!it.reasoning">{{ t('noThinking') }}</span>
-            <Markdown v-else :content="it.reasoning" />
+            <template v-else>
+              <Markdown :content="it.reasoning" />
+              <button type="button" class="reasoning-copy" @click.stop="copyThinking(it)"><q-icon name="content_copy" class="q-mr-xs" /><span>{{ copiedReasoningSeq === it.seq ? t('copied') : t('copyThinking') }}</span></button>
+            </template>
           </div>
         </div>
         <div class="q-toolbar msg-actions">
