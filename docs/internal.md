@@ -12,11 +12,11 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
 ## Stack & framing
 
 - **Vite 8 + Vitest 5**, Vue **3.5.45**.
-- **Quasar 2.35.6** used as a **library** (not the full `@quasar/app-vite` scaffold).
+- **Quasar 2.36** used as a **library** (not the full `@quasar/app-vite` scaffold).
 - **Vditor 4.0.1** for Markdown rendering of the message list.
 - The **domain layer stays framework-agnostic** and untouched: `types.ts`,
   `session.ts`, `memory.ts`, `llm.ts`, `store.ts`, `composables/*`, `__tests__/*`.
-- Test env: jsdom 31. `vue-tsc --noEmit` clean; Vitest **65/65** across 14 files.
+- Test env: jsdom 31. `vue-tsc --noEmit` clean; Vitest **75/75** across 16 files; ESLint (`npm run lint`) clean.
 
 ---
 
@@ -93,6 +93,7 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
 
 ```bash
 npx vue-tsc --noEmit   # → exit 0
-npx vitest run         # → 65/65
+npx eslint .           # → 0 errors
+npx vitest run         # → 75/75
 npx vite build         # → dist/ succeeds
 ```
