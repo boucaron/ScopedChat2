@@ -60,15 +60,17 @@ function setModelInput(e: Event) {
   props.onModelInput(e)
 }
 
-// --- model picker (llama.cpp mode) ----------------------------------------
-// In llama.cpp mode the model is chosen from the server's /models list; in
-// OpenAI-compatible mode the user types the model name (no reliable listing).
+// --- model picker (both modes) ----------------------------------------------
+// The server's /models list is offered in both modes: llama.cpp mode replaces
+// the input with the picker, OpenAI-compatible mode keeps the free-text input
+// (some servers don't expose a usable listing) and ADDS a quick-pick select
+// once the list loads. Manual typing therefore always stays possible in
+// OpenAI mode, even when /models fails.
 const models = ref<string[]>([])
 const modelsLoading = ref(false)
 const modelsError = ref('')
 
 async function fetchModels() {
-  if (props.openaiMode) return
   modelsLoading.value = true
   modelsError.value = ''
   try {
@@ -81,13 +83,13 @@ async function fetchModels() {
   }
 }
 
-// Load the list when the dialog opens (llama.cpp mode) and when the mode is
-// switched back off OpenAI mode, so the picker is ready on show.
+// Load the list when the dialog opens and whenever the mode is switched,
+// so the picker/quick-pick is ready on show in either mode.
 watch(() => props.settingsOpen, (open) => {
-  if (open && !props.openaiMode) fetchModels()
+  if (open) fetchModels()
 })
-watch(() => props.openaiMode, (off) => {
-  if (!off) fetchModels()
+watch(() => props.openaiMode, () => {
+  fetchModels()
 })
 
 function onModelPick(e: Event) {
@@ -186,8 +188,9 @@ function doReset() {
             ><q-icon size="16" name="backspace" /></button>
           </span>
           <span class="native-field">
-            <!-- OpenAI mode: the user types the model name. llama.cpp mode:
-                 pick from the server's /models list (auto-loaded, refreshable). -->
+            <!-- OpenAI mode: free-text input (typing always stays possible)
+                 plus a quick-pick select once the /models list loads.
+                 llama.cpp mode: the picker replaces the input entirely. -->
             <input
               v-if="openaiMode"
               :value="modelInput"
@@ -206,8 +209,16 @@ function doReset() {
               <option v-else-if="!models.length" value="">{{ t('noModels') }}</option>
               <option v-for="m in models" :key="m" :value="m">{{ m }}</option>
             </select>
+            <!-- OpenAI-mode quick pick: shown only when the list loaded. -->
+            <select
+              v-if="openaiMode && models.length"
+              :value="modelInput"
+              @change="onModelPick"
+            >
+              <option value="" disabled>{{ t('pickModel') }}</option>
+              <option v-for="m in models" :key="m" :value="m">{{ m }}</option>
+            </select>
             <button
-              v-if="!openaiMode"
               :disabled="modelsLoading"
               @click="fetchModels"
               :aria-label="t('refreshModels')"

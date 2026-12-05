@@ -38,6 +38,7 @@ export type AppKey =
   | 'clearModel'
   | 'refreshModels'
   | 'loadingModels'
+  | 'pickModel'
   | 'noModels'
   | 'modelListError'
   | 'openaiMode'
@@ -107,6 +108,7 @@ const M = {
     clearModel: 'Clear stored model',
     refreshModels: 'Reload model list',
     loadingModels: 'Loading models…',
+    pickModel: 'Pick a model…',
     noModels: 'No models found',
     modelListError: 'Could not load models',
     openaiMode: 'OpenAI mode',
@@ -160,6 +162,7 @@ const M = {
     clearModel: 'Gespeichertes Modell löschen',
     refreshModels: 'Modellliste neu laden',
     loadingModels: 'Modelle werden geladen…',
+    pickModel: 'Modell wählen…',
     noModels: 'Keine Modelle gefunden',
     modelListError: 'Modelle konnten nicht geladen werden',
     openaiMode: 'OpenAI-Modus',
@@ -213,6 +216,7 @@ const M = {
     clearModel: 'Eliminar modelo guardado',
     refreshModels: 'Recargar lista de modelos',
     loadingModels: 'Cargando modelos…',
+    pickModel: 'Elegir un modelo…',
     noModels: 'No se encontraron modelos',
     modelListError: 'No se pudieron cargar los modelos',
     openaiMode: 'Modo OpenAI',
@@ -266,6 +270,7 @@ const M = {
     clearModel: 'Effacer le modèle stocké',
     refreshModels: 'Recharger la liste des modèles',
     loadingModels: 'Chargement des modèles…',
+    pickModel: 'Choisir un modèle…',
     noModels: 'Aucun modèle trouvé',
     modelListError: 'Impossible de charger les modèles',
     openaiMode: 'Mode OpenAI',
@@ -319,6 +324,7 @@ const M = {
     clearModel: '保存したモデルを削除',
     refreshModels: 'モデル一覧を再読み込み',
     loadingModels: 'モデルを読み込み中…',
+    pickModel: 'モデルを選択…',
     noModels: 'モデルが見つかりません',
     modelListError: 'モデルを読み込めませんでした',
     openaiMode: 'OpenAI モード',
@@ -372,6 +378,7 @@ const M = {
     clearModel: '저장된 모델 삭제',
     refreshModels: '모델 목록 다시 불러오기',
     loadingModels: '모델 불러오는 중…',
+    pickModel: '모델 선택…',
     noModels: '모델을 찾을 수 없습니다',
     modelListError: '모델을 불러올 수 없습니다',
     openaiMode: 'OpenAI 모드',
@@ -425,6 +432,7 @@ const M = {
     clearModel: 'Apagar modelo salvo',
     refreshModels: 'Recarregar lista de modelos',
     loadingModels: 'Carregando modelos…',
+    pickModel: 'Escolher um modelo…',
     noModels: 'Nenhum modelo encontrado',
     modelListError: 'Não foi possível carregar os modelos',
     openaiMode: 'Modo OpenAI',
@@ -478,6 +486,7 @@ const M = {
     clearModel: 'Удалить сохранённую модель',
     refreshModels: 'Перезагрузить список моделей',
     loadingModels: 'Загрузка моделей…',
+    pickModel: 'Выбрать модель…',
     noModels: 'Модели не найдены',
     modelListError: 'Не удалось загрузить модели',
     openaiMode: 'Режим OpenAI',
@@ -531,6 +540,7 @@ const M = {
     clearModel: '清除已存储的模型',
     refreshModels: '重新加载模型列表',
     loadingModels: '正在加载模型…',
+    pickModel: '选择模型…',
     noModels: '未找到模型',
     modelListError: '无法加载模型',
     openaiMode: 'OpenAI 模式',
