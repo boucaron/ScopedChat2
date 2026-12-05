@@ -1,7 +1,6 @@
 import type { Ref } from 'vue'
 import type { Session } from '../types'
-import { appendItem, hideItems } from '../session'
-import { newSession } from '../session'
+import { hideItems } from '../session'
 
 /** Fork / remove-restore / fork-window navigation / New / Clear deps. */
 export interface UseForkDeps {

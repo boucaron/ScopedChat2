@@ -81,7 +81,7 @@ export async function listModels(endpoint: string, apiKey?: string): Promise<str
   })
   if (!res.ok) {
     const errText = await res.text().catch(() => '')
-    let detail = ''
+    let detail: string
     try { const parsed = JSON.parse(errText); detail = parsed?.error?.message || errText } catch { detail = errText }
     throw new Error(`HTTP ${res.status}${detail ? ': ' + detail : ''}`)
   }
@@ -117,7 +117,7 @@ export async function streamChat(
   })
   if (!res.ok) {
     const errText = await res.text().catch(() => '')
-    let detail = ''
+    let detail: string
     try { const parsed = JSON.parse(errText); detail = parsed?.error?.message || errText } catch { detail = errText }
     throw new Error(`HTTP ${res.status}${detail ? ': ' + detail : ''}`)
   }

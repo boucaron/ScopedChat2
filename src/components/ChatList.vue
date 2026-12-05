@@ -140,57 +140,129 @@ async function copyContent(text: string, seq?: number) {
 </script>
 
 <template>
-  <div ref="listRef" class="native-list">
+  <div
+    ref="listRef"
+    class="native-list"
+  >
     <div
       v-for="it in session.items"
       :key="it.seq"
       class="msg-item"
       :style="{ borderRadius: '6px' }"
     >
-      <div v-if="editingSeq === it.seq" class="msg-edit">
+      <div
+        v-if="editingSeq === it.seq"
+        class="msg-edit"
+      >
         <VEditor
           :value="editDraft"
-          @update:value="emit('update:editDraft', $event)"
           :busy="false"
           :placeholder="t('editPlaceholder')"
-          mountClass="vditor-edit"
-          nativeClass="vditor-edit-native"
+          mount-class="vditor-edit"
+          native-class="vditor-edit-native"
+          @update:value="emit('update:editDraft', $event)"
         />
         <div class="q-toolbar msg-actions">
-          <button @click="copyContent(editDraft, it.seq)"><q-icon name="content_copy" class="q-mr-xs" /><span>{{ t('copy') }}</span></button>
-          <button @click="saveEdit(it)"><q-icon name="save" class="q-mr-xs" /><span>{{ t('save') }}</span></button>
-          <button @click="cancelEdit"><q-icon name="close" class="q-mr-xs" /><span>{{ t('cancel') }}</span></button>
+          <button @click="copyContent(editDraft, it.seq)">
+            <q-icon
+              name="content_copy"
+              class="q-mr-xs"
+            /><span>{{ t('copy') }}</span>
+          </button>
+          <button @click="saveEdit(it)">
+            <q-icon
+              name="save"
+              class="q-mr-xs"
+            /><span>{{ t('save') }}</span>
+          </button>
+          <button @click="cancelEdit">
+            <q-icon
+              name="close"
+              class="q-mr-xs"
+            /><span>{{ t('cancel') }}</span>
+          </button>
         </div>
       </div>
-      <label v-else class="msg-role">
-        <input type="checkbox" :checked="sel(it.seq)" @change="toggle(it.seq)" />
+      <label
+        v-else
+        class="msg-role"
+      >
+        <input
+          type="checkbox"
+          :checked="sel(it.seq)"
+          @change="toggle(it.seq)"
+        >
         <div class="msg-role-head">
           <strong>{{ it.role === 'assistant' && it.state && it.state !== 'complete' ? it.role + ' (' + it.state + ')' : it.role }}</strong>
-          <span v-if="isThinking(it)" class="thinking-spinner" role="status" aria-hidden="true"></span>
+          <span
+            v-if="isThinking(it)"
+            class="thinking-spinner"
+            role="status"
+            aria-hidden="true"
+          />
         </div>
-        <span class="msg-content" :style="{ opacity: it.hidden ? 0.4 : 1 }"><Markdown :content="it.content" /></span>
+        <span
+          class="msg-content"
+          :style="{ opacity: it.hidden ? 0.4 : 1 }"
+        ><Markdown :content="it.content" /></span>
         <!-- Always-visible show/hide control for the thinking phase on assistant
              replies. Collapsed by default until tokens arrive, when the watch
              above auto-expands it; the button then hides it again. An assistant
              reply with no reasoning tokens shows a clear empty state. -->
-        <div v-if="it.role === 'assistant'" class="reasoning-box">
-          <button type="button" class="reasoning-toggle" @click="toggleReasoning(it.seq)">
+        <div
+          v-if="it.role === 'assistant'"
+          class="reasoning-box"
+        >
+          <button
+            type="button"
+            class="reasoning-toggle"
+            @click="toggleReasoning(it.seq)"
+          >
             {{ reasonExpanded(it.seq) ? t('hideThinking') : t('showThinking') }}<span v-if="reasoningTokenCount(it.reasoning) > 0"> ({{ reasoningTokenCount(it.reasoning) }})</span>
           </button>
-          <div v-if="reasonExpanded(it.seq)" class="reasoning-body">
+          <div
+            v-if="reasonExpanded(it.seq)"
+            class="reasoning-body"
+          >
             <span v-if="!it.reasoning">{{ t('noThinking') }}</span>
             <template v-else>
               <Markdown :content="it.reasoning" />
-              <button type="button" class="reasoning-copy" @click.stop="copyThinking(it)"><q-icon name="content_copy" class="q-mr-xs" /><span>{{ copiedReasoningSeq === it.seq ? t('copied') : t('copyThinking') }}</span></button>
+              <button
+                type="button"
+                class="reasoning-copy"
+                @click.stop="copyThinking(it)"
+              ><q-icon
+                name="content_copy"
+                class="q-mr-xs"
+              /><span>{{ copiedReasoningSeq === it.seq ? t('copied') : t('copyThinking') }}</span></button>
             </template>
           </div>
         </div>
         <div class="q-toolbar msg-actions">
-          <button type="button" class="copy-btn" @click="copyContent(it.content, it.seq)"><q-icon name="content_copy" class="q-mr-xs" /><span>{{ copiedSeq === it.seq ? t('copied') : t('copy') }}</span></button>
-          <button v-if="it.role === 'user'" class="modify-btn" @click="modify(it.seq)"><q-icon name="edit" class="q-mr-xs" /><span>Modify</span></button>
+          <button
+            type="button"
+            class="copy-btn"
+            @click="copyContent(it.content, it.seq)"
+          ><q-icon
+            name="content_copy"
+            class="q-mr-xs"
+          /><span>{{ copiedSeq === it.seq ? t('copied') : t('copy') }}</span></button>
+          <button
+            v-if="it.role === 'user'"
+            class="modify-btn"
+            @click="modify(it.seq)"
+          ><q-icon
+            name="edit"
+            class="q-mr-xs"
+          /><span>Modify</span></button>
         </div>
       </label>
     </div>
-    <div v-if="!session.items.length" class="msg-empty">{{ t('noMessagesYet') }}</div>
+    <div
+      v-if="!session.items.length"
+      class="msg-empty"
+    >
+      {{ t('noMessagesYet') }}
+    </div>
   </div>
 </template>

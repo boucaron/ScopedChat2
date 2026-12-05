@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import type { Msg } from '../memory'
-import type { MsgRole, ReplyState } from '../types'
 import App from '../App.vue'
 
 // The fork window reads the one-time payload the parent writes to a shared

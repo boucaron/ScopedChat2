@@ -19,16 +19,20 @@ defineProps<{
 <template>
   <button
     v-if="forkMode"
-    @click="prevForkSession"
     :aria-label="t('prevSession')"
     :title="t('prevSessionBack')"
     class="q-btn nav-btn"
-  ><q-icon name="chevron_left" /></button>
+    @click="prevForkSession"
+  >
+    <q-icon name="chevron_left" />
+  </button>
   <button
     v-if="forkMode"
-    @click="nextForkSession"
     :aria-label="t('nextSession')"
     :title="t('nextSessionForward')"
     class="q-btn nav-btn"
-  ><q-icon name="chevron_right" /></button>
+    @click="nextForkSession"
+  >
+    <q-icon name="chevron_right" />
+  </button>
 </template>

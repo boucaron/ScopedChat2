@@ -12,7 +12,7 @@ import { useAppLocale } from '../i18n/app'
 // label is localized; en_US keeps the default test locale's label as "Send".
 const { t } = useAppLocale()
 
-const props = defineProps<{
+defineProps<{
   msgInput: string
   busy: boolean
   send: () => Promise<void>
@@ -27,14 +27,19 @@ const emit = defineEmits<{
   <footer class="q-footer native-composer">
     <VEditor
       :value="msgInput"
-      @update:value="emit('update:msgInput', $event)"
       :busy="busy"
+      @update:value="emit('update:msgInput', $event)"
     />
     <button
-      @click="send"
       :disabled="busy || !msgInput.trim()"
       :aria-label="t('send')"
       class="q-btn send-btn"
-    ><q-icon name="send" class="q-mr-xs" /><span>{{ busy ? t('thinking') : t('send') }}</span></button>
+      @click="send"
+    >
+      <q-icon
+        name="send"
+        class="q-mr-xs"
+      /><span>{{ busy ? t('thinking') : t('send') }}</span>
+    </button>
   </footer>
 </template>

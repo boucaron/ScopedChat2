@@ -126,7 +126,7 @@ export function useSession(): UseSessionReturn {
 
   const session = computed<Session>(() => {
     // Read `forkSig` so switching the active fork session re-runs this computed.
-    forkSig.value
+    void forkSig.value
     if (forkMode.value && forkActiveId && forkStore && forkStore[forkActiveId]) {
       return reactive(forkStore[forkActiveId])
     }
@@ -134,7 +134,10 @@ export function useSession(): UseSessionReturn {
   })
   // item selection helpers (template bindings).
   function sel(seq: number) { return selected.value.has(seq) }
-  function toggle(seq: number) { selected.value.has(seq) ? selected.value.delete(seq) : selected.value.add(seq) }
+  function toggle(seq: number) {
+    if (selected.value.has(seq)) selected.value.delete(seq)
+    else selected.value.add(seq)
+  }
 
   function ensure() {
     if (!getSession(activeId.value)) { const s = newSession(null, sysInput.value); saveSession(s); setActive(s.id); activeId.value = s.id }

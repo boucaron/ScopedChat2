@@ -83,7 +83,8 @@ function onInput(e: Event) {
 watch(() => props.value, (v) => { if (editor && !fromUser) editor.setValue(v) })
 watch(() => props.busy, (b) => {
   if (!editor) return
-  b ? editor.disabled() : editor.enable()
+  if (b) editor.disabled()
+  else editor.enable()
 })
 
 // Switching the language on the fly: destroy + remount Vlator in the new
@@ -116,7 +117,11 @@ onBeforeUnmount(() => {
     :placeholder="placeholder"
     @input="onInput"
   />
-  <div v-else ref="mountNode" :class="mountClass" />
+  <div
+    v-else
+    ref="mountNode"
+    :class="mountClass"
+  />
 </template>
 
 <style scoped>

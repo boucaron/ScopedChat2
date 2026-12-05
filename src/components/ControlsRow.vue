@@ -149,17 +149,29 @@ function doReset() {
 </script>
 
 <template>
-  <div v-if="settingsOpen" class="settings-backdrop" @click="close">
-    <div class="settings-dialog" @click.stop>
+  <div
+    v-if="settingsOpen"
+    class="settings-backdrop"
+    @click="close"
+  >
+    <div
+      class="settings-dialog"
+      @click.stop
+    >
       <div class="settings-head">
         <span>{{ t('settings') }}</span>
         <button
           type="button"
           class="q-btn icon-btn"
-          @click="close"
           :aria-label="t('closeSettings')"
           :title="t('closeSettings')"
-        ><q-icon size="16" name="close" /></button>
+          @click="close"
+        >
+          <q-icon
+            size="16"
+            name="close"
+          />
+        </button>
       </div>
       <div class="settings-body">
         <div class="settings-connection">
@@ -168,24 +180,27 @@ function doReset() {
               class="q-input native-input"
               type="text"
               :value="endpoint"
-              @input="onEndpointValue"
               :placeholder="t('endpoint')"
-            />
+              @input="onEndpointValue"
+            >
           </span>
           <span class="native-field">
             <input
               type="password"
               :value="keyInput"
-              @input="onKeyInput($event)"
               :placeholder="t('apiKey')"
-            />
+              @input="onKeyInput($event)"
+            >
             <button
               :disabled="!keyInput"
-              @click="clearKey"
               :aria-label="t('clearApiKey')"
               :title="t('clearApiKey')"
               class="q-btn icon-btn"
-            ><q-icon size="16" name="backspace" /></button>
+              @click="clearKey"
+            ><q-icon
+              size="16"
+              name="backspace"
+            /></button>
           </span>
           <span class="native-field">
             <!-- OpenAI mode: free-text input (typing always stays possible)
@@ -194,20 +209,33 @@ function doReset() {
             <input
               v-if="openaiMode"
               :value="modelInput"
-              @input="setModelInput"
               :placeholder="t('model')"
-            />
+              @input="setModelInput"
+            >
             <select
               v-else
               :value="modelInput"
               :disabled="modelsLoading"
-              @change="onModelPick"
               :title="modelsError || undefined"
+              @change="onModelPick"
             >
-              <option v-if="modelsLoading" value="">{{ t('loadingModels') }}</option>
-              <option v-else-if="!models.length && modelsError" value="">{{ t('modelListError') }}</option>
-              <option v-else-if="!models.length" value="">{{ t('noModels') }}</option>
-              <option v-for="m in models" :key="m" :value="m">{{ m }}</option>
+              <option
+                v-if="modelsLoading"
+                value=""
+              >{{ t('loadingModels') }}</option>
+              <option
+                v-else-if="!models.length && modelsError"
+                value=""
+              >{{ t('modelListError') }}</option>
+              <option
+                v-else-if="!models.length"
+                value=""
+              >{{ t('noModels') }}</option>
+              <option
+                v-for="m in models"
+                :key="m"
+                :value="m"
+              >{{ m }}</option>
             </select>
             <!-- OpenAI-mode quick pick: shown only when the list loaded. -->
             <select
@@ -215,52 +243,95 @@ function doReset() {
               :value="modelInput"
               @change="onModelPick"
             >
-              <option value="" disabled>{{ t('pickModel') }}</option>
-              <option v-for="m in models" :key="m" :value="m">{{ m }}</option>
+              <option
+                value=""
+                disabled
+              >{{ t('pickModel') }}</option>
+              <option
+                v-for="m in models"
+                :key="m"
+                :value="m"
+              >{{ m }}</option>
             </select>
             <button
               :disabled="modelsLoading"
-              @click="fetchModels"
               :aria-label="t('refreshModels')"
               :title="t('refreshModels')"
               class="q-btn icon-btn"
-            ><q-icon size="16" name="refresh" /></button>
+              @click="fetchModels"
+            ><q-icon
+              size="16"
+              name="refresh"
+            /></button>
             <button
               :disabled="!modelInput"
-              @click="clearModel"
               :aria-label="t('clearModel')"
               :title="t('clearModel')"
               class="q-btn icon-btn"
-            ><q-icon size="16" name="backspace" /></button>
+              @click="clearModel"
+            ><q-icon
+              size="16"
+              name="backspace"
+            /></button>
           </span>
         </div>
         <label>
-          <input type="checkbox" :checked="openaiMode" @change="setOpenAI" />
+          <input
+            type="checkbox"
+            :checked="openaiMode"
+            @change="setOpenAI"
+          >
           <code>{{ t('openaiMode') }}</code>
         </label>
         <label>
-          <input type="checkbox" :checked="rpProgress" @change="setRp" />
+          <input
+            type="checkbox"
+            :checked="rpProgress"
+            @change="setRp"
+          >
           <code>{{ t('returnProgress') }}</code>
         </label>
         <label>
           {{ t('ssePingInterval') }}
-          <input type="number" min="0" step="1" :value="pingInput" @input="setPing" style="width:56px" />
+          <input
+            type="number"
+            min="0"
+            step="1"
+            :value="pingInput"
+            style="width:56px"
+            @input="setPing"
+          >
         </label>
         <label>
-          <input type="checkbox" :checked="useTools" @change="setUseTools" />
+          <input
+            type="checkbox"
+            :checked="useTools"
+            @change="setUseTools"
+          >
           {{ t('tools') }}
         </label>
         <label>
-          <input type="checkbox" :checked="toolsTime" @change="setToolsTime" />
+          <input
+            type="checkbox"
+            :checked="toolsTime"
+            @change="setToolsTime"
+          >
           {{ t('getDatetime') }}
         </label>
         <label>
-          <input type="checkbox" :checked="toolsInfo" @change="setToolsInfo" />
+          <input
+            type="checkbox"
+            :checked="toolsInfo"
+            @change="setToolsInfo"
+          >
           {{ t('getInfo') }}
         </label>
         <label class="thinking-field">
           {{ t('thinkingLevel') }}
-          <select :value="thinkingLevel" @change="setThinking">
+          <select
+            :value="thinkingLevel"
+            @change="setThinking"
+          >
             <option value="off">{{ t('thinkingOff') }}</option>
             <option value="low">{{ t('thinkingLow') }}</option>
             <option value="medium">{{ t('thinkingMedium') }}</option>
@@ -269,7 +340,17 @@ function doReset() {
         </label>
       </div>
       <div class="settings-foot">
-        <button type="button" class="q-btn" @click="doReset"><q-icon size="16" name="restart_alt" class="q-mr-xs" /><span>{{ t('resetSettings') }}</span></button>
+        <button
+          type="button"
+          class="q-btn"
+          @click="doReset"
+        >
+          <q-icon
+            size="16"
+            name="restart_alt"
+            class="q-mr-xs"
+          /><span>{{ t('resetSettings') }}</span>
+        </button>
       </div>
     </div>
   </div>

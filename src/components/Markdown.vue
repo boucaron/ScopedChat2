@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import VEditor from './VEditor.vue'
 
-const props = defineProps<{ content: string }>()
+defineProps<{ content: string }>()
 
 // Read-only message rendering, reusing the SAME VEditor/Vditor instance the
 // inline-edit box mounts (classic interface, `disabled` → read-only). Edit and
@@ -32,7 +32,10 @@ const esc = (s: string) =>
     :value="content"
     :busy="true"
     :placeholder="''"
-    :mountClass="'vditor-readonly'"
+    :mount-class="'vditor-readonly'"
   />
-  <span v-else v-html="esc(content)" />
+  <span
+    v-else
+    v-html="esc(content)"
+  />
 </template>

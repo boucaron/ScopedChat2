@@ -34,7 +34,9 @@ export function useSend(deps: UseSendDeps) {
     await reply(items)
   }
 
-  async function reply(userItems: SessionItem[]) {
+  // `_userItems` is intentionally unused: the reply always projects from the
+  // live session, the argument only documents the call site's intent.
+  async function reply(_userItems: SessionItem[]) {
     // Capture owning session at entry: a later Modify can switch the active
     // session away, so the orphan slot must be dropped from THIS session.
     const target = session.value

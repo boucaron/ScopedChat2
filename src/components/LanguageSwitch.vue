@@ -27,15 +27,24 @@ function onChange(e: Event) {
 </script>
 
 <template>
-  <div class="lang-switch" :title="t('language')">
+  <div
+    class="lang-switch"
+    :title="t('language')"
+  >
     <span class="lang-switch__label">{{ t('language') }}</span>
     <select
       class="lang-switch__select native-select"
       :value="locale"
-      @change="onChange"
       aria-label="Language"
+      @change="onChange"
     >
-      <option v-for="l in ORDERED" :key="l" :value="l">{{ LOCALE_NAMES[l] }}</option>
+      <option
+        v-for="l in ORDERED"
+        :key="l"
+        :value="l"
+      >
+        {{ LOCALE_NAMES[l] }}
+      </option>
     </select>
   </div>
 </template>

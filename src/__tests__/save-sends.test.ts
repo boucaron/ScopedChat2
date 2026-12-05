@@ -28,9 +28,7 @@ interface TestW {
   find(sel: string): any
   findAll(sel: string): any[]
 }
-const btns = (w: TestW) => [...w.findAll('button')].map((b: any) => b.element.textContent.trim())
 const clickText = async (w: TestW, text: string) => {
-  const b = btns(w).findIndex((t) => t === text)
   // locate the actual node
   const node = [...w.findAll('button')].find((b: any) => b.element.textContent.trim() === text)
   await node.trigger('click')

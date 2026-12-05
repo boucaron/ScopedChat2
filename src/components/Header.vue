@@ -11,7 +11,7 @@ import { useAppLocale } from '../i18n/app'
 // forwards to a prop owned by App.vue's composable wiring, so behavior is
 // unchanged from the reference.
 // Native elements styled with Quasar's q-* classes (Quasar-as-library skin).
-const props = defineProps<{
+defineProps<{
   forkMode: boolean
   prevForkSession: () => void
   nextForkSession: () => void
@@ -56,33 +56,115 @@ watch(darkMode, (on) => {
     <strong>{{ t('brand') }}</strong>
     <button
       class="q-btn icon-btn"
-      @click="darkMode = !darkMode"
       :aria-label="t('darkMode')"
       :title="t('darkMode')"
       role="switch"
       :aria-checked="darkMode"
       type="button"
-    ><q-icon size="16" :name="darkMode ? 'light_mode' : 'dark_mode'" /></button>
+      @click="darkMode = !darkMode"
+    >
+      <q-icon
+        size="16"
+        :name="darkMode ? 'light_mode' : 'dark_mode'"
+      />
+    </button>
     <ForkNav
       :fork-mode="forkMode"
       :prev-fork-session="prevForkSession"
       :next-fork-session="nextForkSession"
     />
-    <button class="q-btn" @click="newNow"><q-icon size="16" name="add" class="q-mr-xs" /><span>{{ t('newSession') }}</span></button>
-    <button class="q-btn" @click="clearSession"><q-icon size="16" name="delete" class="q-mr-xs" /><span>{{ t('clearSession') }}</span></button>
-    <button class="q-btn" @click="fork(false)"><q-icon size="16" name="fork_right" class="q-mr-xs" /><span>{{ t('forkSession') }}</span></button>
-    <button class="q-btn" @click="fork(true)"><q-icon size="16" name="fork_right" class="q-mr-xs" /><span>{{ t('forkSelection') }}</span></button>
-    <button class="q-btn" @click="remove"><q-icon size="16" name="remove_circle" class="q-mr-xs" /><span>{{ t('removeFromContext') }}</span></button>
-    <button class="q-btn" @click="restore"><q-icon size="16" name="undo" class="q-mr-xs" /><span>{{ t('restoreFromContext') }}</span></button>
-    <button class="q-btn" @click="exportAll"><q-icon size="16" name="download" class="q-mr-xs" /><span>{{ t('exportAll') }}</span></button>
-    <button class="q-btn" @click="pickImport"><q-icon size="16" name="upload" class="q-mr-xs" /><span>{{ t('importSession') }}</span></button>
+    <button
+      class="q-btn"
+      @click="newNow"
+    >
+      <q-icon
+        size="16"
+        name="add"
+        class="q-mr-xs"
+      /><span>{{ t('newSession') }}</span>
+    </button>
+    <button
+      class="q-btn"
+      @click="clearSession"
+    >
+      <q-icon
+        size="16"
+        name="delete"
+        class="q-mr-xs"
+      /><span>{{ t('clearSession') }}</span>
+    </button>
+    <button
+      class="q-btn"
+      @click="fork(false)"
+    >
+      <q-icon
+        size="16"
+        name="fork_right"
+        class="q-mr-xs"
+      /><span>{{ t('forkSession') }}</span>
+    </button>
+    <button
+      class="q-btn"
+      @click="fork(true)"
+    >
+      <q-icon
+        size="16"
+        name="fork_right"
+        class="q-mr-xs"
+      /><span>{{ t('forkSelection') }}</span>
+    </button>
+    <button
+      class="q-btn"
+      @click="remove"
+    >
+      <q-icon
+        size="16"
+        name="remove_circle"
+        class="q-mr-xs"
+      /><span>{{ t('removeFromContext') }}</span>
+    </button>
+    <button
+      class="q-btn"
+      @click="restore"
+    >
+      <q-icon
+        size="16"
+        name="undo"
+        class="q-mr-xs"
+      /><span>{{ t('restoreFromContext') }}</span>
+    </button>
+    <button
+      class="q-btn"
+      @click="exportAll"
+    >
+      <q-icon
+        size="16"
+        name="download"
+        class="q-mr-xs"
+      /><span>{{ t('exportAll') }}</span>
+    </button>
+    <button
+      class="q-btn"
+      @click="pickImport"
+    >
+      <q-icon
+        size="16"
+        name="upload"
+        class="q-mr-xs"
+      /><span>{{ t('importSession') }}</span>
+    </button>
     <button
       class="q-btn icon-btn settings-gear"
       type="button"
-      @click="toggleSettings"
       :aria-label="t('settings')"
       :title="t('settings')"
-    ><q-icon size="16" name="settings" /></button>
+      @click="toggleSettings"
+    >
+      <q-icon
+        size="16"
+        name="settings"
+      />
+    </button>
     <LanguageSwitch />
     <input
       ref="fileRef"
@@ -90,6 +172,6 @@ watch(darkMode, (on) => {
       accept="application/json"
       style="display:none"
       @change="onFile"
-    />
+    >
   </header>
 </template>
