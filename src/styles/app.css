@@ -475,7 +475,9 @@ body.body--dark .vditor {
   background: rgba(0, 0, 0, 0.45);
 }
 .settings-dialog {
-  width: min(420px, 100%);
+  /* ~30% wider than the original 420px so the longer model names in the
+     llama.cpp picker fit without truncation. */
+  width: min(546px, 100%);
   max-height: calc(100vh - 32px);
   overflow: auto;
   background: var(--sc-item-bg);
@@ -526,9 +528,19 @@ body.body--dark .vditor {
   width: 100%;
 }
 .settings-connection .native-field input[type="text"],
-.settings-connection .native-field input[type="password"] {
+.settings-connection .native-field input[type="password"],
+.settings-connection .native-field select {
   flex: 1 1 auto;
   min-width: 0;
+}
+/* Model picker select: same themed surface as the connection inputs. */
+.settings-connection .native-field select {
+  padding: 4px 6px;
+  border: 1px solid var(--sc-border);
+  border-radius: 4px;
+  background: var(--sc-input-bg);
+  color: var(--sc-fg);
+  font-size: 13px;
 }
 .settings-foot {
   padding: 10px 14px;
