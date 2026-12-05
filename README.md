@@ -25,6 +25,10 @@ level, dark mode, and nine languages.
 
 ---
 
+## 📸 Screenshot
+
+![ScopedChat2 screenshot](ScopedChat2.png)
+
 ## ✨ Features
 
 - **Local-first sessions** — every conversation is stored in `localStorage`; import/export as JSON.
