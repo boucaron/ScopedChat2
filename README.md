@@ -2,11 +2,11 @@
 
 <div align="center">
 
-ScopedChat is in **experimental** status — the domain layer is stable and well
+ScopedChat2 is in **experimental** status — the domain layer is stable and well
 tested, but the UI and integrations may change between versions. Use it for
 personal/local setups; don't rely on it in production yet.
 
-ScopedChat is a small, local-first chat web app for OpenAI-compatible and
+ScopedChat2 is a small, local-first chat web app for OpenAI-compatible and
 llama.cpp inference servers. It runs a session entirely in your browser, talks
 to a local or LAN endpoint through Vite's dev proxy (no CORS needed on loopback),
 and renders Markdown with [Quasar](https://quasar.dev) + [Vditor](https://github.com/Vanessa219/vditor).
@@ -59,7 +59,7 @@ npm install
 
 ### Configure
 
-ScopedChat talks to an OpenAI-compatible inference server. The single build-time
+ScopedChat2 talks to an OpenAI-compatible inference server. The single build-time
 variable controls both the Vite dev-proxy target **and** the app's default
 endpoint.
 
@@ -119,7 +119,7 @@ src/
 
 ### How it works
 
-ScopedChat resolves the configured endpoint in [`src/llm.ts`](src/llm.ts):
+ScopedChat2 resolves the configured endpoint in [`src/llm.ts`](src/llm.ts):
 
 - **Loopback** (localhost / 127.0.0.1) → requests go through Vite's same-origin
   `/v1` proxy, so no CORS is required.
