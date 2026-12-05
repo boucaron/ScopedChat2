@@ -120,7 +120,7 @@ function doReset() {
           @click="close"
           :aria-label="t('closeSettings')"
           :title="t('closeSettings')"
-        ><q-icon :size="16" name="close" /></button>
+        ><q-icon size="16" name="close" /></button>
       </div>
       <div class="settings-body">
         <div class="settings-connection">
@@ -146,7 +146,7 @@ function doReset() {
               :aria-label="t('clearApiKey')"
               :title="t('clearApiKey')"
               class="q-btn icon-btn"
-            ><q-icon :size="16" name="backspace" /></button>
+            ><q-icon size="16" name="backspace" /></button>
           </span>
           <span class="native-field">
             <input
@@ -160,7 +160,7 @@ function doReset() {
               :aria-label="t('clearModel')"
               :title="t('clearModel')"
               class="q-btn icon-btn"
-            ><q-icon :size="16" name="backspace" /></button>
+            ><q-icon size="16" name="backspace" /></button>
           </span>
         </div>
         <label>
@@ -198,7 +198,7 @@ function doReset() {
         </label>
       </div>
       <div class="settings-foot">
-        <button type="button" class="q-btn" @click="doReset"><q-icon :size="16" name="restart_alt" class="q-mr-xs" /><span>{{ t('resetSettings') }}</span></button>
+        <button type="button" class="q-btn" @click="doReset"><q-icon size="16" name="restart_alt" class="q-mr-xs" /><span>{{ t('resetSettings') }}</span></button>
       </div>
     </div>
   </div>
