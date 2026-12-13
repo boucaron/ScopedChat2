@@ -11,19 +11,51 @@ llama.cpp inference servers. It runs a session entirely in your browser, talks
 to a local or LAN endpoint through Vite's dev proxy (no CORS needed on loopback),
 and renders Markdown with [Quasar](https://quasar.dev) + [Vditor](https://github.com/Vanessa219/vditor).
 
-**This is a continuation of the `ScopedChat` proof-of-concept.** The original
-`ScopedChat` is the stable **domain layer** here — same session model,
-`buildMessages`, fork/modify/remove-restore logic, and tests. ScopedChat2
-builds on top of it with a **friendlier UI** (Quasar) and a **real Markdown editor**
-([Vditor](https://github.com/Vanessa219/vditor) for the composer, inline edits, and
-read-only message rendering), plus streaming thinking tokens, a selectable thinking
-level, dark mode, and nine languages.
+**This is a continuation of the `ScopedChat` proof-of-concept**, whose stable
+**domain layer** (session model, `buildMessages`, fork/modify/remove-restore logic,
+and tests) is kept untouched here. ScopedChat2 builds on top of it with a
+**friendlier UI** ([Quasar](https://quasar.dev)) and a **real Markdown editor**
+([Vditor](https://github.com/Vanessa219/vditor)), plus streaming thinking tokens,
+a selectable thinking level, dark mode, and nine languages.
 
 **[Repository](https://github.com/boucaron/ScopedChat2)** · **[Issues](https://github.com/boucaron/ScopedChat2/issues)** · **[Getting Started](#getting-started)** · **[How it works](#how-it-works)**
 
 </div>
 
 ---
+
+## 🤔 Why
+
+The **context is a scarce resource**. It has a limited capacity, and the larger it
+becomes, the more expensive and difficult it is to process effectively. You cannot
+simply keep ingesting more and more data — and more context is not necessarily
+better context: performance degrades well before the hard limit, because the model
+has to reason over increasingly large amounts of information.
+
+ScopedChat2's answer is to make the context a **curatable artifact** rather than an
+append-only log. The items of a session can be **removed from — and restored to —
+the model's context without ever being deleted from the session**: the working
+context is an explicit, mutable **projection** of an immutable history, with the
+user as the curator.
+
+Three operations on that projection:
+
+- **Remove / restore** — drop a turn from the model's context while keeping it
+  stored, and bring it back any time (`hideItems` / *Restore*)
+- **Inline edit** — modify a turn; the turns that follow it are superseded and
+  hidden from the context, but remain restorable
+- **Fork, and selective fork** — the classic fork (whole session, source
+  untouched) plus a variant where you choose exactly which items the new context
+  carries
+
+It stays honest about what the model actually sees: the single `buildMessages()`
+that renders the visible working-memory list is the same list POSTed to the model,
+so the context is always visible and editable instead of implicit. Priorities in
+that order: **quality** first (don't contaminate the model with stale,
+contradictory or wrong turns), then **size**, then **performance**.
+
+The reasoning behind these choices is written up in the
+[LLM repository](https://github.com/boucaron/LLM).
 
 ## 📸 Screenshot
 
@@ -136,6 +168,17 @@ The endpoint is driven at build time by `VITE_ENDPOINT`
 remembered default and live override for CORS-enabled servers.
 
 ---
+
+## 📚 Further reading
+
+- [LLM — Local LLM Experiments](https://github.com/boucaron/LLM) — the context
+  engineering behind this app:
+  [Context Engineering: Practical Experiments](https://github.com/boucaron/LLM/blob/main/context-engineering-practical-experiments.md),
+  the [context primitives](https://github.com/boucaron/LLM/blob/main/context-engineering-primitives.md)
+  draft this app implements by hand, and
+  [the primitives paper against a real harness](https://github.com/boucaron/LLM/blob/main/context-primitives-vs-pi.md).
+- [ScopedChat](https://github.com/boucaron/ScopedChat) — the original
+  proof-of-concept whose domain layer this repo keeps.
 
 ## 📄 License
 
