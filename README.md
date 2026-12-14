@@ -55,7 +55,7 @@ that order: **quality** first (don't contaminate the model with stale,
 contradictory or wrong turns), then **size**, then **performance**.
 
 The reasoning behind these choices is written up in the
-[LLM repository](https://github.com/boucaron/LLM).
+[LLM repository](https://github.com/boucaron/llm-system-lab).
 
 ## 📸 Screenshot
 
@@ -171,12 +171,12 @@ remembered default and live override for CORS-enabled servers.
 
 ## 📚 Further reading
 
-- [LLM — Local LLM Experiments](https://github.com/boucaron/LLM) — the context
+- [LLM — Local LLM Experiments](https://github.com/boucaron/llm-system-lab) — the context
   engineering behind this app:
-  [Context Engineering: Practical Experiments](https://github.com/boucaron/LLM/blob/main/context-engineering-practical-experiments.md),
-  the [context primitives](https://github.com/boucaron/LLM/blob/main/context-engineering-primitives.md)
+  [Context Engineering: Practical Experiments](https://github.com/boucaron/llm-system-lab/blob/main/context-engineering-practical-experiments.md),
+  the [context primitives](https://github.com/boucaron/llm-system-lab/blob/main/context-engineering-primitives.md)
   draft this app implements by hand, and
-  [the primitives paper against a real harness](https://github.com/boucaron/LLM/blob/main/context-primitives-vs-pi.md).
+  [the primitives paper against a real harness](https://github.com/boucaron/llm-system-lab/blob/main/context-primitives-vs-pi.md).
 - [ScopedChat](https://github.com/boucaron/ScopedChat) — the original
   proof-of-concept whose domain layer this repo keeps.
 
