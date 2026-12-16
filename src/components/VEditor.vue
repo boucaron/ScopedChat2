@@ -3,7 +3,7 @@ import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Vctor from 'vditor'
 import { resolveVitorLang, VITOR_LOCALES } from '../i18n/vditor'
 import { useAppLocale } from '../i18n/app'
-import { PREFERS_DARK_QUERY, editorTheme, prefersDarkAtBoot } from '../darkMode'
+import { PREFERS_DARK_QUERY, editorTheme, isDark, prefersDarkAtBoot } from '../darkMode'
 
 // Vditor's UI language: resolved from the browser locale, driven by the app's
 // supported subset (src/i18n/vditor.ts). Passing BOTH `lang` and an inline
@@ -112,6 +112,15 @@ watch(() => props.busy, (b) => {
   if (!editor) return
   if (b) editor.disabled()
   else editor.enable()
+})
+
+// Live re-theme on a day/night flip (NoteNode's `setEditorTheme` hook shape,
+// `useMarkdownEditor.ts:143-145`): Vditor.prototype.setTheme (index.js:15863)
+// updates options.theme AND the vditor--dark class, so panels move at once
+// and any later mermaid/code preview render uses the new face. Already-
+// rendered diagrams repaint on the next mount -- the same limit NoteNode has.
+watch(isDark, (v) => {
+  editor?.setTheme(editorTheme(v))
 })
 
 // Switching the language on the fly: destroy + remount Vlator in the new

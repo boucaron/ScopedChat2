@@ -1,8 +1,9 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import ForkNav from './ForkNav.vue'
 import LanguageSwitch from './LanguageSwitch.vue'
 import { useAppLocale } from '../i18n/app'
+import { isDark, setDayMode, setNightMode } from '../darkMode'
 
 // The app header: fork back+forward nav, and the session controls (New /
 // Clear / Fork / Fork selection / Remove / Restore / Import / Export). The
@@ -40,15 +41,21 @@ function toggleSettings() {
   emit('toggle-settings')
 }
 
-// Theme toggle: mirrors Quasar's Dark plugin (which toggles the body--dark class
-// the stylesheet keys its dark rules to), so the native header can switch the
-// whole-app dark/light skin without a Quasar layout component. Self-contained —
-// no $q dependency, no prop drilling. Defaults to dark (matches main.ts config).
-const darkMode = ref(true)
+// Theme toggle (2026-12-16, NoteNode shape): it no longer owns a private
+// flag nor hand-pushes the body--dark class. It reads and moves the single
+// `isDark` flag through the darkMode.ts writers, each of which moves Quasar's
+// Dark plugin with it -- boot seeds the flag (main.ts), this button changes
+// it mid-session, and Vditor re-themes through the same flag (VEditor.vue).
+// The old private `ref(true)` with an immediate classList toggle overrode the
+// boot answer on every light boot -- that was the day-mode side effect.
 const { t } = useAppLocale()
-watch(darkMode, (on) => {
-  document.body.classList.toggle('body--dark', on)
-}, { immediate: true })
+function flipMode() {
+  if (isDark.value) {
+    setDayMode()
+  } else {
+    setNightMode()
+  }
+}
 </script>
 
 <template>
@@ -59,13 +66,13 @@ watch(darkMode, (on) => {
       :aria-label="t('darkMode')"
       :title="t('darkMode')"
       role="switch"
-      :aria-checked="darkMode"
+      :aria-checked="isDark"
       type="button"
-      @click="darkMode = !darkMode"
+      @click="flipMode"
     >
       <q-icon
         size="16"
-        :name="darkMode ? 'light_mode' : 'dark_mode'"
+        :name="isDark ? 'light_mode' : 'dark_mode'"
       />
     </button>
     <ForkNav

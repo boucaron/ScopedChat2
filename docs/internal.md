@@ -164,6 +164,34 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   mid-session OS flip moves on reload (NoteNode's own ruled limit).
   Pinned by `src/__tests__/darkMode.test.ts` (7 tests; suite 75 -> 82).
 
+### Day-mode side effect found and fixed (2026-12-16, owner's reading)
+
+- The owner reported a side effect of the dark fix and asked for a day-mode
+  cross-check. The sweep found the culprit in `Header.vue`: a theme toggle
+  DID exist (the earlier "no toggle exists" chat claim was wrong -- the
+  sweep had missed this file), but it was a SECOND owner of the fact: a
+  private `darkMode = ref(true)` with an `immediate` watcher that
+  hand-pushed `document.body.classList.toggle('body--dark', true)`, bypassing
+  Quasar's Dark plugin. Consequence after boot-detection landed: a light-OS
+  boot was immediately overridden to a dark-looking body, while the Vditor
+  instances stayed mounted `classic` -- app face and editor face disagreeing
+  (mermaid classic on a dark body, or the reverse after a press, since the
+  private ref and the mounted theme never moved each other).
+- Fix, NoteNode shape (one owner of one fact, the uiStore pattern condensed):
+  `darkMode.ts` now exports the single `isDark` ref plus `setDayMode` /
+  `setNightMode`, each moving flag AND `Dark.set` together (mirrors of
+  NoteNode's menu handlers). `main.ts` seeds the flag once at boot and hands
+  Quasar the same value. `Header.vue` lost its private ref/watch and now
+  reads the flag and calls the writers. `VEditor.vue` watches the flag and
+  calls `editor.setTheme(editorTheme(v))` -- NoteNode's `setEditorTheme` hook
+  shape -- so panels move live and later mermaid renders follow; already
+  rendered diagrams repaint on next mount (NoteNode has the same limit).
+- The `darkMode` i18n key and the header button were already in place, so 0
+  locale files moved (the ASK estimate of 10 locale paths proved
+  unnecessary -- said rather than hidden). Tests gained the writer pair:
+  suite 82 -> 84. Chat-claim correction kept on the record: finding "no
+  toggle exists" was a missed file, not a vendor truth.
+
 ---
 
 ## Verifier commands

@@ -2,7 +2,14 @@
 // boot reader answers YES / NO / NOTHING / BROKEN, and only YES is dark.
 import { describe, expect, it } from 'vitest'
 
-import { PREFERS_DARK_QUERY, editorTheme, prefersDarkAtBoot } from '../darkMode'
+import {
+  PREFERS_DARK_QUERY,
+  editorTheme,
+  isDark,
+  prefersDarkAtBoot,
+  setDayMode,
+  setNightMode,
+} from '../darkMode'
 
 describe('prefersDarkAtBoot', () => {
   it('YES: a reader whose matches is exactly true', () => {
@@ -38,5 +45,19 @@ describe('editorTheme', () => {
   it('maps the flag the way NoteNode maps it', () => {
     expect(editorTheme(true)).toBe('dark')
     expect(editorTheme(false)).toBe('classic')
+  })
+})
+
+describe('mode writers (the one-owner pair)', () => {
+  it('setNightMode moves the flag and the body--dark class together', () => {
+    setNightMode()
+    expect(isDark.value).toBe(true)
+    expect(document.body.classList.contains('body--dark')).toBe(true)
+  })
+
+  it('setDayMode is the mirror', () => {
+    setDayMode()
+    expect(isDark.value).toBe(false)
+    expect(document.body.classList.contains('body--dark')).toBe(false)
   })
 })
