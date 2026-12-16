@@ -120,6 +120,20 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   200 / 42,983 B, `github.min.css` 200 / 1,310 B (dev server 5174). Re-run the
   script after every vditor version change.
 
+### ir-marker + shadow palette (NoteNode palette reused, 2026-12-16)
+
+- Cross-check against vditor's var list (index.css `.vditor` :40-84,
+  `.vditor--dark` :86-111) found six `--ir-*` editing-marker colors
+  (used at index.css:1741-1793; visible when the caret sits inside `#`, `**`,
+  `[]` in ir mode -- both apps run ir mode, Options default :14821) and
+  `--panel-shadow` unmapped under `body--dark`, so they kept light-tuned hues
+  on the dark input bg.
+- Fix: `body.body--dark .vditor` gains the seven values verbatim from vditor's
+  own `.vditor--dark` block -- the same palette NoteNode delivers through
+  `setTheme('dark')`. `--heading-border-color` (wysiwyg footnotes only,
+  css:1646), `--resize-*` and `--count-*` (features `enable:false` by default,
+  index.js :14799/:14857) were measured NOT applicable to this app and 0 added.
+
 ---
 
 ## Verifier commands

@@ -492,6 +492,20 @@ body.body--dark .vditor {
   --toolbar-icon-color: var(--sc-muted);
   --toolbar-icon-hover-color: var(--sc-accent);
   --count-background-color: rgba(255, 255, 255, 0.14);
+  /* NoteNode's palette, reused (2026-12-16): the six ir-mode editing-marker
+     colors and the panel shadow, values taken verbatim from vditor's own
+     .vditor--dark block (index.css:86-111) -- exactly what NoteNode's
+     setTheme('dark') delivers. Without them the markers that light up when the
+     caret sits inside #, **, [] render with the light-tuned hues (#660e7a,
+     #0033b3, #008000, #0000ff -- app.css finding, cross-check table rows 5
+     and 6) on the dark input bg. */
+  --ir-heading-color: #9876aa;
+  --ir-title-color: #808080;
+  --ir-bi-color: #cc7832;
+  --ir-link-color: #ffc66d;
+  --ir-bracket-color: #287bde;
+  --ir-paren-color: #6a8759;
+  --panel-shadow: 0 1px 2px rgba(255, 255, 255, 0.2);
 }
 
 .send-btn { align-self: stretch; }
