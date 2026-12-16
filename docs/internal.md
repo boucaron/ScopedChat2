@@ -87,6 +87,23 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   via Quasar's class toggle (no JS observer). Admonition (`.callout`) surfaces are
   keyed to `--sc-*` as well.
 
+### Vditor read-only fade cancel (ported from NoteNode, 2026-12-16)
+
+- Vditor 4.0.1 fades any `disabled()` surface: `index.css:1523/1803` set
+  `opacity: 0.3` + `cursor: not-allowed` on
+  `pre.vditor-reset[contenteditable="false"]`. Read-only messages render
+  through a disabled Vditor, so without a cancel they would paint at 30%.
+- Fix (NoteNode's P8 R8.1 template): the attribute stays (it is what makes the
+  message read-only); a rule scoped to `.vditor-readonly` cancels the fade and
+  the cursor. The composer and the inline-edit box keep Vditor's own busy cue.
+- Same path, second defect: `interface` and `disabled` are NOT Vditor options
+  (grep `options.disabled` / `options.interface` in `vditor/dist/index.js`
+  answers 0), and the old watch never applied `busy` at mount, so read-only
+  messages stayed contenteditable. `VEditor` now drops the two fake options and
+  calls `disabled()` explicitly right after mount.
+- Checks at this stop: `vue-tsc --noEmit` exit 0; eslint 0 errors (7 pre-existing
+  `no-explicit-any` warnings); vitest 16 files / 75 tests passed.
+
 ---
 
 ## Verifier commands

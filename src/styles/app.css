@@ -343,6 +343,24 @@ button[disabled] {
 .vditor-readonly .callout::before {
   background-color: var(--sc-accent);
 }
+/* Read-only fade cancel (2026-12-16, ported from NoteNode's P8 row R8.1 fix). Vditor 4.0.1
+   styles a DISABLED editor and knows nothing about a read-only VIEW:
+   Vditor.prototype.disabled() (vditor/dist/index.js:15908) sets
+   contenteditable="false" on the surface, and vditor/dist/index.css:1523-1526
+   (.vditor-wysiwyg) and :1803-1806 (.vditor-ir) then fade it to `opacity: 0.3`
+   with `cursor: not-allowed` -- a three-tenths fade over every rendered message.
+   The attribute stays (it is what makes the message read-only); the fade and the
+   cursor are cancelled. SPECIFICITY, measured: `.vditor-readonly .vditor-ir
+   pre.vditor-reset[contenteditable='false']` is (0,4,1) against vditor's (0,3,1),
+   and main.ts imports this file after vditor/dist/index.css (main.ts:10, then
+   :11) -- the same two facts NoteNode's rule rests on. SCOPE: `.vditor-readonly`
+   only, so the composer and the inline-edit box keep Vditor's own busy cue --
+   the same split NoteNode ruled (views get the cancel, editors keep the look). */
+.vditor-readonly .vditor-ir pre.vditor-reset[contenteditable='false'],
+.vditor-readonly .vditor-wysiwyg pre.vditor-reset[contenteditable='false'] {
+  opacity: 1;
+  cursor: auto;
+}
 
 /* Live editable editor (composer + inline-edit, VEditor.vue: classic interface,
    contenteditable <pre> — the `.vditor-reset` surface, NOT a textarea). Vditor

@@ -57,10 +57,8 @@ function mountVditor() {
   // `toolbar: []` makes it minimalist (no top formatting bar).
   const vlang = resolveVitorLang(locale.value)
   editor = new Vctor(mountNode.value, {
-    interface: 'classic',
     value: props.value,
     placeholder,
-    disabled: props.busy,
     toolbar: [],
     lang: vlang,
     i18n: VITOR_LOCALES[vlang],
@@ -71,6 +69,14 @@ function mountVditor() {
       nextTick(() => { fromUser = false })
     },
   } as any)
+  // Apply the mount-time busy state HERE, not through the options: `disabled`
+  // is not a Vditor 4.0.1 option (grep of options.disabled in
+  // vditor/dist/index.js answers 0) and the plain watch below never fires when
+  // busy never changes -- the read-only message case (busy is true from the
+  // start), which left the surface contenteditable. NoteNode's template calls
+  // disabled() explicitly; the fade it triggers is cancelled in app.css for
+  // `.vditor-readonly`, so the message renders full-opacity read-only text.
+  if (props.busy) editor.disabled()
 }
 
 function onInput(e: Event) {
