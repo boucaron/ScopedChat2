@@ -57,6 +57,13 @@ function mountVditor() {
   // `toolbar: []` makes it minimalist (no top formatting bar).
   const vlang = resolveVitorLang(locale.value)
   editor = new Vctor(mountNode.value, {
+    // Serve Vditor's runtime assets (lute parser, icons, hljs styles, emoji)
+    // from public/vditor/dist -- copied by scripts/sync-vditor-assets.sh out
+    // of node_modules, git-ignored. Without this line Vditor's default cdn
+    // (https://unpkg.com/vditor@<version>) fetches ~3.7 MB lute + icons +
+    // code-theme css from the network on every mount. Ported from NoteNode
+    // (its `cdn: '/vditor'` line and sync script).
+    cdn: '/vditor',
     value: props.value,
     placeholder,
     toolbar: [],

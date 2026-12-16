@@ -8,7 +8,12 @@ import pluginVue from 'eslint-plugin-vue'
 import globals from 'globals'
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', 'src/i18n/[a-z][a-z]_*.ts'] },
+  // public/vditor/** is the vendored Vditor asset tree copied out of
+  // node_modules by scripts/sync-vditor-assets.sh (git-ignored third-party
+  // code). Same lesson NoteNode recorded when its own copy landed: linting it
+  // answers tens of thousands of errors against files this project does not
+  // edit. The ignore covers the copy only -- `public/` itself stays linted.
+  { ignores: ['dist/**', 'node_modules/**', 'public/vditor/**', 'src/i18n/[a-z][a-z]_*.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginVue.configs['flat/recommended'],

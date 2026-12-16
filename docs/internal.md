@@ -104,6 +104,22 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
 - Checks at this stop: `vue-tsc --noEmit` exit 0; eslint 0 errors (7 pre-existing
   `no-explicit-any` warnings); vitest 16 files / 75 tests passed.
 
+### Vditor assets vendored (NoteNode practice reused, 2026-12-16)
+
+- Before: no `cdn` option, so every editor mount fetched lute (~3.7 MB),
+  `js/icons/ant.js` and the highlight.js style css from `unpkg.com` (the
+  default cdn `https://unpkg.com/vditor@<version>`; only i18n was pre-loaded
+  inline). `highlightRender` (vditor/dist/index.js:3159-3166) confirms the
+  default code style is `github` fetched from that same cdn.
+- Reuse of NoteNode's mechanism, all three of its parts: `scripts/sync-vditor-
+  assets.sh` (its four refusals kept: absent dist, pin-vs-installed version
+  lock -- caret stripped, stamp-guarded destination, count/byte check),
+  `cdn: '/vditor'` in `VEditor.vue`, and `public/vditor/` in `.gitignore`.
+- Copy taken at this stop: 530 files / 22,987,560 bytes into git-ignored
+  `public/vditor/dist`; served readings: lute 200 / 3,743,299 B, ant icons
+  200 / 42,983 B, `github.min.css` 200 / 1,310 B (dev server 5174). Re-run the
+  script after every vditor version change.
+
 ---
 
 ## Verifier commands

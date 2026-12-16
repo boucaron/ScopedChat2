@@ -1,4 +1,7 @@
 node_modules/
+
+# Vditor runtime assets copied by scripts/sync-vditor-assets.sh (see its header)
+public/vditor/
 .env
 .env.*
 dist/
