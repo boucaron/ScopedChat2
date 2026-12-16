@@ -210,6 +210,25 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   have exactly one consumer in the app: main.ts. Checks: typecheck 0,
   eslint 0 errors (7 pre-existing warnings), vitest 17 files / 84 tests.
 
+### Day/night flip forces a mermaid re-render (2026-12-16, owner's ruling)
+
+- Ruling: switching Day/Night must RE-RENDER mermaid with the correct face,
+  not wait for the next mount. NoteNode does not do this -- its menu path is
+  `setTheme` only, and a painted SVG keeps its face; this app goes one step
+  beyond on the owner's word.
+- Why a remount is the mechanism: inside `mermaidRender` the item is skipped
+  once flagged `data-processed="true"` (index.js:3828, flag set :3847) and
+  the SVG replaced the item's source text (`item.innerHTML = mermaidData.svg`,
+  :3838) -- the original markdown is no longer in the DOM, so an in-place
+  re-render cannot recover it. The instance must be rebuilt from the app's
+  own source (`props.value`).
+- Implementation: `VEditor.vue` watch(isDark) now destroys the instance and
+  calls `mountVditor()` -- the same destroy+remount idiom this file already
+  used for locale switches; the remount reads `theme: editorTheme(isDark.value)`
+  and re-applies busy. Cost named: a manual theme flip resets caret position
+  and undo history in the composer/inline-edit boxes; read-only messages lose
+  nothing. No new test mounts Vditor (jsdom path unchanged), 84 tests stand.
+
 ---
 
 ## Verifier commands

@@ -114,13 +114,26 @@ watch(() => props.busy, (b) => {
   else editor.enable()
 })
 
-// Live re-theme on a day/night flip (NoteNode's `setEditorTheme` hook shape,
-// `useMarkdownEditor.ts:143-145`): Vditor.prototype.setTheme (index.js:15863)
-// updates options.theme AND the vditor--dark class, so panels move at once
-// and any later mermaid/code preview render uses the new face. Already-
-// rendered diagrams repaint on the next mount -- the same limit NoteNode has.
-watch(isDark, (v) => {
-  editor?.setTheme(editorTheme(v))
+// Live re-theme on a day/night flip -- forced re-render (2026-12-16, owner's
+// ruling, one step BEYOND NoteNode): NoteNode's `setEditorTheme` hook shape
+// (setTheme only, index.js:15863) moves panels and later renders, but a
+// mermaid SVG already painted keeps its old face -- mermaidRender skips items
+// marked data-processed (index.js:3828, flag set at :3847) and the rendered
+// SVG (:3838) replaced the source text, so a re-render of the same element is not possible in place.
+// The forced rerender is therefore a REMOUNT, this file's own proven idiom
+// (the locale watcher below): destroy, then mountVditor re-reads the source
+// from props.value and mounts with `theme: editorTheme(isDark.value)`, so
+// every diagram repaints from markdown in the new theme. Cost said plainly:
+// the composer/edit box loses caret position and undo history on a manual
+// theme flip (a deliberate trade for a consistent render; messages are
+// read-only so nothing is lost there). In the test/native path there is no
+// instance and this is a no-op.
+watch(isDark, () => {
+  if (editor) {
+    editor.destroy()
+    editor = null
+    mountVditor()
+  }
 })
 
 // Switching the language on the fly: destroy + remount Vlator in the new
