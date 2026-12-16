@@ -192,6 +192,24 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   suite 82 -> 84. Chat-claim correction kept on the record: finding "no
   toggle exists" was a missed file, not a vendor truth.
 
+### Mount-time theme re-read the OS -- fault fixed (2026-12-16, owner's reading)
+
+- Symptom: in DAY mode, sending a new message showed a very dark background
+  where white was expected.
+- Cause, this hand's own fault from `e1e4586`: `VEditor.vue` mounted each
+  instance with `theme: editorTheme(prefersDarkAtBoot(matchMedia))` -- it
+  re-asked the OS per mount. On a dark-reporting OS toggled to day via the
+  header: existing instances moved to classic (the live watcher), but every
+  instance mounted AFTER the toggle (each newly sent message) got
+  `.vditor--dark` and vditor's own `#24292e` panel -- and the app's dark var
+  map is keyed to `body--dark`, absent in day mode, so the vendor dark
+  palette showed through. A dark box inside the white app.
+- Fix: `theme: editorTheme(isDark.value)` -- NoteNode's exact line shape
+  (`useMarkdownEditor.ts`: the mount reads the FLAG; the OS is asked once,
+  at `main.ts:32`, at boot). `prefersDarkAtBoot` / `PREFERS_DARK_QUERY` now
+  have exactly one consumer in the app: main.ts. Checks: typecheck 0,
+  eslint 0 errors (7 pre-existing warnings), vitest 17 files / 84 tests.
+
 ---
 
 ## Verifier commands
