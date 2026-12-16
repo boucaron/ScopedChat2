@@ -134,6 +134,26 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   css:1646), `--resize-*` and `--count-*` (features `enable:false` by default,
   index.js :14799/:14857) were measured NOT applicable to this app and 0 added.
 
+### Mermaid dark theme (NoteNode option line reused, 2026-12-16)
+
+- Symptom (owner's reading): in NoteNode a mermaid diagram repaints with the
+  day/night face on a browser reload; in ScopedChat2 it did not.
+- Cause, read from the vendor: every fenced-code preview in ir/wysiwyg goes
+  through `processCodeRender` -> `mermaidRender(panel, cdn,
+  vditor.options.theme)` (index.js:5521), and only `theme === "dark"` sets
+  mermaid's own `config.theme = "dark"` (:3817). The default option is
+  `theme: "classic"` (:14863) and ScopedChat2 set none -- so diagrams stayed
+  light-palette on the dark panel at every mount, and since this app never
+  asks the machine (always-dark `dark: true`), a day/night reload changed 0.
+  NoteNode passes `theme: editorTheme(isDark)` (`useMarkdownEditor.ts`),
+  night-at-boot detection supplies the value, and `data-processed` blocks are
+  re-rendered on a fresh mount -- that is the expected repaint on reload.
+- Fix: `theme: 'dark'` in the Vditor options (`VEditor.vue`:78) -- the
+  always-dark equivalent of NoteNode's mapping. Init cost: the `vditor--dark`
+  class only (setTheme.ts :7053-7061, 0 fetch); its var block (0,1,0) stays
+  under `body.body--dark .vditor` (0,2,1), so `--sc-*` colors still win.
+  `mermaid.min.js` (11.17.2) serves 200 from the vendored copy.
+
 ---
 
 ## Verifier commands
