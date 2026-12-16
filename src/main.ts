@@ -9,6 +9,7 @@ import { Quasar, QIcon, type QuasarPluginOptions } from 'quasar'
 import 'quasar/dist/quasar.css'
 import 'vditor/dist/index.css'
 import './styles/app.css'
+import { PREFERS_DARK_QUERY, prefersDarkAtBoot } from './darkMode'
 // font stylesheet + its woff2 are vendored under public/ (served from /
 // via index.html's <link>) because @quasar/extras has NO public .css subpath in
 // its exports map (rolldown refuses it).
@@ -28,7 +29,12 @@ app.component('q-icon', QIcon)
 app
   .use(Quasar, {
     config: {
-      dark: true
+      // NoteNode's practice reused (2026-12-16): follow `prefers-color-scheme`
+      // AT BOOT instead of forcing dark. YES -> night face (body--dark, and
+      // VEditor maps the same answer to Vditor theme 'dark'); anything else
+      // (no reader, a throw) fails safe to the light face. Boot only -- a
+      // mid-session OS flip moves on reload, the same limit NoteNode ruled.
+      dark: prefersDarkAtBoot(() => window.matchMedia(PREFERS_DARK_QUERY))
     },
     connect: {
       inject: {

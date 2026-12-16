@@ -153,6 +153,16 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   class only (setTheme.ts :7053-7061, 0 fetch); its var block (0,1,0) stays
   under `body.body--dark .vditor` (0,2,1), so `--sc-*` colors still win.
   `mermaid.min.js` (11.17.2) serves 200 from the vendored copy.
+- SUPERSEDED THE SAME DAY, same ask taken to its full NoteNode shape ("Use
+  NoteNode stuff"): the constant became the mapping. `src/darkMode.ts` ports
+  NoteNode's `prefersDarkAtBoot` (pure reader, fails safe to light on
+  NOTHING/BROKEN) and `editorTheme`; `main.ts` boots Quasar
+  `dark: prefersDarkAtBoot(matchMedia)` instead of `dark: true`, and
+  `VEditor.vue` now runs `theme: editorTheme(prefersDarkAtBoot(...))` per
+  mount. Consequence named: the app follows the OS at boot -- a light-OS
+  boot now renders the light face (it used to force dark); boot only, a
+  mid-session OS flip moves on reload (NoteNode's own ruled limit).
+  Pinned by `src/__tests__/darkMode.test.ts` (7 tests; suite 75 -> 82).
 
 ---
 

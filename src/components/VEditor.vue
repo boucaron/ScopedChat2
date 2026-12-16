@@ -3,6 +3,7 @@ import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Vctor from 'vditor'
 import { resolveVitorLang, VITOR_LOCALES } from '../i18n/vditor'
 import { useAppLocale } from '../i18n/app'
+import { PREFERS_DARK_QUERY, editorTheme, prefersDarkAtBoot } from '../darkMode'
 
 // Vditor's UI language: resolved from the browser locale, driven by the app's
 // supported subset (src/i18n/vditor.ts). Passing BOTH `lang` and an inline
@@ -64,18 +65,19 @@ function mountVditor() {
     // code-theme css from the network on every mount. Ported from NoteNode
     // (its `cdn: '/vditor'` line and sync script).
     cdn: '/vditor',
-    // NoteNode's practice reused (2026-12-16): vditor renders mermaid (and
-    // smiles/chart/mindmap previews) with `mermaidRender(panel, cdn,
-    // options.theme)` (processCodeRender, vditor/dist/index.js:5521) and only
-    // `theme === 'dark'` sets mermaid's own `config.theme = 'dark'` (:3817).
-    // Without this option the default is "classic" (:14863) -- diagrams stayed
-    // light-palette on the dark panels no matter the reload, which is the
-    // difference seen against NoteNode (it passes `theme: editorTheme(isDark)`;
-    // this app is always-dark, so the constant 'dark' is the equivalent).
-    // Cost at init: only the `vditor--dark` class (setTheme.ts, :7053-7061,
-    // no fetch); its variable block (0,1,0) stays under this app's
-    // `body.body--dark .vditor` map (0,2,1), so --sc-* colors still win.
-    theme: 'dark',
+    // NoteNode's option line reused, whole mapping (2026-12-16): vditor
+    // renders mermaid (and smiles/chart/mindmap previews) with
+    // `mermaidRender(panel, cdn, options.theme)` (processCodeRender,
+    // vditor/dist/index.js:5521) and only `theme === 'dark'` sets mermaid's
+    // own `config.theme = 'dark'` (:3817). NoteNode answers the question per
+    // mount through `editorTheme(isDark)` with the flag set by
+    // `prefersDarkAtBoot`; this app runs the same pair, so a night-OS reload
+    // mounts night mermaid and a day-OS reload mounts classic -- the
+    // as-expected repaint seen in NoteNode. Cost at init: only the
+    // `vditor--dark` class (setTheme.ts, :7053-7061, no fetch); its variable
+    // block (0,1,0) stays under this app's `body.body--dark .vditor` map
+    // (0,2,1), so --sc-* colors still win.
+    theme: editorTheme(prefersDarkAtBoot(() => window.matchMedia(PREFERS_DARK_QUERY))),
     value: props.value,
     placeholder,
     toolbar: [],
