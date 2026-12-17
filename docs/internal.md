@@ -906,11 +906,51 @@ the default). Proof from the built bundle: the shipped string is `...request bod
 
 ---
 
+### 2026-12-17 -- item 3 of the handoff performed: contrast audit written, dead keys removed, verifier number re-taken (owner's word "Perform 3")
+
+State re-taken at this stop before any write: HEAD 0466c8a, [ahead 22], 0 pushed; checks green at
+vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vitest 19 files / 98 tests, vite build ok.
+
+N2, the contrast audit. First ratios ever measured in this repo -- grep WCAG/contrast answered 0
+in src/ before this session. Method: WCAG relative luminance, 8-bit sRGB, ratios to 2 decimals,
+read on the tokens as committed in src/styles/app.css. LIGHT --sc-fg #1a1a1a answers 17.40:1 on
+--sc-item-bg #ffffff and 16.26:1 on --sc-page-bg #f7f7f8 -- stands. LIGHT --sc-muted #7a7a7a
+answers 4.29:1 on --sc-item-bg and 4.01:1 on --sc-page-bg -- both FAIL the 4.5:1 AA floor for
+the 13px body rows and 12px caption rows this token paints. It moves to #6a6a6a: 5.41:1 on
+--sc-item-bg, 5.05:1 on --sc-page-bg. The DARK face stands untouched: --sc-fg #ececec 13.42:1
+item / 15.30:1 page; --sc-muted #9a9a9a 5.63:1 item / 6.42:1 page. 0 dark token moved, 0 selector
+touched, 0 other hex touched. NoteNode's measured-block pattern (their style.css:80-98, 1.20:1
+broken -> 8.30:1 fixed) is the model, read from their committed text, nothing copied. A dated
+audit comment stands beside the moved token in app.css. Proof after build: dist CSS carries
+6a6a6a x 1 and 7a7a7a x 0; the only 7a7a7a left in src/ is the comment's own citation of the old
+value at app.css:17.
+
+Dead keys. 'darkMode' and 'languageLabel' answered 0 consumers in src/ outside src/i18n/app.ts
+itself; darkMode.test.ts imports the src/darkMode.ts module, 0 use of the key. Out of app.ts:
+2 AppKey union lines + 9 values per key = 20 lines, 752 -> 732. Rewiring was rejected on
+measurement: the icon-only dark toggle left Header in 260ebd6 (View's Day Mode / Night Mode rows
+carry their own keys), and the language UI is text-labeled menu rows -- an aria-label would
+override their own visible text. The strings stand in git history should a future icon-only
+control need them.
+
+Verifier number. In the live block below, the vitest line's stale "75/75" re-takes to
+"19 files / 98 tests" (re-run at this stop: 19 files / 98 tests). Only that token in the block
+moved; 0 dated history section touched -- the opening block's "75/75 across 16 files" and the two
+staleness notes of 17 Dec stand as written.
+
+Left open, 0 written: the code-highlight taste item -- the github-light palette stays in dark mode
+in BOTH apps -- is a taste call owed by the owner, not a measurement.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 warnings (the same pre-existing set),
+vitest 19 files / 98 tests, vite build ok.
+
+---
+
 ## Verifier commands
 
 ```bash
 npx vue-tsc --noEmit   # → exit 0
 npx eslint .           # → 0 errors
-npx vitest run         # → 75/75
+npx vitest run         # → 19 files / 98 tests
 npx vite build         # → dist/ succeeds
 ```
