@@ -1539,6 +1539,25 @@ OWED to the owner's browser eye: the header logo face (both surfaces).
 
 ---
 
+### 2026-12-17 -- tab bar carries the same logo, pinned at its left end (owner's word "We reuse the technique for the mobile version on the tab bar, also on the desktop variant")
+
+TabBar.vue: <img class="tab-logo"> is the FIRST child of nav.tab-bar -- before the left
+chevron and the strip, so it is pinned outside the scroll area (the pencil's twin at the
+other end) and one bar shape serves BOTH variants: visible on desktop and under 1024px.
+src = the same bound constant LOGO_SRC = '/icons/logo-48.png' (bound-constant habit, see
+the header/About sections). CSS: .tab-bar .tab-logo 20px square, radius 5, flex 0 0 auto
+-- 0 shrink, scrolling strips can never push it out; the mobile .tab-bar block leaves it
+untouched. alt = brand constant, 0 i18n.
+
+TESTS: session-tabs.test.ts gains one test -- img.tab-logo exists, src '/icons/logo-48.png',
+alt 'ScopedChat2', document order BEFORE the strip. Re-taken: 18 files / 103 tests.
+
+Checks at this landing: vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vite build ok.
+FILES, numstat re-taken: TabBar.vue 13/0, styles/app.css 11/0, session-tabs.test.ts 15/0.
+OWED to the owner's browser eye: the tab-bar logo face in both variants (jsdom reads no CSS).
+
+---
+
 ## Verifier commands
 
 ```bash

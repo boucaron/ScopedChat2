@@ -111,6 +111,14 @@ function saveRename(id: string, value: string) {
   editingId.value = null
   emit('rename', id, value)
 }
+
+// Tab bar logo (17 Dec 2026, the owner's word "We reuse the technique for the mobile
+// version on the tab bar, also on the desktop variant"): the same derived
+// /icons/logo-48.png the header carries, pinned at the bar's left end OUTSIDE the strip
+// -- it never scrolls, the pencil's twin on the other side. Same BOUND-constant habit as
+// Header.vue / AboutDialog.vue (a static template src is rewritten to a Vite asset import
+// and breaks every vitest suite that mounts the app).
+const LOGO_SRC = '/icons/logo-48.png'
 </script>
 
 <template>
@@ -119,6 +127,11 @@ function saveRename(id: string, value: string) {
     class="tab-bar"
     :aria-label="t('sessionTabs')"
   >
+    <img
+      class="tab-logo"
+      :src="LOGO_SRC"
+      alt="ScopedChat2"
+    >
     <button
       type="button"
       class="tab-scroll-btn tab-scroll-left"
