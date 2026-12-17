@@ -554,6 +554,15 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
 
 ---
 
+### Correction beside the slice 3 section, same day (2026-12-17)
+
+- The line above says "6 commits now stand ahead of origin/main". Re-taken after the commit
+  landed: `git status -sb` answers **[ahead 5]** -- 3 from before this session's row A, plus
+  `f5d58e0` (slice 1) and `260ebd6` (slices 2 + 3). The line above stands as committed; this
+  block is the correction, per the append-dont-rewrite house rule.
+
+---
+
 ## Verifier commands
 
 ```bash
