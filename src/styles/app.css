@@ -1289,6 +1289,65 @@ body.body--dark .menu-panel {
   padding-bottom: 8px;
 }
 
+/* --- CLOSE-TAB VALIDATION dialog (2026-12-17, the owner's word "...add a menu entry,
+   with a validation dialog") --- the About dialog's vocabulary restated under its own
+   class names: same fixed-inset backdrop + dim (outside tap shuts), same panel family
+   (8px corners, shadow, --sc-* tokens, head/body/foot split by --sc-border lines), z 4000
+   for the same reason About carries it: it must stand above an open drawer. The tab's
+   name gets its own line (.closetab-name, --sc-fg, wraps anywhere) so the tab the owner
+   is about to kill is unmistakable. The foot pairs the existing Cancel button with the
+   close verb; the confirm button paints --sc-accent, the only loud thing in the panel. */
+.closetab-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+.closetab-dialog {
+  width: min(380px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--sc-item-bg);
+  border: 1px solid var(--sc-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+.closetab-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--sc-border);
+  font-weight: 600;
+}
+.closetab-body {
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.closetab-body p {
+  margin: 0 0 8px;
+}
+.closetab-body p:last-child { margin-bottom: 0; }
+.closetab-name {
+  color: var(--sc-fg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.closetab-foot {
+  padding: 10px 14px;
+  border-top: 1px solid var(--sc-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.closetab-confirm {
+  color: var(--sc-accent);
+  font-weight: 600;
+}
+
 /* --- ABOUT dialog (2026-12-17, the owner's word "do it" on the About-dialog ask) ---
    Built on the settings dialog's proven vocabulary above: fixed inset backdrop with the
    same dim (rgba(0,0,0,0.45)) that closes on an outside tap, a token-painted panel with

@@ -44,6 +44,14 @@ export function listSessions(): Session[] {
   return Object.values(all())
 }
 
+/** Remove one session from the store (Close tab, 17 Dec 2026). 0-op on unknown ids. */
+export function deleteSession(id: string): void {
+  const o = all()
+  if (!(id in o)) return
+  delete o[id]
+  save(o)
+}
+
 export function exportAll(): void {
   const blob = new Blob([JSON.stringify({ sessions: all(), exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' })
   const a = document.createElement('a')

@@ -50,6 +50,7 @@ defineProps<{
   exportAll: () => void
   onFile: (e: Event) => void
   aboutNow: () => void
+  closeTabNow: () => void
 }>()
 
 const emit = defineEmits<{
@@ -115,6 +116,7 @@ const LOGO_SRC = '/icons/logo-48.png'
       :export-all="exportAll"
       :on-file="onFile"
       :about-now="aboutNow"
+      :close-tab-now="closeTabNow"
     />
     <q-drawer
       v-model="mobileMenuOpen"
@@ -137,6 +139,7 @@ const LOGO_SRC = '/icons/logo-48.png'
         :export-all="exportAll"
         :on-file="onFile"
         :about-now="aboutNow"
+        :close-tab-now="closeTabNow"
       />
     </q-drawer>
     <button

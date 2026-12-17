@@ -56,6 +56,10 @@ export interface MenuHandlers {
   /** The About row (17 Dec 2026, the owner's word "do it" on the About-dialog ask): this
    *  raises the App.vue dialog flag -- the row itself shows nothing but the dialog. */
   aboutNow: () => void
+  /** The Close tab row (17 Dec 2026, the owner's word "...add a menu entry, with a
+   *  validation dialog"): raises the App.vue Close-tab flag; the removal itself waits
+   *  for the dialog's confirm (CloseTabDialog.vue -> useSession.closeSession). */
+  closeTabNow: () => void
 }
 
 export function buildMenuGroups(
@@ -67,6 +71,11 @@ export function buildMenuGroups(
     { label: t('clearSession'), icon: 'delete', command: h.clearSession },
     { label: t('forkSession'), icon: 'fork_right', command: () => h.fork(false) },
     { label: t('forkSelection'), icon: 'fork_right', command: () => h.fork(true) },
+    // THE CLOSE TAB ROW (17 Dec 2026, the owner's word "What is missing now is a close on
+    // a session for a given tab, add a menu entry, with a validation dialog"): last in
+    // Session -- the group that owns what a session IS also owns its end. The row itself
+    // only raises the validation dialog; 0 store work happens here.
+    { label: t('closeTab'), icon: 'close', command: h.closeTabNow },
   ]
   const context: MenuItem[] = [
     { label: t('removeFromContext'), icon: 'remove_circle', command: h.remove },

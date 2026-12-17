@@ -31,6 +31,8 @@ export type AppKey =
   | 'clearSession'
   | 'forkSession'
   | 'forkSelection'
+  | 'closeTab'
+  | 'closeTabConfirm'
   | 'removeFromContext'
   | 'restoreFromContext'
   | 'exportAll'
@@ -127,6 +129,8 @@ const M = {
     clearSession: 'Clear',
     forkSession: 'Fork',
     forkSelection: 'Fork selection',
+    closeTab: 'Close tab',
+    closeTabConfirm: 'This tab and its whole session are removed for good.',
     removeFromContext: 'Remove from context',
     restoreFromContext: 'Restore from context',
     exportAll: 'Export',
@@ -201,6 +205,8 @@ const M = {
     clearSession: 'Löschen',
     forkSession: 'Zweigen',
     forkSelection: 'Zweigen (Auswahl)',
+    closeTab: 'Tab schließen',
+    closeTabConfirm: 'Dieser Tab und seine gesamte Session werden endgültig entfernt.',
     removeFromContext: 'Aus Kontext entfernen',
     restoreFromContext: 'Aus Kontext wiederherstellen',
     exportAll: 'Exportieren',
@@ -275,6 +281,8 @@ const M = {
     clearSession: 'Limpiar',
     forkSession: 'Ramar',
     forkSelection: 'Ramar selección',
+    closeTab: 'Cerrar pestaña',
+    closeTabConfirm: 'Esta pestaña y toda su sesión se eliminan definitivamente.',
     removeFromContext: 'Quitar del contexto',
     restoreFromContext: 'Restaurar del contexto',
     exportAll: 'Exportar',
@@ -349,6 +357,8 @@ const M = {
     clearSession: 'Effacer',
     forkSession: 'Dériver',
     forkSelection: 'Dériver (sélection)',
+    closeTab: 'Fermer onglet',
+    closeTabConfirm: 'Cet onglet et toute sa session sont définitivement supprimés.',
     removeFromContext: 'Enlever du contexte',
     restoreFromContext: 'Restaurer du contexte',
     exportAll: 'Exporter',
@@ -423,6 +433,8 @@ const M = {
     clearSession: 'クリア',
     forkSession: '分岐',
     forkSelection: '分岐選択',
+    closeTab: 'タブを閉じる',
+    closeTabConfirm: 'このタブとそのセッションは完全に削除されます。',
     removeFromContext: 'コンテキストから削除',
     restoreFromContext: 'コンテキストから復元',
     exportAll: 'エクスポート',
@@ -497,6 +509,8 @@ const M = {
     clearSession: '삭제',
     forkSession: '나누기',
     forkSelection: '나누기 선택',
+    closeTab: '탭 닫기',
+    closeTabConfirm: '이 탭과 모든 세션이 영구적으로 삭제됩니다.',
     removeFromContext: '컨텍스트에서 삭제',
     restoreFromContext: '컨텍스트에서 복원',
     exportAll: '내보내기',
@@ -571,6 +585,8 @@ const M = {
     clearSession: 'Limpar',
     forkSession: 'Ramar',
     forkSelection: 'Ramar seleção',
+    closeTab: 'Fechar aba',
+    closeTabConfirm: 'Esta aba e toda a sua sessão são removidas definitivamente.',
     removeFromContext: 'Remover do contexto',
     restoreFromContext: 'Restaurar do contexto',
     exportAll: 'Exportar',
@@ -645,6 +661,8 @@ const M = {
     clearSession: 'Очистить',
     forkSession: 'Отделить',
     forkSelection: 'Выбор отделения',
+    closeTab: 'Закрыть вкладку',
+    closeTabConfirm: 'Эта вкладка и вся её сессия удаляются безвозвратно.',
     removeFromContext: 'Из контекста',
     restoreFromContext: 'Восстановить из контекста',
     exportAll: 'Экспорт',
@@ -719,6 +737,8 @@ const M = {
     clearSession: '清除',
     forkSession: '分叉',
     forkSelection: '分叉选择',
+    closeTab: '关闭标签页',
+    closeTabConfirm: '此标签页及其整个会话将被永久删除。',
     removeFromContext: '从上下文中移除',
     restoreFromContext: '从上下文恢复',
     exportAll: '导出',

@@ -72,6 +72,7 @@ const props = withDefaults(defineProps<{
   exportAll: () => void
   onFile: (e: Event) => void
   aboutNow: () => void
+  closeTabNow: () => void
   variant?: 'bar' | 'drawer'
 }>(), { variant: 'bar' })
 
@@ -92,6 +93,7 @@ const groups = computed(() => buildMenuGroups(t, {
   exportAll: props.exportAll,
   importNow: () => fileRef.value?.click(),
   aboutNow: props.aboutNow,
+  closeTabNow: props.closeTabNow,
 }))
 
 // Bar: at most one label in the set at a time (toggleGroup clears before opening).

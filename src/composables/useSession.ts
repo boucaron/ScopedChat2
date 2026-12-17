@@ -1,6 +1,6 @@
 import { ref, computed, watch, onMounted, reactive } from 'vue'
 import { newSession } from '../session'
-import { loadActive, setActive, getSession, saveSession, listSessions } from '../store'
+import { loadActive, setActive, getSession, saveSession, listSessions, deleteSession } from '../store'
 import type { Ref, ComputedRef } from 'vue'
 import type { Session, SessionItem } from '../types'
 
@@ -36,6 +36,7 @@ export interface UseSessionReturn {
   clearModel(): void
   createSession(parentId: string | null, system: string, items?: SessionItem[]): Session
   renameSession(id: string, title: string): void
+  closeSession(id: string): void
   sessionList(): Session[]
   notifySessions(): void
   resetEphemeral(): void
@@ -137,6 +138,25 @@ export function useSession(): UseSessionReturn {
     return s
   }
 
+  /** Close one tab: its session leaves the store for good (the Close-tab menu row,
+   *  17 Dec 2026, the owner's word "add a menu entry, with a validation dialog" -- the
+   *  dialog lives in App.vue/CloseTabDialog.vue; this is only the confirmed act).
+   *  The active tab moves to its NEIGHBOR in store order (the tab before the closed
+   *  one, or the next when the first tab closes). Closing the LAST standing tab lands
+   *  on the same state boot sees with 0 sessions: ensure() creates one fresh tab. */
+  function closeSession(id: string): void {
+    if (!getSession(id)) return
+    const idx = listSessions().findIndex((s) => s.id === id)
+    deleteSession(id)
+    if (id === activeId.value) {
+      const rest = listSessions()
+      const neighbor = rest.length ? rest[Math.min(Math.max(idx - 1, 0), rest.length - 1)] : null
+      if (neighbor) { setActive(neighbor.id); activeId.value = neighbor.id }
+      else { activeId.value = null; ensure() }
+    }
+    sessionsSig.value++
+  }
+
   /** All stored sessions, in store order -- which IS tab order. */
   function sessionList(): Session[] {
     void sessionsSig.value
@@ -182,7 +202,7 @@ export function useSession(): UseSessionReturn {
     endpoint, sysInput, msgInput, busy, activeId, selected, keyInput, modelInput,
     sessionsSig, session,
     ensure, onModelInput, setModel, onKeyInput, clearKey, clearModel,
-    createSession, renameSession, sessionList, notifySessions, resetEphemeral,
+    createSession, renameSession, closeSession, sessionList, notifySessions, resetEphemeral,
     sel, toggle
   }
 }

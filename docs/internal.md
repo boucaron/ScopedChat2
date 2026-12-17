@@ -1597,6 +1597,53 @@ evidence only).
 
 ---
 
+### 2026-12-17 -- CLOSE TAB: a Session row with a validation dialog (owner's word "What is missing now is a close on a session for a given tab, add a menu entry, with a validation dialog")
+
+MENU: Session group gains the last row -- Close tab ('close' glyph) -- one builder, so bar
+AND drawer carry it (menuGroups.ts + MenuHandlers.closeTabNow; MenuBar + Header forward the
+prop; App.vue owns the flag at the composition root, the About habit). The row raises the
+dialog and does 0 store work.
+
+DIALOG: src/components/CloseTabDialog.vue, NEW -- the About dialog's native vocabulary
+(backdrop outside-tap cancels, token panel, head/body/foot, z 4000 over an open drawer).
+Head = the closeTab key; body = closeTabConfirm sentence + the tab's OWN name
+(.closetab-name); foot = the existing cancel key + the closeTab key -- only the close verb
+emits 'confirm'. I18N: keys x2 (closeTab, closeTabConfirm) in all 9 locales, 18 value
+lines + 2 union entries; the French strings keep the file's 0-apostrophe habit.
+
+REMOVAL (the confirmed act): store.ts gains deleteSession (0-op on unknown ids);
+useSession.ts gains closeSession -- deletes, and when the closed tab was active moves the
+active pointer to the NEIGHBOR in store order (the tab before, or the next when the first
+tab closes); closing the LAST standing tab lands on the boot state: ensure() creates one
+fresh empty tab. All the moves happen in one synchronous pass, so no watcher ever sees a
+dangling active id.
+
+SHARED LABEL: TabBar's labelFor logic moved to src/ui/tabLabel.ts (NEW) -- the pill, the
+tooltip and the dialog now spell a tab's name with the same function; TabBar delegates
+(the FULL-NAME tooltip ruling of the same day stands untouched).
+
+CSS: .closetab-* restates the About panel family under its own names; the confirm button
+paints --sc-accent, the only loud thing in the panel.
+
+TESTS: NEW suite close-tab.test.ts, 6 tests -- row raises the dialog naming the active
+tab while the store stands untouched; Cancel changes 0 byte; backdrop tap cancels;
+CONFIRM removes s_2 from localStorage, drops the tab, active moves to s_1 (aria-selected
+proved); closing the LAST tab yields exactly one FRESH session (new id, 'Session 1'
+label); the DRAWER row raises the SAME dialog. menu-bar.test.ts follows the new row in
+four pins (Session row lists x2, drawer leaves x2 -- 4 -> 5). Two test-side signature
+slips (texts() called with a wrapper instead of a selector) were caught by vue-tsc and
+fixed at this landing; a first-pass CloseTabDialog <p> shape added 2 eslint warnings and
+was re-formatted -- eslint back to the 7 pre-existing.
+
+Checks at this landing: vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vite build
+ok. FILES, numstat re-taken: App.vue 29/0, menu-bar.test.ts 6/6, Header.vue 3/0,
+MenuBar.vue 2/0, TabBar.vue 4/7, useSession.ts 22/2, i18n/app.ts 20/0, store.ts 8/0,
+styles/app.css 59/0, menuGroups.ts 9/0; ADDED CloseTabDialog.vue, close-tab.test.ts,
+ui/tabLabel.ts. Re-taken: 19 files / 108 tests. OWED to the owner's browser eye: the
+dialog face (both surfaces, day/night) and the closed-tab tab-bar behavior.
+
+---
+
 ## Verifier commands
 
 ```bash

@@ -4,6 +4,7 @@ import { buildMessages, type Msg } from './memory'
 import type { RequestExtra } from './types'
 import { exportAll, importAll, listSessions, setActive } from './store'
 import { useSession } from './composables/useSession'
+import { useAppLocale } from './i18n/app'
 import { useRequestSettings } from './composables/useRequestSettings'
 import { useSend } from './composables/useSend'
 import { useEditing } from './composables/useEditing'
@@ -14,6 +15,8 @@ import TabBar from './components/TabBar.vue'
 import ChatList from './components/ChatList.vue'
 import Composer from './components/Composer.vue'
 import AboutDialog from './components/AboutDialog.vue'
+import CloseTabDialog from './components/CloseTabDialog.vue'
+import { tabLabel } from './ui/tabLabel'
 
 // --- composition root -------------------------------------------------------
 // Each composable owns a slice of the former App.vue logic with no behavior
@@ -44,6 +47,25 @@ const settingsOpen = ref(false)
 // The dialog itself is AboutDialog.vue, mounted once below.
 const aboutOpen = ref(false)
 function openAbout(): void { aboutOpen.value = true }
+
+// The Close-tab VALIDATION flag (17 Dec 2026, the owner's word "What is missing now is a
+// close on a session for a given tab, add a menu entry, with a validation dialog"): the
+// Session row raises it HERE (same composition-root habit as About -- the row exists in
+// bar AND drawer). Nothing leaves the store until CloseTabDialog answers 'confirm';
+// then useSession.closeSession removes the ACTIVE tab's session and moves the active
+// tab to its neighbor. The dialog names the tab with the pill's own shared label.
+const closeTabOpen = ref(false)
+const { t } = useAppLocale()
+function openCloseTab(): void { closeTabOpen.value = true }
+function confirmCloseTab(): void {
+  st.closeSession(st.activeId.value as string)
+  closeTabOpen.value = false
+}
+const closeTabLabel = computed(() => {
+  const list = st.sessionList()
+  const i = list.findIndex((s) => s.id === st.activeId.value)
+  return i >= 0 ? tabLabel(list[i], i, t) : ''
+})
 
 // Each name is pulled from exactly one composable, so there's no cross-composable
 // shadowing and every unqualified template binding is traceable. The template is
@@ -112,6 +134,7 @@ function switchSession(id: string) { setActive(id); activeId.value = id }
         :export-all="exportAll"
         :on-file="onFile"
         :about-now="openAbout"
+        :close-tab-now="openCloseTab"
         @toggle-settings="settingsOpen = !settingsOpen"
       />
       <ControlsRow
@@ -169,6 +192,12 @@ function switchSession(id: string) { setActive(id); activeId.value = id }
       <AboutDialog
         :open="aboutOpen"
         @update:open="aboutOpen = $event"
+      />
+      <CloseTabDialog
+        :open="closeTabOpen"
+        :tab-label="closeTabLabel"
+        @update:open="closeTabOpen = $event"
+        @confirm="confirmCloseTab"
       />
     </div>
   </q-layout>

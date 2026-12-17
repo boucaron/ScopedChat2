@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAppLocale } from '../i18n/app'
+import { tabLabel } from '../ui/tabLabel'
 import type { Session } from '../types'
 
 // The tab bar (17 Dec 2026, session-mechanic act, owner's word "start" on the
@@ -91,13 +92,9 @@ function labelFor(s: Session, i: number): string {
   // reaches the DOM: the pill's own CSS (max-width 220px desktop / 140px mobile, nowrap,
   // overflow hidden, text-overflow ellipsis, styles/app.css) does the visual clipping in
   // the browser, and the title attribute carries the WHOLE name -- long names show their
-  // full text on hover.
-  const stored = (s.title || '').trim()
-  if (stored) return stored
-  const first = s.items.find(it => it.role === 'user' && !it.hidden && it.content.trim())
-  const text = first ? first.content.trim().split('\n')[0] : ''
-  if (!text) return `${t('sessionTab')} ${i + 1}`
-  return text
+  // full text on hover. The label logic itself moved to src/ui/tabLabel.ts (17 Dec 2026,
+  // Close-tab act) so the Close-tab dialog spells the tab's name exactly as this pill does.
+  return tabLabel(s, i, t)
 }
 
 function startRename(id: string | null) {
