@@ -45,6 +45,16 @@ const click = async (w: TestW, label: string) => {
   await node.trigger('click')
   await flush()
 }
+// Row A slice 1: New / Fork moved into the menu bar -- press the group button to open,
+// then the row. (Previous / Next session still resolve by their ForkNav aria-labels.)
+const clickMenu = async (w: TestW, group: string, item: string) => {
+  const gb = [...w.findAll('button')].find((b) => b.element.textContent.trim() === group)
+  await gb.trigger('click')
+  await flush()
+  const mi = [...w.findAll('[role="menuitem"]')].find((b) => b.element.textContent.trim() === item)
+  await mi.trigger('click')
+  await flush()
+}
 
 // New() in fork mode now asks for confirmation when the session has content;
 // jsdom's default window.confirm returns false, so the back/forward tests stub it.
@@ -68,7 +78,7 @@ describe('Fork window session switching (back/forward)', () => {
     expect(items(w).join('|')).toContain('session A')
 
     // New: in fork mode this adds a fresh empty session and switches to it.
-    await click(w, 'New')
+    await clickMenu(w, 'Session', 'New')
     await flush()
     expect(items(w).join('|')).not.toContain('session A')
 
@@ -93,7 +103,7 @@ describe('Fork window session switching (back/forward)', () => {
     expect(items(w).join('|')).toContain('source message')
 
     // Refork opens a new window; the current (fork-window) session is left untouched.
-    await click(w, 'Fork')
+    await clickMenu(w, 'Session', 'Fork')
     await flush()
     expect(items(w).join('|')).toContain('source message')
     // ...and a fresh one-time payload was written for the (new) window to consume.

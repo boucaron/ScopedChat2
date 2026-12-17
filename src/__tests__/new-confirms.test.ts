@@ -31,6 +31,13 @@ const clickText = async (w: TestW, text: string) => {
   const node = [...w.findAll('button')].find((b: any) => b.element.textContent.trim() === text)
   await node.trigger('click'); await flush()
 }
+// Row A slice 1: New moved into the menu bar -- press the group button, then the row.
+const clickMenu = async (w: TestW, group: string, item: string) => {
+  const gb = [...w.findAll('button')].find((b) => b.element.textContent.trim() === group)
+  await gb.trigger('click'); await flush()
+  const mi = [...w.findAll('[role="menuitem"]')].find((b) => b.element.textContent.trim() === item)
+  await mi.trigger('click'); await flush()
+}
 
 describe('New in a fork window asks for confirmation when there is content', () => {
   let confirm0 = window.confirm as () => boolean
@@ -45,7 +52,7 @@ describe('New in a fork window asks for confirmation when there is content', () 
     expect(items(w).join('|')).toContain('hello')
 
     window.confirm = vi.fn(() => false)
-    await clickText(w, 'New')
+    await clickMenu(w, 'Session', 'New')
     await flush()
     expect(window.confirm).toHaveBeenCalled()
     // Unchanged: still showing the current session.
@@ -59,7 +66,7 @@ describe('New in a fork window asks for confirmation when there is content', () 
     expect(items(w).join('|')).toContain('hello')
 
     window.confirm = vi.fn(() => true)
-    await clickText(w, 'New')
+    await clickMenu(w, 'Session', 'New')
     await flush()
     // Switched away to the empty session...
     expect(items(w).join('|')).not.toContain('hello')

@@ -362,6 +362,78 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
 
 ---
 
+### The eight text controls move into a native MenuBar -- row A slice 1, NoteNode's model, native render (2026-12-17, the owner's resume of row A)
+
+- The order, quoted: "REMAINS row A, slice 1 -- reuse NoteNode's menu-bar model (MenuModel.ts
+  MenuItem/MenuGroup) in ScopedChat2 as a NATIVE MenuBar.vue with Session / Context / View groups,
+  move the 8 text buttons out of Header.vue, add the i18n keys x9, re-point the 6 test click sites,
+  run the four checks, commit by path. No push without my word." Row A arrived with the groups named
+  and the split UNRULLED, so WHICH ROW SITS WHERE is this hand's ruling, written into
+  `src/ui/menuGroups.ts` and open to the owner's restack: Session holds what a session IS (New, Clear,
+  Fork, Fork selection); Context holds what goes into the prompt (Remove from context, Restore from
+  context); View holds what you do with the session as seen data (Export, Import today -- Day/Night and
+  the language picker join them in slice 2, where NoteNode's own View group holds dayMode / nightMode /
+  language).
+- Source re-read this stop: NoteNode `src/models/MenuModel.ts` -- `MenuCommand` :9, `MenuItem` :11-46,
+  `MenuGroup` :48-52. Group icons follow the source where it has the group: 'account_circle' for Session
+  (`menuGroupsScreenAndSession.ts:326`), 'visibility' for View (`:109-157` holds label, icon, dayMode,
+  nightMode, language); Context is this app's own group with no NoteNode counterpart, so 'layers' is
+  this hand's pick.
+- Native render, reason unchanged from the HANDOFF measurement: `src/test.setup.ts` installs Quasar with
+  0 components, so q-btn-dropdown/q-menu/q-list/q-item would NOT resolve under mount(App) -- a Quasar
+  menu would be untestable here without touching test.setup.ts too. One model, one renderer.
+- What was written (3 new paths + 1 new pin suite + 6 edits):
+  - `src/ui/menuModel.ts` (NEW, 42 lines): the shape -- label / icon / command? / disable? / items?.
+    `tooltip` is dropped (this renderer consumes nothing from it: NoteNode renders it in a <q-tooltip>
+    the jsdom mount cannot resolve, and 0 row here carries a hint yet). `disable` stays a THUNK asked
+    when the row renders (NoteNode ask 29: dark, drawn, never removed) -- 0 row of slice 1 carries one,
+    the selection state it would read is unwired. `items` keeps NoteNode's submenu rule (a parent
+    carries items and no command, a leaf the reverse) so slice 2 extends the data, not the model.
+  - `src/ui/menuGroups.ts` (NEW, 58 lines): `buildMenuGroups(t, handlers)` -- the grouping, and the
+    ruling above, in writing.
+  - `src/components/MenuBar.vue` (NEW, 142 lines): native nav + button + panel. aria-haspopup and
+    aria-expanded on the group buttons; role=menu / role=none / role=menuitem on the panel; a row with
+    disable() renders :disabled AND a programmatic press answers nothing; one group open at a time; a
+    row press runs and closes; click-outside and Escape close; the panel is v-if, so a shut group
+    carries 0 row in the DOM. The hidden Import file input moved here with its row -- Header.vue carries
+    0 input now. A group opens on a PRESS only: NoteNode's bar opens on hover, a native button here has
+    no hover reading (0 taken, 0 built).
+  - `src/components/Header.vue` 184 -> 103 lines (15 added / 96 removed): the 8 text buttons out, one
+    <MenuBar> in, props identical -- App.vue is 0 touched and every binding still forwards to it.
+  - `src/i18n/app.ts` 632 -> 672 (40 added / 0 removed): 4 new AppKey lines + 4 keys x 9 locales = 36
+    table lines (menuBar / sessionGroup / contextGroup / viewGroup). 0 removed line: every existing
+    string stands verbatim, so the suites matching 'New' / 'Fork' / 'Send' verbatim keep their targets.
+    The HANDOFF's "~6 keys" lands at 4 -- the 8 row labels already carried keys of their own.
+  - `src/styles/app.css` 645 -> 694 (49 added / 0 removed): one new block at the tail -- bar, panel and
+    caret styles keyed to --sc-*, the caret drawn with borders (0 glyph). THE COMMITTED N1 HOST LIST IS
+    0 TOUCHED: the panel paints its own --sc-item-bg surface, so the new block carries its own
+    `transition: background-color 0.3s, color 0.3s` line for it. A disabled row inherits the shared
+    `button:disabled` opacity.
+- Tests: 5 click sites re-pointed across 3 suites -- New x3 (fork-session-switch :71 -> now :81,
+  new-confirms :48/:62 -> now :55/:69) and Fork x2 (fork-session-switch :96 -> now :106,
+  fork-carries-whole-session :54 -> now :61), each through a
+  clickMenu helper that presses the group button then the row. The HANDOFF's "6 sites" measured 7
+  lines because fork-session-switch :76/:81 press 'Previous session' / 'Next session' -- those resolve
+  through the click helper's aria-label-first match against ForkNav's aria-labels, 0 moved. Re-taken:
+  5 sites needed re-pointing, not 6. New suite `src/__tests__/menu-bar.test.ts` (85 lines, 4 tests)
+  pins what NoteNode's useMenu.test.ts pins there: group order Session / Context / View, rows per group
+  in fixed order, one-group-open-at-a-time read through aria-expanded, and Escape closing the open one.
+- Proof taken: the built stylesheet carries the panel rule verbatim --
+  `.menu-panel{...transition:background-color .3s,color .3s...}` in `dist/assets/index-CwUEHah4.css`
+  (**264.54 kB** against the 263.96 kB df1afc1's build carried). 0 browser act taken: no dev server was
+  started, so how the panel looks is owed to the owner's eye, beside the older row C reading.
+- Checks after the change: vue-tsc 0; eslint 0 errors with the same 7 pre-existing no-explicit-any
+  warnings (0 new -- the added suites carry 0 explicit any); vitest 19 files / 93 tests (was 18 / 89);
+  vite build ok. 0 CR byte added; 158 non-ASCII bytes added, ALL inside the 9 locale tables of
+  `src/i18n/app.ts` (0 in the new code paths, 0 in this section).
+- What this 0 does, named: no push (4 commits now sit ahead of origin/main -- the owner's word only);
+  0 mobile surface (slice 3: NoteNode hides its bar below 1024px and carries a 260px drawer with
+  q-expansion-item, here the header only flex-wraps); Day/Night and the 9-locale language select still
+  sit in Header.vue (slice 2); 0 keyboard shortcut layer beyond Ctrl/Cmd+Enter; rows N2 (contrast) and
+  C (browser reading) stand untouched.
+
+---
+
 ## Verifier commands
 
 ```bash

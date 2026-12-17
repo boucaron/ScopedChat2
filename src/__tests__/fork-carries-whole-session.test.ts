@@ -30,6 +30,13 @@ const clickText = async (w: TestW, text: string) => {
   const node = [...w.findAll('button')].find((b: any) => b.element.textContent.trim() === text)
   await node.trigger('click'); await flush()
 }
+// Row A slice 1: Fork moved into the menu bar -- press the group button, then the row.
+const clickMenu = async (w: TestW, group: string, item: string) => {
+  const gb = [...w.findAll('button')].find((b) => b.element.textContent.trim() === group)
+  await gb.trigger('click'); await flush()
+  const mi = [...w.findAll('[role="menuitem"]')].find((b) => b.element.textContent.trim() === item)
+  await mi.trigger('click'); await flush()
+}
 
 describe('fork carries the whole session', () => {
   beforeEach(() => { try { localStorage.clear() } catch {} })
@@ -51,7 +58,7 @@ describe('fork carries the whole session', () => {
 
     // Fork -> the one-time payload must carry BOTH the hidden turns and the
     // visible one.
-    await clickText(w, 'Fork')
+    await clickMenu(w, 'Session', 'Fork')
     const pending = JSON.parse(localStorage.getItem('fcp_fork_pending') as string) as { items: Array<{ content: string; hidden: boolean }> }
     const contents = pending.items.map((x) => x.content)
 

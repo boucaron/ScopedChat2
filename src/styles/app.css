@@ -643,3 +643,52 @@ body.body--dark .vditor {
   min-height: auto;
   padding: 4px 9px;
 }
+
+/* --- Top menu bar (row A slice 1, 17 Dec 2026): the 8 header text controls, grouped ---
+   NoteNode's menu model rendered native (src/ui/menuModel.ts + src/ui/menuGroups.ts +
+   src/components/MenuBar.vue). The bar inherits the header skin above -- .native-header
+   .q-btn sizes the group buttons (the panel's rows sit in the DOM inside .native-header
+   too, so they take the same 12px), and the shared `button` rule paints every row; a
+   disabled row inherits the shared `button:disabled` opacity (NoteNode ask 29: dark,
+   still drawn). So this block carries only what a dropdown adds: a positioned panel,
+   a caret drawn with borders (0 glyph), and full-width rows. The panel paints its own
+   --sc-item-bg surface, so it carries its own N1 cross-fade line HERE -- the committed
+   host list further up is 0 touched. Keys keyed to --sc-* like every other surface. */
+.menu-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sc-gap);
+}
+.menu-group {
+  position: relative;
+}
+.menu-caret {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+}
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 190px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--sc-item-bg);
+  color: var(--sc-fg);
+  border: 1px solid var(--sc-border);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background-color 0.3s, color 0.3s;
+}
+.menu-panel button {
+  width: 100%;
+  text-align: left;
+}

@@ -21,6 +21,10 @@ const STORAGE_KEY = 'scopechat_locale'
 export type AppKey =
   | 'brand'
   | 'darkMode'
+  | 'menuBar'
+  | 'sessionGroup'
+  | 'contextGroup'
+  | 'viewGroup'
   | 'newSession'
   | 'clearSession'
   | 'forkSession'
@@ -93,6 +97,10 @@ const M = {
   en_US: {
     brand: 'ScopedChat2',
     darkMode: 'Toggle dark mode',
+    menuBar: 'Menu',
+    sessionGroup: 'Session',
+    contextGroup: 'Context',
+    viewGroup: 'View',
     newSession: 'New',
     clearSession: 'Clear',
     forkSession: 'Fork',
@@ -149,6 +157,10 @@ const M = {
   de_DE: {
     brand: 'ScopedChat2',
     darkMode: 'Dark-Modell umschalten',
+    menuBar: 'Menü',
+    sessionGroup: 'Sitzung',
+    contextGroup: 'Kontext',
+    viewGroup: 'Ansicht',
     newSession: 'Neu',
     clearSession: 'Löschen',
     forkSession: 'Zweigen',
@@ -205,6 +217,10 @@ const M = {
   es_ES: {
     brand: 'ScopedChat2',
     darkMode: 'Alternar modo oscuro',
+    menuBar: 'Menú',
+    sessionGroup: 'Sesión',
+    contextGroup: 'Contexto',
+    viewGroup: 'Vista',
     newSession: 'Nueva',
     clearSession: 'Limpiar',
     forkSession: 'Ramar',
@@ -261,6 +277,10 @@ const M = {
   fr_FR: {
     brand: 'ScopedChat2',
     darkMode: 'Basculer le mode sombre',
+    menuBar: 'Menu',
+    sessionGroup: 'Session',
+    contextGroup: 'Contexte',
+    viewGroup: 'Affichage',
     newSession: 'Nouveau',
     clearSession: 'Effacer',
     forkSession: 'Séparer',
@@ -317,6 +337,10 @@ const M = {
   ja_JP: {
     brand: 'ScopedChat2',
     darkMode: 'ダークモード切替',
+    menuBar: 'メニュー',
+    sessionGroup: 'セッション',
+    contextGroup: 'コンテキスト',
+    viewGroup: '表示',
     newSession: '新規',
     clearSession: 'クリア',
     forkSession: '分岐',
@@ -373,6 +397,10 @@ const M = {
   ko_KR: {
     brand: 'ScopedChat2',
     darkMode: '다크 모드 전환',
+    menuBar: '메뉴',
+    sessionGroup: '세션',
+    contextGroup: '컨텍스트',
+    viewGroup: '보기',
     newSession: '신규',
     clearSession: '삭제',
     forkSession: '나누기',
@@ -429,6 +457,10 @@ const M = {
   pt_BR: {
     brand: 'ScopedChat2',
     darkMode: 'Alternar modo escuro',
+    menuBar: 'Menu',
+    sessionGroup: 'Sessão',
+    contextGroup: 'Contexto',
+    viewGroup: 'Visualizar',
     newSession: 'Nova',
     clearSession: 'Limpar',
     forkSession: 'Ramar',
@@ -485,6 +517,10 @@ const M = {
   ru_RU: {
     brand: 'ScopedChat2',
     darkMode: 'Переключить тёмную тему',
+    menuBar: 'Меню',
+    sessionGroup: 'Сессия',
+    contextGroup: 'Контекст',
+    viewGroup: 'Вид',
     newSession: 'Новая',
     clearSession: 'Очистить',
     forkSession: 'Отделить',
@@ -541,6 +577,10 @@ const M = {
   zh_CN: {
     brand: 'ScopedChat2',
     darkMode: '切换深色模式',
+    menuBar: '菜单',
+    sessionGroup: '会话',
+    contextGroup: '上下文',
+    viewGroup: '视图',
     newSession: '新建',
     clearSession: '清除',
     forkSession: '分叉',

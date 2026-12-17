@@ -1,12 +1,15 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
 import ForkNav from './ForkNav.vue'
+import MenuBar from './MenuBar.vue'
 import LanguageSwitch from './LanguageSwitch.vue'
 import { useAppLocale } from '../i18n/app'
 import { isDark, setDayMode, setNightMode } from '../darkMode'
 
-// The app header: fork back+forward nav, and the session controls (New /
-// Clear / Fork / Fork selection / Remove / Restore / Import / Export). The
+// The app header: fork back+forward nav, and the eight session/context controls
+// (New / Clear / Fork / Fork selection / Remove / Restore / Import / Export),
+// moved on 17 Dec 2026 (row A slice 1) out of this file and into the native
+// MenuBar.vue as Session / Context / View rows -- bindings, labels and behavior
+// unchanged. The hidden Import file input moved with its row. The
 // endpoint / key / model inputs moved to the Settings dialog (ControlsRow),
 // which now owns the Connection group. Pure presentational — every binding
 // forwards to a prop owned by App.vue's composable wiring, so behavior is
@@ -28,12 +31,6 @@ defineProps<{
 const emit = defineEmits<{
   (e: 'toggle-settings'): void
 }>()
-
-// Hidden file input for the Import button; clicking the button opens the dialog.
-const fileRef = ref<HTMLInputElement | null>(null)
-function pickImport() {
-  fileRef.value?.click()
-}
 
 // Opens the settings dialog (rendered by ControlsRow) that holds the optional
 // request-body toggles, so the header's session bar stays clean.
@@ -80,86 +77,15 @@ function flipMode() {
       :prev-fork-session="prevForkSession"
       :next-fork-session="nextForkSession"
     />
-    <button
-      class="q-btn"
-      @click="newNow"
-    >
-      <q-icon
-        size="16"
-        name="add"
-        class="q-mr-xs"
-      /><span>{{ t('newSession') }}</span>
-    </button>
-    <button
-      class="q-btn"
-      @click="clearSession"
-    >
-      <q-icon
-        size="16"
-        name="delete"
-        class="q-mr-xs"
-      /><span>{{ t('clearSession') }}</span>
-    </button>
-    <button
-      class="q-btn"
-      @click="fork(false)"
-    >
-      <q-icon
-        size="16"
-        name="fork_right"
-        class="q-mr-xs"
-      /><span>{{ t('forkSession') }}</span>
-    </button>
-    <button
-      class="q-btn"
-      @click="fork(true)"
-    >
-      <q-icon
-        size="16"
-        name="fork_right"
-        class="q-mr-xs"
-      /><span>{{ t('forkSelection') }}</span>
-    </button>
-    <button
-      class="q-btn"
-      @click="remove"
-    >
-      <q-icon
-        size="16"
-        name="remove_circle"
-        class="q-mr-xs"
-      /><span>{{ t('removeFromContext') }}</span>
-    </button>
-    <button
-      class="q-btn"
-      @click="restore"
-    >
-      <q-icon
-        size="16"
-        name="undo"
-        class="q-mr-xs"
-      /><span>{{ t('restoreFromContext') }}</span>
-    </button>
-    <button
-      class="q-btn"
-      @click="exportAll"
-    >
-      <q-icon
-        size="16"
-        name="download"
-        class="q-mr-xs"
-      /><span>{{ t('exportAll') }}</span>
-    </button>
-    <button
-      class="q-btn"
-      @click="pickImport"
-    >
-      <q-icon
-        size="16"
-        name="upload"
-        class="q-mr-xs"
-      /><span>{{ t('importSession') }}</span>
-    </button>
+    <MenuBar
+      :new-now="newNow"
+      :clear-session="clearSession"
+      :fork="fork"
+      :remove="remove"
+      :restore="restore"
+      :export-all="exportAll"
+      :on-file="onFile"
+    />
     <button
       class="q-btn icon-btn settings-gear"
       type="button"
@@ -173,12 +99,5 @@ function flipMode() {
       />
     </button>
     <LanguageSwitch />
-    <input
-      ref="fileRef"
-      type="file"
-      accept="application/json"
-      style="display:none"
-      @change="onFile"
-    >
   </header>
 </template>
