@@ -147,7 +147,15 @@ button[disabled] {
    --sc-accent #6ea0ff at 2.58:1 -- dark ink on the loud blue instead, measured
    7.03:1. Day face and the shared --sc-accent value stand untouched. */
 body.body--dark .send-btn { color: #10161f; }
-.send-btn:hover { filter: brightness(1.08); }
+.send-btn:hover { background: var(--sc-accent); filter: brightness(0.95); }
+body.body--dark .send-btn:hover { filter: brightness(1.08); }
+/* ASK 9-fix at the owner's word (recommendation): the bare button:hover wash at :137
+   out-ranked this button's paint (0,1,1 vs 0,1,0) and erased the accent under hover --
+   measured on the live page 1.36:1 night, ~1.2:1 day, pre-existing this ink change.
+   Re-asserted here: .send-btn:hover is (0,2,0) and wins. Other buttons keep the wash.
+   ASK 9-fix-b (same word): day hover now DARKENS (0.95) instead of brightening --
+   brightness(1.08) measured 3.99:1 white-on-blue, under the 4.5 bar; darkened measured
+   5.94:1. Night face keeps the brighten (0.95 -> 1.08 scoped, measured 7.10:1). */
 
 /* --- Header --- */
 .native-header {

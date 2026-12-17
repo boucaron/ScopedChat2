@@ -1911,6 +1911,45 @@ night face, ready send and hover. 0 push.
 
 ---
 
+### 2026-12-17 -- ASK 9-fix + 9-fix-b: the Send button's hover was erasing its own blue (owner re-check order + two "recommendation" words)
+
+The owner passed rows 1-3 of the reading list ("tested ok / ok / ok") then ordered a
+re-check of the ASK 8 contrast landing ("...last modification for the constrast are so
+so recheck"). Re-check method: headless Chromium (playwright-core 1.66, machine-installed
+chromium-1259) against the live dev :5174, scratch scripts in AppData\Local\Temp --
+0 files in this repo, 0 page writes; screenshots decoded and pixel-measured.
+
+WHAT THE LIVE PAGE SHOWED: ASK 8 itself holds (night resting measured 6.59:1 -- the
+7.03 I computed was the static pair, pixel-rendering lands a hair lower). The real
+culprit is OLDER than ASK 8: app.css:137 `button:hover { background:
+rgba(128,128,128,0.14) }` -- a generic wash meant for plain buttons -- out-ranks
+.send-btn (specificity 0,1,1 vs 0,1,0), so hover replaced the accent blue with faint
+gray in BOTH faces: measured night hover 1.36:1 (dark ink on gray), day hover ~1.2:1
+(white on near-white). Pre-existing under the ink change; the ink change only made it
+visible. Named 0 fixed: the disabled-idle wash (measured 3.25:1 night) -- WCAG 1.4.3
+excuses inactive controls.
+
+ASK 9-fix (word "recommendation"): .send-btn:hover re-asserts background:
+var(--sc-accent) (0,2,0 beats 0,1,1). Night hover measured 7.10:1. Day hover measured
+3.99:1 -- my promised ~5.2 was wrong arithmetic, brightness 1.08 brightens the blue
+AWAY from white text (4.57 un-hovered -> 3.99 hovered), named slip.
+
+ASK 9-fix-b (word "Recommendation"): day hover darkens instead --
+.send-btn:hover { ... filter: brightness(0.95) } + body.body--dark .send-btn:hover
+{ filter: brightness(1.08) }. Measured after: day hover 5.00:1 (white on rgb(45,105,
+223); my 5.9 prediction was high -- the measured 5.00 stands), night hover stays
+7.10:1, night resting 6.59:1, day resting 4.57:1. app.css 1436 -> 1444 lines; the whole
+ASK 9-fix + 9-fix-b landing numstat: 9 added / 1 removed (2 rules rewritten into 3 +
+the two dated comments).
+(My first draft of this section said "+2 ... 4 added / 1 removed" -- mended to the
+re-taken 9/1 and 1444 before the commit.)
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20
+files / 114 tests; vite build ok). OWED to the owner's eye: hover the Send button,
+day and night. 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
