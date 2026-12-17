@@ -761,6 +761,15 @@ say the word.
 
 ---
 
+### 2026-12-17 (rule, the owner's word verbatim: "for committing, just a one liner super
+concise, no babble")
+
+Commit messages in this repo: one line, no babble, from today on -- the detail already lives in
+the dated sections of this file. The ten long messages that stand today are history, not to be
+rewritten. Push stays the owner's word only.
+
+---
+
 ## Verifier commands
 
 ```bash
