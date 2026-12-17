@@ -35,7 +35,7 @@ function onChange(e: Event) {
     <select
       class="lang-switch__select native-select"
       :value="locale"
-      aria-label="Language"
+      :aria-label="t('languageLabel')"
       @change="onChange"
     >
       <option

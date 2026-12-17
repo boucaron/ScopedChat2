@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Vctor from 'vditor'
 import { resolveVitorLang, VITOR_LOCALES } from '../i18n/vditor'
 import { useAppLocale } from '../i18n/app'
@@ -38,13 +38,21 @@ const emit = defineEmits<{
   (e: 'update:value', value: string): void
 }>()
 
-const placeholder = props.placeholder ?? 'Message… (Ctrl/Cmd+Enter to send)'
 const mountClass = props.mountClass ?? 'vditor-composer-vditor'
 const nativeClass = props.nativeClass ?? 'vditor-composer-native'
 // Vitest sets MODE='test'; the browser (vite dev/build) uses the real Vditor.
 const isTest = import.meta.env.MODE === 'test'
 
-const { locale } = useAppLocale()
+const { locale, t } = useAppLocale()
+// The composer hint is an i18n string (key 'composerPlaceholder' in
+// src/i18n/app.ts), not a literal in this file. A computed, not a plain
+// const: the locale watcher at the bottom of this file destroy+remounts, and
+// mountVditor re-reads placeholder.value -- so switching language mid-session
+// re-mounts the composer in the NEW language instead of keeping the language
+// it first mounted in. The en_US value keeps the word "Message": the suites
+// locate the composer by textarea[placeholder*="Message"] (see the header
+// note above) and always resolve to en_US.
+const placeholder = computed(() => props.placeholder ?? t('composerPlaceholder'))
 let editor: InstanceType<typeof Vctor> | null = null
 // Guards against the value-sync loop: user typing -> input -> parent updates
 // value -> setValue re-renders and resets the caret. Set true while emitting a
@@ -79,7 +87,7 @@ function mountVditor() {
     // body--dark present, which is why an out-of-flag theme showed through.
     theme: editorTheme(isDark.value),
     value: props.value,
-    placeholder,
+    placeholder: placeholder.value,
     toolbar: [],
     lang: vlang,
     i18n: VITOR_LOCALES[vlang],

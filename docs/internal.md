@@ -229,6 +229,57 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   and undo history in the composer/inline-edit boxes; read-only messages lose
   nothing. No new test mounts Vditor (jsdom path unchanged), 84 tests stand.
 
+### The 3 hardcoded strings join i18n; 'languageLabel' finally has a consumer (2026-12-17, owner ruled ASK 6 yes)
+
+- Audit, re-taken this hand (`sed -n 'Np'` line whole + exact-phrase grep; this
+  audit was NOT in this file before this section -- it lived only in the
+  untracked HANDOFF.md):
+  - `ChatList.vue:257` -- `--><span>Modify</span></button>`: a literal, no `t()`.
+  - `LanguageSwitch.vue:38` -- `aria-label="Language"`: a literal, while the same
+    element's `:title` and the visible label already used `t('language')`.
+  - `VEditor.vue:41` -- `const placeholder = props.placeholder ?? 'Message…
+    (Ctrl/Cmd+Enter to send)'`: a literal fallback.
+  - Key `languageLabel`: 1 line in the `AppKey` union + 9 table values (143, 197,
+    251, 305, 359, 413, 467, 521, 575 -- before this change) and 0 uses in `src/`.
+    A key defined everywhere and used nowhere.
+- Shape of the fix: 2 new keys (`modify`, `composerPlaceholder`) written into all 9
+  locale tables (18 lines) + 2 `AppKey` union lines, all in the ONE file
+  `src/i18n/app.ts`. Re-taken count: `src/i18n/app.ts` holds 9 locale tables; the
+  HANDOFF's "10 tables" is those 9 plus the `LOCALE_NAMES` display-name map.
+- `ChatList.vue` -- `<span>{{ t('modify') }}</span>`. The en_US value is exactly
+  `Modify` because the suites match on rendered text: `button.textContent.trim()
+  === 'Modify'` (modify-inflight.test.ts:45, modify-resend.test.ts:44) and
+  `clickText(w, 'Modify')` (fork-carries-whole-session.test.ts:48,
+  save-sends.test.ts:54).
+- `LanguageSwitch.vue` -- `:aria-label="t('languageLabel')"`: the dead key gets its
+  first consumer (en value 'Select a language', which says more than the bare
+  'Language' it replaced). Cost of the swap said plainly: screen readers now announce
+  the translated phrase. 0 tests reference the old value -- grep of
+  `src/__tests__` for `Language` answers 0.
+- `VEditor.vue` -- `const placeholder = computed(() => props.placeholder ??
+  t('composerPlaceholder'))`, and `mountVditor` reads `placeholder.value`. Why a
+  computed and not the old plain const: this file's own `watch(locale)`
+  destroy+remounts the instance, so a mid-session language switch now re-mounts the
+  composer in the NEW language instead of keeping the language it first mounted in;
+  the jsdom/native `<textarea>` re-renders through the same computed. The en_US
+  value is the old literal verbatim, so nothing changes on screen for English and
+  the composer selector `textarea[placeholder*="Message"]` (11 lines across 6
+  suites) keeps working -- both locale-seed paths land on `en_US` under jsdom:
+  `seed()` reads `navigator.language`, jsdom reports `en-US` -> `en_US`, and any
+  unresolved value falls through to `DEFAULT_VLANG = 'en_US'`
+  (`src/i18n/app.ts` seed, `src/i18n/vditor.ts:45`). 'Message' stays unique to the
+  composer: the inline-edit box passes `t('editPlaceholder')` (`ChatList.vue:160`)
+  and read-only messages pass `:placeholder="''"` (`Markdown.vue:34`).
+- Finding, 0 action taken: the string promises `Ctrl/Cmd+Enter to send` but there is
+  no `keydown`/`keyup`/`ctrlKey` handler anywhere in `src/` (grep answers 0) -- only
+  the Send button sends. Whether to build the shortcut or fix the text is a later
+  ask, not part of this change.
+- Checks after the change: vue-tsc 0, eslint 0 errors (the same 7 pre-existing
+  `no-explicit-any` warnings), vitest 17 files / 84 tests, vite build ok. 0 new
+  dependencies, 0 test files touched, 0 dev-server restart needed (vite hot
+  reload). Note: the Verifier commands block below still reads "75/75" -- stale
+  committed text, left as committed; the re-taken count is 17 files / 84 tests.
+
 ---
 
 ## Verifier commands

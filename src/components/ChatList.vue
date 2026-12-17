@@ -254,7 +254,7 @@ async function copyContent(text: string, seq?: number) {
           ><q-icon
             name="edit"
             class="q-mr-xs"
-          /><span>Modify</span></button>
+          /><span>{{ t('modify') }}</span></button>
         </div>
       </label>
     </div>
