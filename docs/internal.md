@@ -1806,11 +1806,28 @@ stays uncommitted per the owner's word; 0 push -- ahead now 1, push is his word 
 
 ---
 
+### 2026-12-17 -- ASK 2: the Verifier block's test count corrected in place (owner's words "yes")
+
+ASK 2, REMAINS row 2 item 1, ruled at the owner's word "yes" (ask restated in plain
+English at his word "plain english please"). The block line, read whole at 1813, read
+"npx vitest run -> 75/75", a number two earlier hands had named stale but never mended.
+Truth re-taken green the same day as the ASK 1 cut: 20 files / 114 tests.
+
+ACT: that one line now reads "npx vitest run -> 20 files / 114 tests" (arrow glyph kept,
+as its three neighbour lines carry it). The two older dated notes that flagged the
+staleness stand untouched in history. The file's header line 19 still reads "Vitest
+75/75 across 16 files" -- named, 0 action taken here, it waits its place in the sequence.
+
+CHECKS: docs-only edit; gate re-run green: vue-tsc 0; eslint 0 errors / 7 pre-existing
+warnings; vitest 20 files / 114 tests passed; vite build ok. 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
 npx vue-tsc --noEmit   # → exit 0
 npx eslint .           # → 0 errors
-npx vitest run         # → 75/75
+npx vitest run         # → 20 files / 114 tests
 npx vite build         # → dist/ succeeds
 ```
