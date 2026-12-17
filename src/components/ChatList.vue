@@ -37,6 +37,18 @@ const emit = defineEmits<{
 
 const { t } = useAppLocale()
 
+// (17 Dec 2026, the owner's word "also 'user' and 'assistant' are not translated in all
+// languages => should be translated") The msg-role badge used to print the internal role enum
+// whole -- the label goes through the locale table now (roleUser / roleAssistant, 9 locales).
+// 0 else is touched: every it.role COMPARISON and the wire payload keep the English enum (the
+// payload keys must stay English); a role outside user/assistant (e.g. 'system') passes
+// through untranslated -- a named finding, 0 fixed here.
+function roleLabel(role: string): string {
+  if (role === 'user') return t('roleUser')
+  if (role === 'assistant') return t('roleAssistant')
+  return role
+}
+
 // Copies a message's raw markdown to the clipboard. Uses the async Clipboard
 // API when available (localhost/HTTPS) and falls back to execCommand in a
 // non-secure context. A transient `Copied` label confirms the action for its
@@ -193,7 +205,7 @@ async function copyContent(text: string, seq?: number) {
           @change="toggle(it.seq)"
         >
         <div class="msg-role-head">
-          <strong>{{ it.role === 'assistant' && it.state && it.state !== 'complete' ? it.role + ' (' + it.state + ')' : it.role }}</strong>
+          <strong>{{ it.role === 'assistant' && it.state && it.state !== 'complete' ? roleLabel(it.role) + ' (' + it.state + ')' : roleLabel(it.role) }}</strong>
           <span
             v-if="isThinking(it)"
             class="thinking-spinner"

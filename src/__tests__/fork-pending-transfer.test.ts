@@ -55,7 +55,10 @@ describe('Fork payload transfer (shared fork store must not shadow a new fork)',
 
     const w = await mountForkWindow('#fork=1')
     // Fresh forked content is shown, not the stale persisted session.
-    expect(itemsList(w).join('|')).toContain('userFRESH')
+    // 17 Dec 2026: the badge text re-pointed 'userFRESH' -> 'UserFRESH' in the same commit
+    // that translated the role labels (ChatList roleLabel + roleUser/roleAssistant keys) --
+    // the en badge now reads the table's 'User', not the raw enum.
+    expect(itemsList(w).join('|')).toContain('UserFRESH')
     expect(itemsList(w).join('|')).not.toContain('STALE')
   })
 
@@ -68,7 +71,7 @@ describe('Fork payload transfer (shared fork store must not shadow a new fork)',
 
     const w = await mountForkWindow('#fork=1')
     // The persisted fork session survives the refresh.
-    expect(itemsList(w).join('|')).toContain('userREFRESHED')
+    expect(itemsList(w).join('|')).toContain('UserREFRESHED')
     expect((w.vm as unknown as AppVm).activeId).toBe('s_ref')
   })
 })

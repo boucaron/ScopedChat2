@@ -58,6 +58,8 @@ export type AppKey =
   | 'prevSessionBack'
   | 'nextSession'
   | 'nextSessionForward'
+  | 'roleAssistant'
+  | 'roleUser'
   | 'send'
   | 'composerPlaceholder'
   | 'thinking'
@@ -100,6 +102,8 @@ const M = {
     brand: 'ScopedChat2',
     darkMode: 'Toggle dark mode',
     menuBar: 'Menu',
+    roleUser: 'User',
+    roleAssistant: 'Assistant',
     sessionGroup: 'Session',
     contextGroup: 'Context',
     viewGroup: 'View',
@@ -162,6 +166,8 @@ const M = {
     brand: 'ScopedChat2',
     darkMode: 'Dark-Modell umschalten',
     menuBar: 'Menü',
+    roleUser: 'Benutzer',
+    roleAssistant: 'Assistent',
     sessionGroup: 'Sitzung',
     contextGroup: 'Kontext',
     viewGroup: 'Ansicht',
@@ -224,6 +230,8 @@ const M = {
     brand: 'ScopedChat2',
     darkMode: 'Alternar modo oscuro',
     menuBar: 'Menú',
+    roleUser: 'Usuario',
+    roleAssistant: 'Asistente',
     sessionGroup: 'Sesión',
     contextGroup: 'Contexto',
     viewGroup: 'Vista',
@@ -286,6 +294,8 @@ const M = {
     brand: 'ScopedChat2',
     darkMode: 'Basculer le mode sombre',
     menuBar: 'Menu',
+    roleUser: 'Utilisateur',
+    roleAssistant: 'Assistant',
     sessionGroup: 'Session',
     contextGroup: 'Contexte',
     viewGroup: 'Affichage',
@@ -348,6 +358,8 @@ const M = {
     brand: 'ScopedChat2',
     darkMode: 'ダークモード切替',
     menuBar: 'メニュー',
+    roleUser: 'ユーザー',
+    roleAssistant: 'アシスタント',
     sessionGroup: 'セッション',
     contextGroup: 'コンテキスト',
     viewGroup: '表示',
@@ -410,6 +422,8 @@ const M = {
     brand: 'ScopedChat2',
     darkMode: '다크 모드 전환',
     menuBar: '메뉴',
+    roleUser: '사용자',
+    roleAssistant: '어시스턴트',
     sessionGroup: '세션',
     contextGroup: '컨텍스트',
     viewGroup: '보기',
@@ -472,6 +486,8 @@ const M = {
     brand: 'ScopedChat2',
     darkMode: 'Alternar modo escuro',
     menuBar: 'Menu',
+    roleUser: 'Usuário',
+    roleAssistant: 'Assistente',
     sessionGroup: 'Sessão',
     contextGroup: 'Contexto',
     viewGroup: 'Visualizar',
@@ -534,6 +550,8 @@ const M = {
     brand: 'ScopedChat2',
     darkMode: 'Переключить тёмную тему',
     menuBar: 'Меню',
+    roleUser: 'Пользователь',
+    roleAssistant: 'Ассистент',
     sessionGroup: 'Сессия',
     contextGroup: 'Контекст',
     viewGroup: 'Вид',
@@ -596,6 +614,8 @@ const M = {
     brand: 'ScopedChat2',
     darkMode: '切换深色模式',
     menuBar: '菜单',
+    roleUser: '用户',
+    roleAssistant: '助手',
     sessionGroup: '会话',
     contextGroup: '上下文',
     viewGroup: '视图',

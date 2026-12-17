@@ -795,6 +795,25 @@ vitest 19/98, build ok).
 
 ---
 
+### 2026-12-17 -- i18n: the user/assistant role badges are now translated (one line, per the rule above)
+
+The owner's word: "also 'user' and 'assistant' are not translated in all languages => should
+be translated". The msg-role badge printed the raw enum (ChatList.vue:196 `it.role`). Added
+AppKeys `roleUser` / `roleAssistant`, 9 locales x 2 lines (app.ts, after each `menuBar` line:
+User/Benutzer/Usuario/Utilisateur/ユーザー/사용자/Usuário/Пользователь/用户 and
+Assistant/Assistent/Asistente/Assistant/アシスタント/어시스턴트/Assistente/Ассистент/助手);
+ChatList.vue gained `roleLabel(role)` and the badge now reads `roleLabel(it.role)` (also in the
+`Assistant (sending)` thinking form). 0 wire change: every `it.role` COMPARISON and the payload
+keep the English enum -- only the badge reads translated. fork-pending-transfer.test.ts:58,
+:71 re-pointed (`userFRESH` -> `UserFRESH`, `userREFRESHED` -> `UserREFRESHED`) -- the two
+suites that pinned the raw badge text, re-pointed in the same commit per house rule. Named
+findings, 0 fixed: a `system` role passes through untranslated (roleLabel hands back anything
+outside user/assistant), and the thinking-state words (`(sending)` / `(receiving)`) are still
+raw enum text. Checks green: vue-tsc 0, eslint 0 errors / 7 warnings, vitest 19 files / 98
+tests, build ok -- built JS carries the new strings.
+
+---
+
 ## Verifier commands
 
 ```bash
