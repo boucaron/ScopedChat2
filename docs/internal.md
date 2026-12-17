@@ -660,6 +660,46 @@ the verifier block's stale "75/75".
 
 ---
 
+### 2026-12-17 (later, same day) -- CORRECTION: the bar pills are 10px, not 24px
+
+The owner's word, verbatim: "notenode does not have buttons in 24px on the fucking menubar fix
+that immediatly". He is right, and the section above (769e419) is wrong on that one number.
+
+WHAT WAS WRONG: the alignment block sized `.native-header .menu-group-btn` at 24px, citing
+`useSizeDefaults` (composables/private.use-size/use-size.js:1-7, `sm: 24` at :3). That table is
+not QBtn's -- it is imported by components/spinner/spinner-utils.js (in dist the
+`createSizeStyle` fed by it, :1602/:1615, is applied at :1810/:1837, outside btn). QBtn and
+QBtnDropdown resolve `size` through use-btn.js's OWN table: `defaultSizes`
+(src/components/btn/use-btn.js:23-29 -- xs 8, sm 10, md 14, lg 20, xl 24), built at :31 and
+written inline at :113-114. `md: 14` equals the .q-btn CSS default (quasar.css:387), which is
+why the table went unnoticed for so long.
+
+MEASURED TWO WAYS at this stop: (1) the owner's browser shows `style attribute
+{ font-size: 10px }` on a live NoteNode bar pill; (2) a scratch jsdom mount of the EXACT
+NoteNode markup -- QBtnDropdown flat dense round size="sm" (quasar.client.js, the alias this
+repo already uses) -- rendered `<button class="q-btn ... q-btn--dense q-btn-dropdown
+q-btn-dropdown--simple" style="font-size: 10px;">`; its content span is
+`q-btn__content text-center col items-center q-anchor--skip justify-center row no-wrap
+text-no-wrap` and its icon carries class `on-left` -- the 6px gap rule already rides the real
+glyph. The scratch file was deleted after the reading: 0 tracked path, 0 commit. (It also
+answered the open jsdom question in passing: with the Quasar plugin installed WITH components,
+q-icon DOES resolve and renders the name as aria-hidden text; the suite's mount path does not,
+which is why the textContent pins hold.)
+
+THE FIX (1 tracked path): `src/styles/app.css` -- `font-size: 24px` -> `font-size: 10px` on
+`.native-header .menu-group-btn`, plus a dated correction block in the alignment area naming
+the wrong citation; the 24px paragraph of 769e419 stands as history (append-dont-rewrite).
+0 markup change: the row spans, the arrow glyph, the 8px/6px gaps, the panel and drawer numbers
+all stand -- every one of them em-based or q-item-based, 0 of them riding the size table. The
+pill today: 10px UPPERCASE label, 17.15px line (1.715em), 2.85px dense padding (0.285em),
+20px min-height (2em), 17.15px inherited icon.
+
+CHECKS re-run (green): vue-tsc exit 0; eslint 0 errors / same 7 pre-existing warnings; vitest
+19 files / 98 tests (scratch deleted before the run); vite build ok -- built CSS now carries
+`.native-header .menu-group-btn{...font-size:10px...}`. 0 CR; new text ASCII only; 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash

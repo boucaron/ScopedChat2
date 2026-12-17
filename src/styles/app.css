@@ -828,10 +828,33 @@ body.body--dark .vditor {
    The 12px shrink of .native-header .q-btn (:132-137) and the shared button rule stay for
    every OTHER header control (gear, toggle, ForkNav) -- only the menu pieces move. */
 
+/* CORRECTION (later the same day, follow-up to the block above; the owner's word, verbatim:
+   "notenode does not have buttons in 24px on the fucking menubar fix that immediatly"): the
+   block above says size sm = 24px and cites private.use-size/use-size.js (sm: 24 at :3) --
+   that table, useSizeDefaults, is not QBtn's; it is imported by components/spinner/
+   spinner-utils.js (createSizeStyle at dist :1615 is used at :1810/:1837, outside btn). QBtn
+   and QBtnDropdown resolve size through use-btn.js's OWN table -- defaultSizes
+   (src/components/btn/use-btn.js:23-29: xs 8, sm 10, md 14, lg 20, xl 24) -- built at :31 and
+   applied inline at :113-114. Measured two ways at this stop: the owner's browser shows
+   `style attribute { font-size: 10px }` on a NoteNode bar pill, and a jsdom mount of the
+   exact NoteNode markup (QBtnDropdown flat dense round size="sm", quasar.client.js) renders
+   `<button class="q-btn ... q-btn--dense ... q-btn-dropdown q-btn-dropdown--simple"
+   style="font-size: 10px;">`. So the pill is: 10px UPPERCASE labels, 17.15px line (1.715em),
+   2.85px dense padding (0.285em), 20px min-height (2em), 17.15px inherited icons (and the
+   real icon carries class on-left, so the 6px gap rule already rides it), 8px arrow gap --
+   the compact bar the owner sees daily. Everything em-based in the block above (1.715em,
+   0.285em, 2em, the inherited icons) stands UNCHANGED -- only the px the em rides on drops
+   24 -> 10, below. Span note while here: the real span also carries justify-center (QBtn
+   align default, dist :2573); MenuBar.vue drops it plus q-anchor--skip -- 0 visual effect on
+   auto-width pills, and rows must stay left like q-item, so the drop stands (named). The
+   panel/drawer rows are q-item measurements (48/32px, 4px / 2px 16px, 12px caption) -- 0 of
+   them ride the size table, so they stand untouched. The 24px paragraph above stands as
+   history; this block is the correction, per the append-dont-rewrite house rule. */
+
 /* Bar group buttons: QBtn at size sm + dense + NoteNode's corner. Same weight as
    .native-header .q-btn and later in this file, so it wins on every property it names. */
 .native-header .menu-group-btn {
-  font-size: 24px;
+  font-size: 10px;
   line-height: 1.715em;
   padding: 0.285em;
   min-height: 2em;
