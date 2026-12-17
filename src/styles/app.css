@@ -1262,3 +1262,12 @@ body.body--dark .menu-panel {
     display: none;
   }
 }
+
+/* TAB BAR BOTTOM BREATH (2026-12-17, the owner's word "great, now add a small
+   margin/padding on the bottom of the bar"): the bar's padding was 6px 8px 0 -- the tab
+   row sat flush on the ChatList seam. Later rule, equal weight: 8px bottom padding, the
+   same 8px the bar's sides and its row rhythm already use. Applies at every width
+   (desktop wrapped bar and mobile strip alike). */
+.tab-bar {
+  padding-bottom: 8px;
+}

@@ -1391,6 +1391,17 @@ files / 97 tests, vite build ok.
 
 ---
 
+### 2026-12-17 -- 8px bottom padding on the tab bar (owner's word "great, now add a small margin/padding on the bottom of the bar")
+
+The bar's padding stood 6px 8px 0 -- the tab row sat flush on the ChatList seam. A later
+rule, equal weight: padding-bottom 8px on .tab-bar, matching the 8px its sides and row
+rhythm already use; applies at every width. Measured in the built CSS: dist carries
+.tab-bar{padding-bottom:8px}. FILES modified, numstat re-taken: styles/app.css 9/0.
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vitest 17
+files / 97 tests, vite build ok.
+
+---
+
 ## Verifier commands
 
 ```bash
