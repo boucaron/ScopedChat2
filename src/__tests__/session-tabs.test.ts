@@ -229,21 +229,6 @@ describe('session tabs (one page, click to switch)', () => {
     expect(tab.text()).not.toContain('...')
   })
 
-  it('the bar carries the logo pinned at its left end, before the strip (17 Dec 2026, owner\'s word)', () => {
-    const w = mount(App)
-    const bar = w.find('nav.tab-bar').element
-    const logo = bar.querySelector('img.tab-logo')
-    const strip = bar.querySelector('.tab-strip')
-    expect(logo).not.toBeNull()
-    expect(strip).not.toBeNull()
-    // Same derived 48px copy as the header; alt is the brand constant, 0 i18n.
-    expect(logo!.getAttribute('src')).toBe('/icons/logo-48.png')
-    expect(logo!.getAttribute('alt')).toBe('ScopedChat2')
-    // Document order: the logo stands BEFORE the strip -- pinned outside the scroll area,
-    // the pencil's twin at the other end (both variants: the bar carries one shape).
-    expect(logo!.compareDocumentPosition(strip!) & 4).toBeTruthy()
-  })
-
   it('0 Previous/Next session buttons survive anywhere', () => {
     const w = mount(App)
     const labels = [...w.findAll('button')].map((b: any) => b.element.getAttribute('aria-label'))

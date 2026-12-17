@@ -1088,17 +1088,6 @@ body.body--dark .menu-panel {
   gap: 8px;
   padding: 6px 8px 0;
 }
-/* Tab bar logo (17 Dec 2026, the owner's word "We reuse the technique for the mobile
-   version on the tab bar, also on the desktop variant"): pinned at the bar's left end
-   before the chevrons and the strip -- 0 flex shrink, so scrolling the strip can never
-   push it out; 20px sits inside the compressed mobile pills too (the strip's own mobile
-   block leaves it untouched). */
-.tab-bar .tab-logo {
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  flex: 0 0 auto;
-}
 .tab-bar .tab-btn {
   font-size: 12px;
   font-weight: 400;

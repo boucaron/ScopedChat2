@@ -1558,6 +1558,18 @@ OWED to the owner's browser eye: the tab-bar logo face in both variants (jsdom r
 
 ---
 
+### 2026-12-17 -- CORRECTION: the tab bar logo (e7a5763) was this hand's misreading -- code out (owner's word "No I don't mean to put the logo. I mean to use the left and right arrows and display on a single line if there are many many tabs !")
+
+The section "tab bar carries the same logo" above stands as committed, but what it built
+was a misread: the owner's "we reuse the technique ... on the tab bar" meant the strip's
+SINGLE-LINE + ARROWS behavior for the DESKTOP variant (next section), not a logo. This
+commit removes the tab-bar logo: TabBar.vue img + LOGO_SRC out, styles/app.css .tab-logo
+rule out, session-tabs.test.ts pin test out (18 files / 102 tests re-taken). 0 revert of
+history: e7a5763 stands committed; the HEADER logo (ff3b488) and the About logo (fd66fdb)
+stand -- they were asked for in their own words.
+
+---
+
 ## Verifier commands
 
 ```bash
