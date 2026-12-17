@@ -1009,3 +1009,15 @@ body.body--dark .menu-panel {
   color: var(--sc-muted);
   white-space: nowrap;
 }
+
+/* Settings dialog widened (17 Dec 2026, the owner's word "Enlarge the width of the dialog,
+   the name of the model can be very long"): 546px -> 720px -- the committed rule's own
+   comment records the earlier steps (420 original, then 546). The connection fields already
+   stretch to the dialog's full width (.settings-connection .native-field input/select carry
+   flex: 1 1 auto + min-width: 0, committed at :617-621), so the added 174px lands directly
+   on the model input and the model pickers. Below a 720px viewport the dialog still takes
+   100% -- the min() shape is kept. Later rule, same weight -- it wins on width alone; the
+   committed rule above keeps everything else. */
+.settings-dialog {
+  width: min(720px, 100%);
+}

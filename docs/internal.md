@@ -856,6 +856,19 @@ the endpoint line (ControlsRow caption/placeholder/aria-label). 0 test pins. Che
 
 ---
 
+### 2026-12-17 -- settings dialog widened 546 -> 720px (one line, per the rule above)
+
+The owner's word: "Enlarge the width of the dialog, the name of the model can be very long".
+One rule appended in app.css: `.settings-dialog { width: min(720px, 100%) }` -- later rule,
+same weight, wins on width alone; the committed rule (:564, 546px, its own comment already
+recording 420 -> 546) stands as history. The model input and both pickers already stretch
+(`flex: 1 1 auto` + `min-width: 0` at :617-621), so the added 174px lands directly on model
+names; below a 720px viewport the dialog still takes 100%. Built CSS carries both rules in
+cascade order. Checks green: vue-tsc 0, eslint 0 errors / 7 warnings, vitest 19 files / 98
+tests, build ok.
+
+---
+
 ## Verifier commands
 
 ```bash
