@@ -1996,6 +1996,21 @@ items, tick one. 0 push.
 
 ---
 
+### 2026-12-17 -- correction block: commit b2e8136 message carries a wrong count and sloppy wording
+
+The checkbox-move landing itself is true (numstat re-taken from the commit: ChatList.vue
+5 added / 5 removed; internal.md 21/0). But its commit MESSAGE read "ChatList.vue 11
+added / 11 removed hmm see numstat in follow-up" -- 11/11 was written before the
+numstat was re-taken and is WRONG (truth 5/5), and "hmm see numstat in follow-up" is
+sloppy prose that does not belong in a message. Per the no-rewrite rule the committed
+message stands; this block is its correction. Standing lesson re-earned: measure the
+numstat, THEN write the message -- never after.
+
+Also re-taken beside it: origin/main now 48bf92c -- the owner pushed the earlier 8
+commits between turns, 0 push by this hand; ahead now 1.
+
+---
+
 ## Verifier commands
 
 ```bash
