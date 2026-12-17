@@ -1975,6 +1975,27 @@ in night mode. 0 push.
 
 ---
 
+### 2026-12-17 -- ordered UI move: the selection checkbox now shares the role-label line (owner's word "move the Checkbox above the User/Assistant to the same level ... to avoid wasting the height for nothgin")
+
+Before (re-taken): .msg-role was flex COLUMN (app.css:242) stacking input, head,
+content -- the checkbox burned its own line on every message row. 0 tests pinned the
+old position (grep checkbox/msg-role in src/__tests__ answered 0).
+
+ACT: src/components/ChatList.vue -- the <input type="checkbox"> moved INSIDE
+.msg-role-head, before the <strong>; 0 DOM behavior change (same label wrap, same
+:checked/toggle wiring, same head flex). No CSS edit needed: the head row already
+carries display:flex align-items:center gap:6px (app.css:245).
+
+PROOF (live page, scratch DOM probe in the real .native-list): input center and strong
+center both land at 146.83 -- same line, vertically centered; 6px gap kept. Per-row
+height saved: one line (~21px incl the old 8px gap).
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20
+files / 114 tests; vite build ok). OWED to the owner's eye: a message list with a few
+items, tick one. 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash

@@ -209,12 +209,12 @@ async function copyContent(text: string, seq?: number) {
         v-else
         class="msg-role"
       >
-        <input
-          type="checkbox"
-          :checked="sel(it.seq)"
-          @change="toggle(it.seq)"
-        >
         <div class="msg-role-head">
+          <input
+            type="checkbox"
+            :checked="sel(it.seq)"
+            @change="toggle(it.seq)"
+          >
           <strong>{{ it.role === 'assistant' && it.state && it.state !== 'complete' ? roleLabel(it.role) + ' (' + stateLabel(it.state) + ')' : roleLabel(it.role) }}</strong>
           <span
             v-if="isThinking(it)"
