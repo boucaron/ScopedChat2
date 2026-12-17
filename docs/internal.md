@@ -770,6 +770,18 @@ rewritten. Push stays the owner's word only.
 
 ---
 
+### 2026-12-17 -- i18n fix: fr 'Du contexte' -> 'Enlever du contexte' (one line, per the rule above)
+
+The owner's word: "For the french language there is a problem with a translation 'Contexte'
+=> 'Du Contexte' ==> should be 'Enlever du contexte'". Found: src/i18n/app.ts:298
+`removeFromContext: 'Du contexte'` -- changed to `'Enlever du contexte'`; :290 `contextGroup:
+'Contexte'` (the group label) is 0 touched and correct. 0 test pins the string. The neighbour
+:299 `restoreFromContext: 'Restaurer du contexte'` reads odd French too -- named as a finding,
+0 touched, awaiting its own word. Checks green (vue-tsc 0, eslint 0 errors / 7 warnings, vitest
+19/98, build ok).
+
+---
+
 ## Verifier commands
 
 ```bash

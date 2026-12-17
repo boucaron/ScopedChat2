@@ -295,7 +295,7 @@ const M = {
     clearSession: 'Effacer',
     forkSession: 'Séparer',
     forkSelection: 'Séparer la sélection',
-    removeFromContext: 'Du contexte',
+    removeFromContext: 'Enlever du contexte',
     restoreFromContext: 'Restaurer du contexte',
     exportAll: 'Exporter',
     importSession: 'Importer',
