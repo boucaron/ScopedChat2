@@ -895,6 +895,17 @@ type-check with the new key), eslint 0 errors / 7 warnings, vitest 19 files / 98
 
 ---
 
+### 2026-12-17 -- tipOpenaiMode now shows on two lines (one line, per the rule above)
+
+The owner's word: "can you put the tooltip on more than one line ?". A `title` attribute honors
+newlines, so all 9 `tipOpenaiMode` strings carry a `\n` at the Checked / Unchecked seam -- the
+hover now shows line 1 (OpenAI-compatible when checked) and line 2 (llama.cpp assumed,
+the default). Proof from the built bundle: the shipped string is `...request body.\nUnchecked
+(the default)...` -- a real escape, newline at runtime. 0 markup change. Checks green: vue-tsc
+0, eslint 0 errors / 7 warnings, vitest 19 files / 98 tests, build ok.
+
+---
+
 ## Verifier commands
 
 ```bash
