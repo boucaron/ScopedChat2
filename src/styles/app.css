@@ -1393,11 +1393,14 @@ body.body--dark .menu-panel {
 /* The About logo (17 Dec 2026, the owner's asset integration): the full-resolution
    public/logo.png, clipped to a fixed block width -- 0 aspect distortion (height auto),
    rounded corners on the dialog panel. */
+/* 17 Dec 2026 follow-up (owner's word "In the about dialog, put a top margin/padding
+   above the logo"): an 8px top margin joins the bottom one -- the logo no longer sits
+   flush on the panel's top border; 8px is the rhythm the panel already uses. */
 .about-logo {
   display: block;
   width: 128px;
   height: auto;
-  margin: 0 auto 8px;
+  margin: 8px auto 8px;
   border-radius: 16px;
 }
 

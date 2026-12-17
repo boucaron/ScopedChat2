@@ -1723,6 +1723,20 @@ vite.config.ts 17/0.
 
 ---
 
+### 2026-12-17 -- About logo gets an 8px top margin (owner's word "In the about dialog, put a top margin/padding above the logo")
+
+styles/app.css: .about-logo margin 0 auto 8px -> 8px auto 8px -- the logo no longer sits
+flush on the panel's top border; 8px is the rhythm the panel already uses. PROOF (headless
+Chromium on the built app via preview :4173, View -> About opened through the real bar):
+panel-box top to logo top = 9px = the new 8px margin + the 1px panel border.
+Probe side-finding worth knowing: in a REAL browser the bar buttons' textContent carries
+the Material Icons ligature ("visibilityViewarrow_drop_down") -- the jsdom suites read 0
+glyph text, which is why the probe needed substring matching. Checks at this landing:
+vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20 files / 114 tests (CSS-only
+landing); vite build ok. FILES, numstat re-taken: styles/app.css 4/1.
+
+---
+
 ## Verifier commands
 
 ```bash
