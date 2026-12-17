@@ -12,11 +12,28 @@ import type { MenuItem } from '../ui/menuModel'
 // without touching test.setup.ts. One model, one renderer -- NoteNode's decision D15 shape.
 //
 // A group opens on a press of its button (NoteNode opens its bar menus on hover; a native
-// button has no hover panel -- the mobile surface and any hover reading are slice 3's).
-// One group is open at a time. A row carrying disable() renders :disabled -- dark, drawn,
-// pressing nothing (NoteNode ask 29) -- and a programmatic click on it does nothing either.
-// Escape and a press outside the open group close it, the least a native panel owes.
-const props = defineProps<{
+// button has no hover reading -- 0 taken, 0 built). A row carrying disable() renders
+// :disabled -- dark, drawn, pressing nothing (NoteNode ask 29) -- and a programmatic press
+// answers nothing either. Escape and a press outside the open group close it, the least a
+// native panel owes.
+//
+// SLICE 2 (17 Dec 2026, same row): ONE LEVEL DEEPER, still one renderer. A row carrying
+// `items` is an OPENING, not a press -- it gets aria-haspopup/aria-expanded and opens a
+// nested panel on its own press (NoteNode opens the same level with a nested <q-menu hover>
+// on the bar; a press is this renderer's shape, and the press belongs to the child, per the
+// rule src/ui/menuModel.ts writes). Escape closes the DEEPEST open thing first, the way
+// Quasar's nested menus close. The language submenu is what this level was reserved for.
+//
+// SLICE 3 (17 Dec 2026, same row): the SECOND SURFACE, the same renderer. variant="bar" is
+// the desktop bar -- 0 more than ONE group open at a time, panels fly out, click-outside
+// shuts them. variant="drawer" is the body of the mobile drawer Header.vue shells (its
+// analogue of NoteNode's MenuList variant="drawer", MenuList.vue:102-157, one
+// q-expansion-item per group): groups open INDEPENDENTLY there, the way Quasar's expansion
+// items are non-exclusive by default -- and 0 document-click shutter, because a press outside
+// a Quasar drawer shuts the DRAWER (the overlay), never the opened expansions inside it.
+// The markup is shared whole; only the open-semantics and the CSS (scoped .menu-drawer rules)
+// differ -- D15 one component, drawn twice.
+const props = withDefaults(defineProps<{
   newNow: () => void
   clearSession: () => void
   fork: (isSel?: boolean) => void
@@ -24,9 +41,11 @@ const props = defineProps<{
   restore: () => void
   exportAll: () => void
   onFile: (e: Event) => void
-}>()
+  variant?: 'bar' | 'drawer'
+}>(), { variant: 'bar' })
 
 const { t } = useAppLocale()
+const isBar = computed(() => props.variant !== 'drawer')
 
 // The Import row is an opening, not a press: it clicks the hidden file input at the end of
 // this bar; the press is the input's @change, which is App.vue's onFile through Header.
@@ -43,30 +62,62 @@ const groups = computed(() => buildMenuGroups(t, {
   importNow: () => fileRef.value?.click(),
 }))
 
-const openLabel = ref<string | null>(null)
-function isOpen(label: string): boolean {
-  return openLabel.value === label
+// Bar: at most one label in the set at a time (toggleGroup clears before opening).
+// Drawer: any number -- independent expansions.
+const openGroups = ref(new Set<string>())
+// 0 more than ONE submenu parent open at a time -- one level deep, the depth the model carries.
+const openSubLabel = ref<string | null>(null)
+
+function isGroupOpen(label: string): boolean {
+  return openGroups.value.has(label)
 }
-function toggle(label: string): void {
-  openLabel.value = isOpen(label) ? null : label
+function isSubOpen(label: string): boolean {
+  return openSubLabel.value === label
 }
 function close(): void {
-  openLabel.value = null
+  openGroups.value.clear()
+  openSubLabel.value = null
+}
+function toggleGroup(label: string): void {
+  if (openGroups.value.has(label)) {
+    openGroups.value.delete(label)
+  } else {
+    if (isBar.value) openGroups.value.clear()
+    openGroups.value.add(label)
+  }
+  openSubLabel.value = null
+}
+// A press on a row: a parent opens (or closes) its level; a leaf runs and the whole surface
+// shuts. A disabled row presses nothing, at any level.
+function press(item: MenuItem): void {
+  if (item.disable?.()) return
+  if (item.items) {
+    openSubLabel.value = isSubOpen(item.label) ? null : item.label
+    return
+  }
+  run(item)
 }
 function run(item: MenuItem): void {
-  // A disabled row is drawn but cannot be taken -- the renderer guards itself too.
-  if (item.disable?.()) return
   item.command?.()
-  openLabel.value = null
+  close()
 }
 
 // Click-outside and Escape live on the document: the panel's own presses stop at the group
-// wrapper (@click.stop), so only an outside press reaches these.
+// wrapper (@click.stop), so only an outside press reaches these -- and only the BAR answers
+// an outside press (a drawer shuts through its toggle or backdrop, never through a stray
+// press shutting its expansions). Escape goes deepest first: an open submenu closes before
+// any group does (Quasar's nested menus do the same).
 function onDocClick(): void {
+  if (!isBar.value) return
   close()
 }
 function onDocKey(e: KeyboardEvent): void {
-  if (e.key === 'Escape') close()
+  if (e.key !== 'Escape') return
+  if (openSubLabel.value !== null) {
+    openSubLabel.value = null
+    return
+  }
+  close()
 }
 onMounted(() => {
   document.addEventListener('click', onDocClick)
@@ -80,7 +131,7 @@ onBeforeUnmount(() => {
 
 <template>
   <nav
-    class="menu-bar"
+    :class="isBar ? 'menu-bar' : 'menu-drawer-body'"
     :aria-label="t('menuBar')"
   >
     <div
@@ -93,8 +144,8 @@ onBeforeUnmount(() => {
         class="q-btn menu-group-btn"
         type="button"
         :aria-haspopup="true"
-        :aria-expanded="isOpen(g.label)"
-        @click="toggle(g.label)"
+        :aria-expanded="isGroupOpen(g.label)"
+        @click="toggleGroup(g.label)"
       >
         <q-icon
           size="16"
@@ -106,7 +157,7 @@ onBeforeUnmount(() => {
         />
       </button>
       <ul
-        v-if="isOpen(g.label)"
+        v-if="isGroupOpen(g.label)"
         class="menu-panel"
         role="menu"
       >
@@ -115,19 +166,68 @@ onBeforeUnmount(() => {
           :key="item.label"
           role="none"
         >
-          <button
-            class="q-btn menu-item-btn"
-            type="button"
-            role="menuitem"
-            :disabled="item.disable?.()"
-            @click="run(item)"
-          >
-            <q-icon
-              size="16"
-              :name="item.icon"
-              class="q-mr-xs"
-            /><span>{{ item.label }}</span>
-          </button>
+          <!-- A PARENT (it carries `items`) and a LEAF are drawn apart, the way NoteNode's
+               MenuList draws them: the parent opens and presses nothing, the leaf presses. -->
+          <template v-if="item.items">
+            <button
+              class="q-btn menu-item-btn menu-parent-btn"
+              type="button"
+              role="menuitem"
+              aria-haspopup="true"
+              :aria-expanded="isSubOpen(item.label)"
+              :disabled="item.disable?.()"
+              @click="press(item)"
+            >
+              <q-icon
+                size="16"
+                :name="item.icon"
+                class="q-mr-xs"
+              /><span>{{ item.label }}</span><span
+                class="menu-caret-right"
+                aria-hidden="true"
+              />
+            </button>
+            <ul
+              v-if="isSubOpen(item.label)"
+              class="menu-panel menu-sub"
+              role="menu"
+            >
+              <li
+                v-for="child in item.items"
+                :key="child.label"
+                role="none"
+              >
+                <button
+                  class="q-btn menu-item-btn"
+                  type="button"
+                  role="menuitem"
+                  :disabled="child.disable?.()"
+                  @click="press(child)"
+                >
+                  <q-icon
+                    size="16"
+                    :name="child.icon"
+                    class="q-mr-xs"
+                  /><span>{{ child.label }}</span>
+                </button>
+              </li>
+            </ul>
+          </template>
+          <template v-else>
+            <button
+              class="q-btn menu-item-btn"
+              type="button"
+              role="menuitem"
+              :disabled="item.disable?.()"
+              @click="press(item)"
+            >
+              <q-icon
+                size="16"
+                :name="item.icon"
+                class="q-mr-xs"
+              /><span>{{ item.label }}</span>
+            </button>
+          </template>
         </li>
       </ul>
     </div>

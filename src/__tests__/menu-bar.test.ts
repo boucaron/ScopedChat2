@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import type { Msg } from '../memory'
 import App from '../App.vue'
+import { appLocale } from '../i18n/app'
 
 // Row A slice 1 pin. NoteNode pins its bar by group order and row content
 // (frontend/notenode-app/src/features/ui/useMenu.test.ts); this pins the same claims
@@ -11,6 +12,18 @@ import App from '../App.vue'
 // aria-expanded tracks the open group, and Escape closes it. 0 command is pressed here --
 // the bar is tested as a surface; the commands it forwards (New / Fork) are pressed by
 // fork-session-switch / new-confirms / fork-carries-whole-session, which click through it.
+//
+// Slice 2 adds two more pins: the Language row is an OPENING that carries the nine native
+// names as children (and Escape shuts the deepest level first), and one child press moves
+// the whole app's language -- the locale singleton, its storage and every bar label.
+//
+// Slice 3 adds the second surface: the drawer. Its pins -- the toggle starts shut and opens
+// a role=dialog drawer carrying the SAME three groups; inside the drawer groups open
+// INDEPENDENTLY (the q-expansion-item habit) while the bar stays one-at-a-time; Escape
+// shuts the drawer's menus but not the drawer itself (Quasar's drawer answers no key);
+// the backdrop and the toggle close the drawer. jsdom reads no CSS, so the 1024px swap of
+// bar-for-drawer is NOT testable here -- it is pinned by the built stylesheet (see the
+// ledger section) and owed to the owner's browser reading.
 vi.mock('../llm', () => ({
   streamChat: vi.fn(async (_ep: string, _msgs: Msg[], onDelta: (d: string) => void) => { onDelta('reply') }),
 }))
@@ -38,8 +51,19 @@ const openGroup = async (w: VueWrapper, label: string) => {
 const expanded = (w: VueWrapper): (string | null)[] =>
   w.findAll('button.menu-group-btn').map((n) => n.element.getAttribute('aria-expanded'))
 
+const pressGroupIn = async (w: VueWrapper, rootSel: string, label: string) => {
+  const node = w.findAll(`${rootSel} button.menu-group-btn`)
+    .find((n) => (n.element.textContent ?? '').trim() === label)
+  if (!node) throw new Error('no group button in ' + rootSel + ': ' + label)
+  await node.trigger('click')
+}
+
 describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
-  beforeEach(() => { try { localStorage.clear() } catch {} })
+  beforeEach(() => {
+    try { localStorage.clear() } catch {}
+    // The locale is a module singleton; a later test switches it, so every test re-seats it.
+    appLocale.value = 'en_US'
+  })
 
   it('carries the three groups in the order Session / Context / View', () => {
     const w = mount(App)
@@ -49,14 +73,14 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     expect(expanded(w)).toEqual(['false', 'false', 'false'])
   })
 
-  it('Session holds New / Clear / Fork / Fork selection, Context the context pair, View Export / Import', async () => {
+  it('Session holds New / Clear / Fork / Fork selection, Context the context pair, View Export / Import / Day / Night / Language', async () => {
     const w = mount(App)
     await openGroup(w, 'Session')
     expect(texts(w, '[role="menuitem"]')).toEqual(['New', 'Clear', 'Fork', 'Fork selection'])
     await openGroup(w, 'Context')
     expect(texts(w, '[role="menuitem"]')).toEqual(['Remove from context', 'Restore from context'])
     await openGroup(w, 'View')
-    expect(texts(w, '[role="menuitem"]')).toEqual(['Export', 'Import'])
+    expect(texts(w, '[role="menuitem"]')).toEqual(['Export', 'Import', 'Day Mode', 'Night Mode', 'Language'])
   })
 
   it('opens one group at a time, and aria-expanded says which one is open', async () => {
@@ -81,5 +105,91 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     await new Promise((r) => setTimeout(r, 0))
     expect(w.findAll('[role="menuitem"]').length).toBe(0)
     expect(expanded(w)).toEqual(['false', 'false', 'false'])
+  })
+
+  it('the Language row is an opening: it carries the nine native names and presses nothing itself', async () => {
+    const w = mount(App)
+    await openGroup(w, 'View')
+    const lang = w.findAll('[role="menuitem"]').find((n) => (n.element.textContent ?? '').trim() === 'Language')
+    if (!lang) throw new Error('no Language row')
+    expect(lang.element.getAttribute('aria-haspopup')).toBe('true')
+    expect(lang.element.getAttribute('aria-expanded')).toBe('false')
+    await lang.trigger('click')
+    expect(lang.element.getAttribute('aria-expanded')).toBe('true')
+    // Each language's OWN name, German first, Chinese last -- the order and the names the
+    // removed LanguageSwitch select carried (LOCALE_NAMES), verbatim.
+    expect(texts(w, '.menu-sub [role="menuitem"]')).toEqual([
+      'Deutsch', 'English', 'Español', 'Français', '日本語', '한국어', 'Português', 'Русский', '中文',
+    ])
+    // Escape shuts the DEEPEST level first: the submenu goes, the group stays open.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await new Promise((r) => setTimeout(r, 0))
+    expect(w.findAll('.menu-sub [role="menuitem"]').length).toBe(0)
+    expect(w.findAll('[role="menuitem"]').length).toBe(5)
+  })
+
+  it('pressing one child switches the whole app language -- storage, the singleton, every bar label', async () => {
+    const w = mount(App)
+    await openGroup(w, 'View')
+    const lang = w.findAll('[role="menuitem"]').find((n) => (n.element.textContent ?? '').trim() === 'Language')
+    if (!lang) throw new Error('no Language row')
+    await lang.trigger('click')
+    const de = w.findAll('.menu-sub [role="menuitem"]').find((n) => (n.element.textContent ?? '').trim() === 'Deutsch')
+    if (!de) throw new Error('no Deutsch row')
+    await de.trigger('click')
+    expect(mem.getItem('scopechat_locale')).toBe('de_DE')
+    expect(texts(w, 'button.menu-group-btn')).toEqual(['Sitzung', 'Kontext', 'Ansicht'])
+    expect(w.find('nav[aria-label="Menü"]').exists()).toBe(true)
+    // A leaf press shuts the bar at every level.
+    expect(expanded(w)).toEqual(['false', 'false', 'false'])
+  })
+
+  it('the toggle starts shut and opens a drawer that carries the same three groups', async () => {
+    const w = mount(App)
+    const toggle = w.find('button.menu-drawer-toggle')
+    expect(toggle.exists()).toBe(true)
+    expect(toggle.element.getAttribute('aria-expanded')).toBe('false')
+    expect(w.find('aside.menu-drawer').exists()).toBe(false)
+    await toggle.trigger('click')
+    expect(toggle.element.getAttribute('aria-expanded')).toBe('true')
+    const drawer = w.find('aside.menu-drawer')
+    expect(drawer.exists()).toBe(true)
+    expect(drawer.element.getAttribute('role')).toBe('dialog')
+    expect(texts(w, '.menu-drawer button.menu-group-btn')).toEqual(['Session', 'Context', 'View'])
+  })
+
+  it('inside the drawer groups open independently; inside the bar they stay one at a time', async () => {
+    const w = mount(App)
+    await w.find('button.menu-drawer-toggle').trigger('click')
+    await pressGroupIn(w, '.menu-drawer', 'Session')
+    expect(w.findAll('.menu-drawer [role="menuitem"]').length).toBe(4)
+    await pressGroupIn(w, '.menu-drawer', 'Context')
+    // Both stand open at once -- the non-exclusive expansion habit (bar would have shut Session).
+    expect(w.findAll('.menu-drawer [role="menuitem"]').length).toBe(6)
+    await pressGroupIn(w, '.menu-drawer', 'Session')
+    expect(texts(w, '.menu-drawer [role="menuitem"]')).toEqual(['Remove from context', 'Restore from context'])
+    // The bar answers to its own rules and to nothing of the drawer's: one open, then shut.
+    await openGroup(w, 'Session')
+    expect(texts(w, '.menu-bar [role="menuitem"]')).toEqual(['New', 'Clear', 'Fork', 'Fork selection'])
+    await openGroup(w, 'Context')
+    expect(texts(w, '.menu-bar [role="menuitem"]')).toEqual(['Remove from context', 'Restore from context'])
+    // Escape shuts the drawer's menus but NOT the drawer itself -- Quasar's drawer answers no key;
+    // the drawer closes through its toggle or its backdrop, tested next.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await new Promise((r) => setTimeout(r, 0))
+    expect(w.find('aside.menu-drawer').exists()).toBe(true)
+    expect(w.findAll('.menu-drawer [role="menuitem"]').length).toBe(0)
+  })
+
+  it('the backdrop closes the drawer, then the toggle closes it again', async () => {
+    const w = mount(App)
+    await w.find('button.menu-drawer-toggle').trigger('click')
+    expect(w.find('div.menu-drawer-backdrop').exists()).toBe(true)
+    await w.find('div.menu-drawer-backdrop').trigger('click')
+    expect(w.find('aside.menu-drawer').exists()).toBe(false)
+    await w.find('button.menu-drawer-toggle').trigger('click')
+    expect(w.find('aside.menu-drawer').exists()).toBe(true)
+    await w.find('button.menu-drawer-toggle').trigger('click')
+    expect(w.find('aside.menu-drawer').exists()).toBe(false)
   })
 })

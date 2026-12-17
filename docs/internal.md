@@ -434,6 +434,126 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
 
 ---
 
+### Day/Night and the nine languages move into View -- row A slice 2 (2026-12-17, the owner's "no push, continue on slice 2 and 3")
+
+- What moved out of Header.vue: the role=switch dark button (its aria-label was 'Toggle dark
+  mode') and the LanguageSwitch select. What moved into the View group: a Day Mode row, a
+  Night Mode row, and a Language row that OPENS nine children -- the exact shape NoteNode's
+  View group holds (`menuGroupsScreenAndSession.ts:130-190`: the two flip rows with
+  'light_mode' / 'dark_mode', then the language opening with `items`, no command, the
+  'translate' glyph and no grey-out -- all four traits measured there, not recalled).
+- `src/components/LanguageSwitch.vue` -- git rm, a soft delete: the file stands in history
+  (`898fbae` and before). Its native-name order (German first, Chinese last) was copied into
+  `src/ui/menuGroups.ts` as LOCALE_ORDER before the removal; the nine names themselves are the
+  app's own LOCALE_NAMES table. README's components line was updated (it still named
+  LanguageSwitch and carried 0 MenuBar -- both corrected by one added / one removed line).
+- The two flip commands call `setDayMode` / `setNightMode` directly from
+  `src/ui/menuGroups.ts`, and the nine language commands call `setLocale` there -- this
+  copies NoteNode's ownership ruling (its language commands are written in its group file,
+  because the i18n module owns the locale fact, measured at its :173 and :191-250). 0 line of
+  `src/darkMode.ts` BEHAVIOR moved: its diff is 5 added / 0 removed and 4 of them are a dated
+  comment naming the surface change -- the flag, the two writers, the Dark plugin move and the
+  live Vditor re-theme stand untouched.
+- Labels: `dayMode` / `nightMode` x 9 locales (2 keys, 20 added / 0 removed in `src/i18n/app.ts`,
+  672 -> 692). Six locales copy NoteNode's strings VERBATIM, re-read at its
+  `src/i18n/messages/menuViewScreen.ts:85-116` -- 'Day Mode' / 'Night Mode', Tagmodus /
+  Nachtmodus, Modo dia / Modo noche (the Spanish day string carries one acute accent in the
+  table), Mode jour / Mode nuit, Modo diurno / Modo noturno, the Chinese day-mode and
+  night-mode words. ja / ko / ru have no NoteNode counterpart (its set is 6 languages) and
+  are this hand's own day/night words in those three scripts -- readable verbatim in
+  `src/i18n/app.ts`, 0 of them spelled out in this section.
+- `src/components/MenuBar.vue` 142 -> 224 lines (107 added / 25 removed): ONE LEVEL DEEPER,
+  still one renderer -- a row carrying `items` is drawn as an opening (aria-haspopup,
+  aria-expanded, `:disabled` honored, 0 command run by its own press) with a nested
+  role=menu panel of children; a leaf press runs and shuts the bar; Escape shuts the DEEPEST
+  open level first (Quasar's nested menus do the same). The submenu is what
+  `src/ui/menuModel.ts`'s `items` field was reserved for in slice 1 -- the model gained 0 line.
+- `src/styles/app.css` 694 -> 717 (23 added / 0 removed): the nested panel is `.menu-sub`, a
+  flyout off its row (top: 0, left: 100%, z-index 21), 0 new color -- it reuses the slice 1
+  panel and that block's own N1 transition line; the caret is borders again (0 glyph).
+  Measured side note: the BUILT stylesheet got SMALLER -- 264.50 kB against the 264.54 kB
+  slice 1's build carried -- because LanguageSwitch's scoped style block left with the file
+  and outweighs the new block.
+- FINDINGS NAMED, 0 fixed (they await a ruling, per the house rule that a finding is named,
+  not quietly handled): the keys `darkMode` ('Toggle dark mode') and `languageLabel` ('Select
+  a language') now carry 0 consumer -- their button and their select are gone. 0 line was cut
+  from the committed tables for them.
+- Tests: the View pin now reads Export / Import / Day Mode / Night Mode / Language, and two
+  tests were added -- (1) the Language opening carries the nine native names in the fixed
+  order and a press of its own opens 0 command, with Escape shutting the submenu while the
+  group stays open; (2) pressing 'Deutsch' moves `scopechat_locale` to `de_DE`, the locale
+  singleton, and every bar label ('Sitzung / Kontext / Ansicht', and the nav aria-label moves
+  to its German spelling). The
+  suite now re-seats `appLocale` to en_US in beforeEach, because the singleton outlives one
+  mount. Counts: 19 files / 95 tests.
+- Checks after the change: vue-tsc 0; eslint 0 errors, the same 7 pre-existing warnings;
+  vitest 19 / 95; vite build ok. 0 CR byte; 212 non-ASCII bytes added -- i18n tables and the
+  nine native names pinned in the test, 0 in prose or comments.
+- 0 push, unchanged standing: this commit is 5 ahead of origin/main.
+
+---
+
+### Below 1024px the bar becomes a drawer -- row A slice 3 (2026-12-17, same order as slice 2)
+
+- What NoteNode has, re-read this stop: its bar carries class gt-sm, which Quasar hides at
+  max-width 599.98px and at 600-1023.98px (`quasar/dist/quasar.css:12119-12127`), so it
+  answers only from 1024px up; its toggle (`BrowseChrome.vue:13-21`, icon 'navigation')
+  carries lt-md, which answers only below 1024px (:12128-12132); its drawer (:51-62) is
+  side-left, overlay, bordered, 260px wide, swipe-open and swipe-close; inside it a
+  `MenuList variant="drawer"` (`MenuList.vue:102-157`) draws every group as a
+  q-expansion-item -- a TAP surface, no hover.
+- What was written, same habit, native:
+  - `src/components/MenuBar.vue` 224 -> 242 lines: a `variant` prop ('bar' default, 'drawer'),
+    the markup shared WHOLE -- one component drawn twice, NoteNode's D15. The open semantics
+    split: the bar keeps 0 more than one group open at a time and shuts to a press outside;
+    the drawer's groups open INDEPENDENTLY (Quasar's expansion items are non-exclusive) and a
+    press outside shuts 0 expansion -- in Quasar the outside press closes the DRAWER through
+    its overlay, and that half lives in Header.vue here. Escape goes deepest-first on both.
+  - `src/components/Header.vue` 83 -> 132 lines: toggle button first ('navigation' glyph,
+    aria-label 'Menu', aria-expanded), a full-screen backdrop, `aside.menu-drawer`
+    (role=dialog, aria-modal, border-right, 260px -- the measured width) carrying the same
+    MenuBar rendered variant="drawer" with the same seven props. `mobileMenuOpen` is the ONE
+    local ref this presentational file holds -- the analogue of NoteNode's chrome-model
+    `model.mobileMenuOpen` (its word of record: written by the toggle AND the drawer; here by
+    the toggle and the backdrop). 0 app wiring crosses it.
+  - `src/styles/app.css` 717 -> 788 (94 added / 0 removed): toggle hidden by default; a
+    `@media (max-width: 1023.98px)` block hides `.menu-bar` and shows the toggle -- the same
+    1024 threshold, MEASURED from Quasar's own class tables above rather than recalled.
+    Backdrop, drawer, body; the drawer's panels are static bodies (0 flyout), each group
+    carries a separator border (q-expansion-item's expand-separator habit); the drawer paints
+    its own --sc-* surface and carries its own N1 transition line; 0 new color.
+- 0 new i18n key: the toggle, the drawer and the bar share the 'menuBar' key slice 1 added.
+- Proof taken: the built stylesheet carries the swap --
+  `@media (width<=1023.98px){.menu-bar{display:none}.menu-drawer-toggle{display:inline-flex}}`
+  (the bundler rewrote max-width into modern range syntax, same threshold) and
+  `.menu-drawer{...width:260px...}` in `dist/assets/index-CiDDX1H2.css` (265.33 kB).
+- Deviations NAMED, 0 hidden: (1) swipe-open / swipe-close is a touch gesture no jsdom test
+  can read and none was built; (2) the drawer mounts fresh each open (v-if) while q-drawer
+  stays mounted and keeps its expansion state between opens; (3) Escape shuts the drawer's
+  MENU levels but not the drawer itself -- measured faithful, Quasar's drawer answers no key;
+  the drawer closes by toggle or backdrop press; (4) hover-open stands 0 everywhere (the
+  slice 1 note holds); (5) jsdom reads 0 CSS, so the 1024px swap itself is untestable in the
+  suites -- pinned by the built stylesheet above and owed to the owner's browser reading
+  (row C still open).
+- Tests: 3 drawer pins added -- the toggle starts shut and opens a role=dialog drawer
+  carrying the same three groups in order; drawer groups stand open at once (4 + 2 rows) on
+  one mount while the bar on the SAME mount keeps one-at-a-time; Escape shuts the drawer's
+  menus and leaves the drawer standing; backdrop and toggle each close it. Counts: 19 files /
+  98 tests.
+- One new warning appeared and was cleared before the commit: the empty backdrop div tripped
+  `vue/html-self-closing`; it is self-closing now, and eslint answers the same 7 pre-existing
+  warnings, 0 errors.
+- Checks after the change: vue-tsc 0; eslint 0 errors / 7 warnings; vitest 19 / 98; vite
+  build ok. 0 CR byte. Non-ASCII across the whole commit (slices 2 + 3 in one commit -- the
+  owner ordered them in one breath and they share Header.vue, MenuBar.vue, app.css and the
+  pin suite, so 0 hunk surgery was attempted): 166 bytes added -- 114 in the i18n tables, 46
+  in the native language names pinned by the suite, 6 box-drawing prefix on the one README
+  tree line (that line's own committed prefix restated), 0 in this file's new sections (the
+  new ja/ko/ru words were left readable in `src/i18n/app.ts`, not spelled out here).
+- 0 push. 6 commits now stand ahead of origin/main.
+
+---
+
 ## Verifier commands
 
 ```bash

@@ -146,7 +146,7 @@ npm run typecheck     # vue-tsc --noEmit
 src/
 ├─ App.vue               # root component (composable wiring)
 ├─ main.ts               # Quasar library bootstrap + stylesheet imports
-├─ components/           # Header, ControlsRow, ChatList, Composer, ForkNav, Markdown, VEditor, LanguageSwitch
+├─ components/           # Header, ControlsRow, ChatList, Composer, ForkNav, Markdown, VEditor, MenuBar
 ├─ composables/          # useSend, useSession, useFork, useEditing, useRequestSettings
 ├─ i18n/                 # app strings + Vditor language (9 locales)
 ├─ styles/app.css        # app design system (--sc-* vars) and Vditor theming

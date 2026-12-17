@@ -692,3 +692,97 @@ body.body--dark .vditor {
   width: 100%;
   text-align: left;
 }
+
+/* --- View submenu (row A slice 2, 17 Dec 2026): one level deeper, still native ---
+   The Language row opens a nested panel of the nine native names. The parent row carries
+   aria-haspopup / aria-expanded and presses nothing; the flyout hangs off its row (NoteNode
+   opens the same level with a nested <q-menu hover>, hover is 0 here -- a press opens).
+   0 new color: the nested panel reuses .menu-panel above, so it reuses that block's own
+   N1 transition line too. The caret is borders again (0 glyph). */
+.menu-panel li {
+  position: relative;
+}
+.menu-caret-right {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid currentColor;
+}
+.menu-sub {
+  top: 0;
+  left: 100%;
+  min-width: 150px;
+  z-index: 21;
+}
+
+/* --- Mobile surface (row A slice 3, 17 Dec 2026): below 1024px the bar becomes a drawer ---
+   NoteNode's mechanism measured this stop: its bar carries class gt-sm, which Quasar hides
+   at max-width 599.98px and 600-1023.98px (quasar.css:12119-12127) -- so it shows from 1024px
+   up; its toggle carries lt-md, which answers only below 1024px (quasar.css:12128-12132);
+   its drawer is left-side, overlay, bordered, 260px (BrowseChrome.vue:51-62). The native copy
+   below keeps the same 1024 threshold and the same 260 width. Named gaps, 0 fixed: Quasar's
+   swipe-open/swipe-close are touch gestures no jsdom test can read -- 0 built here; and the
+   drawer mounts fresh each open (v-if in Header.vue), while q-drawer keeps its expansion
+   state between opens. 0 new color: the drawer reuses the --sc-* tokens; the backdrop is the
+   overlay dim; the drawer paints its own token surface, so it carries its own N1 transition
+   line (its panels reuse .menu-panel and that block's line). */
+.menu-drawer-toggle {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  .menu-bar {
+    display: none;
+  }
+  .menu-drawer-toggle {
+    display: inline-flex;
+  }
+}
+.menu-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: rgba(0, 0, 0, 0.28);
+}
+.menu-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 30;
+  width: 260px;
+  padding: var(--sc-pad);
+  overflow-y: auto;
+  background: var(--sc-item-bg);
+  color: var(--sc-fg);
+  border-right: 1px solid var(--sc-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition: background-color 0.3s, color 0.3s;
+}
+.menu-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-gap);
+}
+/* The drawer's groups are expansion headers, full width, separated -- the habit
+   q-expansion-item's expand-separator draws. Its panels are static bodies, 0 flyout. */
+.menu-drawer .menu-group {
+  width: 100%;
+  border-bottom: 1px solid var(--sc-border);
+}
+.menu-drawer .menu-group-btn {
+  width: 100%;
+  text-align: left;
+}
+.menu-drawer .menu-panel {
+  position: static;
+  box-shadow: none;
+  min-width: 0;
+}
+.menu-drawer .menu-sub {
+  left: auto;
+  top: auto;
+  box-shadow: none;
+  min-width: 0;
+  margin-left: 10px;
+}

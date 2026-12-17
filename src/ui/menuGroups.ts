@@ -1,4 +1,6 @@
-import type { AppKey } from '../i18n/app'
+import { LOCALE_NAMES, useAppLocale } from '../i18n/app'
+import type { AppKey, AppLocale } from '../i18n/app'
+import { setDayMode, setNightMode } from '../darkMode'
 import type { MenuGroup, MenuItem } from './menuModel'
 
 // The grouping, NoteNode's habit (its builders live in src/features/ui/menuGroups.ts and
@@ -18,8 +20,29 @@ import type { MenuGroup, MenuItem } from './menuModel'
 // menuGroupsScreenAndSession.ts:326), 'visibility' for View (:110). Context has no NoteNode
 // counterpart (it is this app's own group), so 'layers' is this hand's pick.
 //
+// SLICE 2 LANDED THE SAME DAY (17 Dec 2026): Day Mode / Night Mode rows and the Language
+// opening (its nine children) joined View, and LanguageSwitch.vue was taken out of the tree
+// with them -- the native names below are the ones that select carried. The two flip commands
+// call the darkMode.ts writers directly, the way NoteNode writes its language commands in
+// this file rather than as handler members (its ruling: the i18n/locale module owns the
+// locale fact; here that module is src/i18n/app.ts).
+//
 // The 8 rows keep the labels, icons and handlers Header.vue carried: the move changes the
 // SURFACE only, and the en strings (and so the suites that match them verbatim) are untouched.
+
+// Native name order, copied from LanguageSwitch.vue before it was taken out:
+// German first, Chinese last.
+const LOCALE_ORDER: AppLocale[] = [
+  'de_DE',
+  'en_US',
+  'es_ES',
+  'fr_FR',
+  'ja_JP',
+  'ko_KR',
+  'pt_BR',
+  'ru_RU',
+  'zh_CN',
+]
 
 export interface MenuHandlers {
   newNow: () => void
@@ -46,9 +69,32 @@ export function buildMenuGroups(
     { label: t('removeFromContext'), icon: 'remove_circle', command: h.remove },
     { label: t('restoreFromContext'), icon: 'undo', command: h.restore },
   ]
+  const { setLocale } = useAppLocale()
   const view: MenuItem[] = [
     { label: t('exportAll'), icon: 'download', command: h.exportAll },
     { label: t('importSession'), icon: 'upload', command: h.importNow },
+    // The Day/Night PAIR, not a toggle -- the shape NoteNode's View group holds
+    // (menuGroupsScreenAndSession.ts:130-141: 'light_mode' + 'dark_mode', no grey-out,
+    // commands through handlers). Here the writers are module-level, so the commands reach
+    // for them directly; the flag, the Dark plugin move and the live Vditor re-theme all
+    // stand in src/darkMode.ts untouched (16 Dec port).
+    { label: t('dayMode'), icon: 'light_mode', command: () => setDayMode() },
+    { label: t('nightMode'), icon: 'dark_mode', command: () => setNightMode() },
+    // THE LANGUAGE ROW IS AN OPENING, NOT A PRESS (NoteNode R8.3, the owner's word there:
+    // "Ok I want a submenu for the languages and you move all inside"): items, no command,
+    // the 'translate' glyph, no grey-out -- all four traits measured there (:142-190).
+    // Child labels are each language's OWN name, spelled the same whatever language the
+    // screen answers in (NoteNode's ruling, and this app's LOCALE_NAMES already obey it);
+    // the commands call setLocale here, per the same ownership note as the flip rows.
+    {
+      label: t('language'),
+      icon: 'translate',
+      items: LOCALE_ORDER.map((l) => ({
+        label: LOCALE_NAMES[l],
+        icon: 'translate',
+        command: () => setLocale(l),
+      })),
+    },
   ]
   return [
     { label: t('sessionGroup'), icon: 'account_circle', items: session },

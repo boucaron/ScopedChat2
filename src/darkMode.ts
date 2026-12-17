@@ -16,6 +16,11 @@
 // moves Quasar's Dark plugin with it, so the `body--dark` class is never
 // hand-pushed alongside the plugin (the shape NoteNode wrote its store to
 // end). `VEditor.vue` watches the flag and re-themes live Vditor instances.
+//
+// 17 Dec 2026 (row A slice 2): the "header toggle" above became a PAIR of View
+// rows in the menu bar (Day Mode / Night Mode, src/ui/menuGroups.ts). The flag,
+// the two writers and everything they move stand exactly as written here --
+// only the surface that presses them changed.
 
 import { ref } from 'vue'
 import { Dark } from 'quasar'
