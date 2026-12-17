@@ -1866,6 +1866,28 @@ language, night and day faces. 0 push.
 
 ---
 
+### 2026-12-17 -- ASK 6: dead ForkPayload interface cut (owner's word "Recommendation")
+
+ASK 6, REMAINS row 2 item 5, ruled at the owner's word "Recommendation" -- the hand's
+recommendation (cut) stands as the order, same rule as the ASK 1 dead-key cut. The row
+was named 17 Dec by the fork-transfer section: "kept, 0 deletion, ... the owner's
+standing ruling question" -- today that question got its ruling.
+
+Re-taken before the act: grep ForkPayload across src/ (tests included) = 1 hit, the
+definition itself at src/types.ts:41; 0 consumers. Definition read whole (lines 40-44:
+one doc comment + interface body with system + items). Fork-window handoff exists in 0
+code today -- only a name-mention in a useSession.ts comment and one test asserting the
+old storage slot empty; both stand untouched.
+
+ACT: 6 lines out of src/types.ts (81 -> 75): the comment, the interface line, its two
+fields, its brace, plus one separating blank. File stays LF (i/lf w/lf). 0 behavior
+change possible -- nothing imported it.
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20
+files / 114 tests; vite build ok). 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash

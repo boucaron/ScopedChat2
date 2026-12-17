@@ -37,12 +37,6 @@ export interface Session {
   items: SessionItem[]
 }
 
-/** Payload handed to a newly opened fork window (via `fcp_fork_pending`). */
-export interface ForkPayload {
-  system: string
-  items: SessionItem[]
-}
-
 /** Optional server/request fields carried alongside the chat request. */
 export interface RequestExtra {
   model?: string
