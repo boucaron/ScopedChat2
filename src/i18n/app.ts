@@ -33,6 +33,7 @@ export type AppKey =
   | 'forkSelection'
   | 'closeTab'
   | 'closeTabConfirm'
+  | 'dropImageRejected'
   | 'removeFromContext'
   | 'restoreFromContext'
   | 'exportAll'
@@ -131,6 +132,7 @@ const M = {
     forkSelection: 'Fork selection',
     closeTab: 'Close tab',
     closeTabConfirm: 'This tab and its whole session are removed for good.',
+    dropImageRejected: 'Images cannot be dropped or pasted into the composer.',
     removeFromContext: 'Remove from context',
     restoreFromContext: 'Restore from context',
     exportAll: 'Export',
@@ -207,6 +209,7 @@ const M = {
     forkSelection: 'Zweigen (Auswahl)',
     closeTab: 'Tab schließen',
     closeTabConfirm: 'Dieser Tab und seine gesamte Session werden endgültig entfernt.',
+    dropImageRejected: 'Bilder können nicht in den Editor gezogen oder eingefügt werden.',
     removeFromContext: 'Aus Kontext entfernen',
     restoreFromContext: 'Aus Kontext wiederherstellen',
     exportAll: 'Exportieren',
@@ -283,6 +286,7 @@ const M = {
     forkSelection: 'Ramar selección',
     closeTab: 'Cerrar pestaña',
     closeTabConfirm: 'Esta pestaña y toda su sesión se eliminan definitivamente.',
+    dropImageRejected: 'Las imágenes no se pueden soltar ni pegar en el editor.',
     removeFromContext: 'Quitar del contexto',
     restoreFromContext: 'Restaurar del contexto',
     exportAll: 'Exportar',
@@ -359,6 +363,7 @@ const M = {
     forkSelection: 'Dériver (sélection)',
     closeTab: 'Fermer onglet',
     closeTabConfirm: 'Cet onglet et toute sa session sont définitivement supprimés.',
+    dropImageRejected: 'Les images ne sont pas acceptées dans la zone de saisie.',
     removeFromContext: 'Enlever du contexte',
     restoreFromContext: 'Restaurer du contexte',
     exportAll: 'Exporter',
@@ -435,6 +440,7 @@ const M = {
     forkSelection: '分岐選択',
     closeTab: 'タブを閉じる',
     closeTabConfirm: 'このタブとそのセッションは完全に削除されます。',
+    dropImageRejected: '画像をエディターにドロップまたは貼り付けすることはできません。',
     removeFromContext: 'コンテキストから削除',
     restoreFromContext: 'コンテキストから復元',
     exportAll: 'エクスポート',
@@ -511,6 +517,7 @@ const M = {
     forkSelection: '나누기 선택',
     closeTab: '탭 닫기',
     closeTabConfirm: '이 탭과 모든 세션이 영구적으로 삭제됩니다.',
+    dropImageRejected: '이미지는 편집기에 끌어다 놓거나 붙여 넣을 수 없습니다.',
     removeFromContext: '컨텍스트에서 삭제',
     restoreFromContext: '컨텍스트에서 복원',
     exportAll: '내보내기',
@@ -587,6 +594,7 @@ const M = {
     forkSelection: 'Ramar seleção',
     closeTab: 'Fechar aba',
     closeTabConfirm: 'Esta aba e toda a sua sessão são removidas definitivamente.',
+    dropImageRejected: 'Imagens não podem ser soltas nem coladas no editor.',
     removeFromContext: 'Remover do contexto',
     restoreFromContext: 'Restaurar do contexto',
     exportAll: 'Exportar',
@@ -663,6 +671,7 @@ const M = {
     forkSelection: 'Выбор отделения',
     closeTab: 'Закрыть вкладку',
     closeTabConfirm: 'Эта вкладка и вся её сессия удаляются безвозвратно.',
+    dropImageRejected: 'Изображения нельзя перетащить или вставить в редактор.',
     removeFromContext: 'Из контекста',
     restoreFromContext: 'Восстановить из контекста',
     exportAll: 'Экспорт',
@@ -739,6 +748,7 @@ const M = {
     forkSelection: '分叉选择',
     closeTab: '关闭标签页',
     closeTabConfirm: '此标签页及其整个会话将被永久删除。',
+    dropImageRejected: '图像无法拖放或粘贴到编辑器。',
     removeFromContext: '从上下文中移除',
     restoreFromContext: '从上下文恢复',
     exportAll: '导出',

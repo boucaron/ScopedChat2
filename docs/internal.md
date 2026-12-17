@@ -1644,6 +1644,63 @@ dialog face (both surfaces, day/night) and the closed-tab tab-bar behavior.
 
 ---
 
+### 2026-12-17 -- composer DROP + PASTE GUARD: text and text-files in, images rejected (owner's word "Now check if we can have a drag and drop of text, or a file (if an image we will reject it) in the editor panel" then "Do it")
+
+THE CHECK (headless Chromium on the built app, scratch probe home/admin/tmp/sc2-drop-probe.mjs,
+PROVED before any code): external plain-text drop onto the editor -- today nothing
+(Vditor's dropEvent, public/vditor/dist/index.js:9624, answers only Files/text/html);
+.txt file drop -- nothing; IMAGE drop -- ACCEPTED today: Vditor's paste path inserted
+`![pixel.png](data:image/png;base64,...)` into the draft (hasImg true) -- the opposite of
+the owner's ruling; and src/ carried 0 window-level dragover/drop handlers, so a file
+dropped outside the composer lets Chromium NAVIGATE THE TAB away (the probe could not
+exercise the navigation itself -- synthetic events carry no default action; the guard
+stands on the documented default).
+
+THE BUILD (Composer.vue): the footer answers dragover/drop/paste on the CAPTURE side --
+capture fires on the ancestor BEFORE Vditor's editor-element handlers, and the guard's
+stopPropagation means Vditor never sees the handled shapes (the base64 door is shut for
+drop AND paste). Rules: text/plain -> appended to the draft (one newline after existing
+text); text-like files (text/* or a txt/md/markdown/json/csv/log name) -> File.text()
+read, appended; image/* -> REJECTED with the inline hint line (new key dropImageRejected,
+9 locales; fr keeps the file's 0-apostrophe habit); other files -> silently swallowed
+(preventDefault, no navigate-away); Vditor-INTERNAL drags (the editor marks its own
+dataTransfer 'application/editor', index.js:9632) pass through UNTOUCHED -- 0
+preventDefault, 0 stopPropagation, so the browser's native contenteditable move and
+Vditor's re-render stand. Paste: ONLY the image shape is intercepted -- text pastes stand
+on Vditor's own proven path. App.vue: window dragover+drop guard preventDefaults
+everything that reaches the window EXCEPT the 'application/editor' shape (preventing that
+would break in-editor drag-to-move -- a fault this hand put in during the act and caught
+at its own test before the gate). CSS: .native-composer gains flex-wrap + the hint takes
+the full first row (flex 1 0 100%); FINDING at this landing: the first CSS insert split
+the .native-composer rule (the Cap-comment tail dangled without a selector) and vite
+build failed in lightningcss minify -- repaired; a partial dist left the preview 404
+mid-act (restarted on the rebuilt dist; the older preview process was killed by a
+blanket `taskkill //IM node.exe` this hand issued -- named as sloppy: it also killed 0
+app processes of note but it was a sledgehammer where a PID kill stood ready).
+
+PROOF (headless Chromium on the BUILT app after the landing, scratch
+sc2-drop-proof.mjs): text drop -> draft reads 'DROPPED TEXT ABC'; .txt drop -> appended
+after a newline; image drop -> 0 draft change, hint line answers (no base64 anywhere);
+image PASTE -> rejected the same way; location unchanged. 0 proof stands for a REAL
+in-editor selection drag (synthetic events cannot forge a trusted native drag) -- the
+jsdom pin proves only that the guard is transparent to that shape (defaultPrevented
+false); owed to the owner's browser eye.
+
+TESTS: NEW suite drop-composer.test.ts, 6 tests -- text append; text-file read+append;
+image drop rejected + exact hint string; image paste rejected; internal drag passes
+UNTOUCHED (no prevent, no hint, no draft write); window guard prevents a foreign drop.
+jsdom implements NO DataTransfer -- the suite hand-builds dataTransfer-shaped stubs
+attached via VTU trigger options (said plain, 0 pretending). Re-taken: 20 files / 114
+tests.
+
+Checks at this landing: vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vite build
+ok (dist/index.html + assets stand after the repair). FILES, numstat re-taken: App.vue
+27/1, Composer.vue 87/0, i18n/app.ts 10/0, styles/app.css 10/0; ADDED drop-composer.test.ts.
+OWED to the owner's browser eye: real drag-to-composer gestures (desktop app -> editor),
+the hint face (day/night), and a real in-editor selection drag moving text.
+
+---
+
 ## Verifier commands
 
 ```bash
