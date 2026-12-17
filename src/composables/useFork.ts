@@ -13,6 +13,8 @@ export interface UseForkReturn {
   fork(isSel?: boolean): void
   remove(): void
   restore(): void
+  selectAll(): void
+  unselectAll(): void
   newNow(): void
   clearSession(): void
 }
@@ -49,6 +51,18 @@ export function useFork(deps: UseForkDeps): UseForkReturn {
     selected.value = new Set<number>()
   }
 
+  // (17 Dec 2026, owner's ordered ask, the hand's option A): the selection pair for
+  // the menu's Context group. Select all ticks EVERY item of the active session --
+  // hidden ones included: their checkboxes stand enabled in the list today, and
+  // 'Restore into context' can only un-hide what is checked. Unselect all empties the
+  // set. Selection surface only: 0 item flag moves, 0 wire change.
+  function selectAll() {
+    selected.value = new Set(session.value.items.map(it => it.seq))
+  }
+  function unselectAll() {
+    selected.value = new Set<number>()
+  }
+
   // New = a fresh empty session = a new tab on the SAME page. 0 confirm: the
   // current session is not lost -- it stays one tab click away (the old confirm
   // guarded a switch that could lose the view; tabs make that moot). 0 window:
@@ -60,5 +74,5 @@ export function useFork(deps: UseForkDeps): UseForkReturn {
     session.value.items = []; selected.value = new Set<number>()
   }
 
-  return { fork, remove, restore, newNow, clearSession }
+  return { fork, remove, restore, selectAll, unselectAll, newNow, clearSession }
 }

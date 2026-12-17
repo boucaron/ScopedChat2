@@ -87,6 +87,24 @@ describe('useFork (one-page tab model)', () => {
     expect(d.session.value.items[0].hidden).toBe(false)
   })
 
+  // Selection pair (17 Dec 2026, owner's ordered ask, option A in the menu's Context group).
+  it('selectAll() ticks every item of the session, hidden ones included', () => {
+    const d = deps()
+    d.session.value.items.push({ seq: 2, role: 'assistant' as const, content: 'b', hidden: true })
+    const fk = useFork(d)
+    fk.selectAll()
+    expect([...d.selected.value].sort()).toEqual([1, 2])
+  })
+
+  it('unselectAll() empties the selection and moves 0 item flag', () => {
+    const d = deps()
+    d.selected.value = new Set([1])
+    const fk = useFork(d)
+    fk.unselectAll()
+    expect(d.selected.value.size).toBe(0)
+    expect(d.session.value.items[0].hidden).toBe(false)
+  })
+
   it('newNow() creates one empty session with 0 confirm and 0 window.open', () => {
     const confirmSpy = vi.fn(() => true)
     const confirmOrig = globalThis.confirm

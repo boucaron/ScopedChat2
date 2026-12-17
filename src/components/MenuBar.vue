@@ -69,6 +69,8 @@ const props = withDefaults(defineProps<{
   fork: (isSel?: boolean) => void
   remove: () => void
   restore: () => void
+  selectAll: () => void
+  unselectAll: () => void
   exportAll: () => void
   onFile: (e: Event) => void
   aboutNow: () => void
@@ -90,6 +92,8 @@ const groups = computed(() => buildMenuGroups(t, {
   fork: props.fork,
   remove: props.remove,
   restore: props.restore,
+  selectAll: props.selectAll,
+  unselectAll: props.unselectAll,
   exportAll: props.exportAll,
   importNow: () => fileRef.value?.click(),
   aboutNow: props.aboutNow,

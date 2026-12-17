@@ -50,6 +50,11 @@ export interface MenuHandlers {
   fork: (isSel?: boolean) => void
   remove: () => void
   restore: () => void
+  /** THE SELECTION PAIR (17 Dec 2026, owner's ordered ask "let's add a Select All/
+   *  Unselect All", the hand's option A at his "Your pick is right"): fill / empty the
+   *  checkbox set the two context rows above consume. */
+  selectAll: () => void
+  unselectAll: () => void
   exportAll: () => void
   /** The Import row is an opening, not a press: this clicks the hidden file input. */
   importNow: () => void
@@ -80,6 +85,10 @@ export function buildMenuGroups(
   const context: MenuItem[] = [
     { label: t('removeFromContext'), icon: 'remove_circle', command: h.remove },
     { label: t('restoreFromContext'), icon: 'undo', command: h.restore },
+    // THE SELECTION PAIR, last in Context (owner's word, option A: beside the rows that
+    // consume the selection -- menus are transient, so 0 screen height is spent).
+    { label: t('selectAll'), icon: 'select_all', command: h.selectAll },
+    { label: t('unselectAll'), icon: 'deselect', command: h.unselectAll },
   ]
   const { setLocale } = useAppLocale()
   const view: MenuItem[] = [

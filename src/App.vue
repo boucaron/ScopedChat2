@@ -103,7 +103,7 @@ const {
 const { rpProgress, pingInput, useTools, toolsTime, toolsInfo, openaiMode, thinkingLevel, persistSetting, resetRequestSettings } = rt
 const { send } = sd
 const { editingSeq, editDraft, modify, saveEdit, cancelEdit } = ed
-const { fork, remove, restore, newNow, clearSession } = fk
+const { fork, remove, restore, selectAll, unselectAll, newNow, clearSession } = fk
 
 // Store-layer import helper (kept here: it reads/writes the shared store, not a
 // feature concern that belongs in a composable).
@@ -157,6 +157,8 @@ function switchSession(id: string) { setActive(id); activeId.value = id }
         :fork="fork"
         :remove="remove"
         :restore="restore"
+        :select-all="selectAll"
+        :unselect-all="unselectAll"
         :export-all="exportAll"
         :on-file="onFile"
         :about-now="openAbout"

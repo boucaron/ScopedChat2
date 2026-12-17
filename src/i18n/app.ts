@@ -35,6 +35,8 @@ export type AppKey =
   | 'dropImageRejected'
   | 'removeFromContext'
   | 'restoreFromContext'
+  | 'selectAll'
+  | 'unselectAll'
   | 'exportAll'
   | 'importSession'
   | 'settings'
@@ -138,6 +140,8 @@ const M = {
     dropImageRejected: 'Images cannot be dropped or pasted into the composer.',
     removeFromContext: 'Remove from context',
     restoreFromContext: 'Restore from context',
+    selectAll: 'Select all',
+    unselectAll: 'Unselect all',
     exportAll: 'Export',
     importSession: 'Import',
     settings: 'Settings',
@@ -216,6 +220,8 @@ const M = {
     dropImageRejected: 'Bilder können nicht in den Editor gezogen oder eingefügt werden.',
     removeFromContext: 'Aus Kontext entfernen',
     restoreFromContext: 'Aus Kontext wiederherstellen',
+    selectAll: 'Alle auswählen',
+    unselectAll: 'Auswahl aufheben',
     exportAll: 'Exportieren',
     importSession: 'Importieren',
     settings: 'Einstellungen',
@@ -294,6 +300,8 @@ const M = {
     dropImageRejected: 'Las imágenes no se pueden soltar ni pegar en el editor.',
     removeFromContext: 'Quitar del contexto',
     restoreFromContext: 'Restaurar del contexto',
+    selectAll: 'Seleccionar todo',
+    unselectAll: 'Deseleccionar todo',
     exportAll: 'Exportar',
     importSession: 'Importar',
     settings: 'Ajustes',
@@ -372,6 +380,8 @@ const M = {
     dropImageRejected: 'Les images ne sont pas acceptées dans la zone de saisie.',
     removeFromContext: 'Enlever du contexte',
     restoreFromContext: 'Rétablir dans le contexte',
+    selectAll: 'Tout sélectionner',
+    unselectAll: 'Tout désélectionner',
     exportAll: 'Exporter',
     importSession: 'Importer',
     settings: 'Paramètres',
@@ -450,6 +460,8 @@ const M = {
     dropImageRejected: '画像をエディターにドロップまたは貼り付けすることはできません。',
     removeFromContext: 'コンテキストから削除',
     restoreFromContext: 'コンテキストから復元',
+    selectAll: 'すべて選択',
+    unselectAll: 'すべての選択を解除',
     exportAll: 'エクスポート',
     importSession: 'インポート',
     settings: '設定',
@@ -528,6 +540,8 @@ const M = {
     dropImageRejected: '이미지는 편집기에 끌어다 놓거나 붙여 넣을 수 없습니다.',
     removeFromContext: '컨텍스트에서 삭제',
     restoreFromContext: '컨텍스트에서 복원',
+    selectAll: '모두 선택',
+    unselectAll: '모두 선택 해제',
     exportAll: '내보내기',
     importSession: '가져오기',
     settings: '설정',
@@ -606,6 +620,8 @@ const M = {
     dropImageRejected: 'Imagens não podem ser soltas nem coladas no editor.',
     removeFromContext: 'Remover do contexto',
     restoreFromContext: 'Restaurar do contexto',
+    selectAll: 'Selecionar tudo',
+    unselectAll: 'Desselecionar tudo',
     exportAll: 'Exportar',
     importSession: 'Importar',
     settings: 'Configurações',
@@ -684,6 +700,8 @@ const M = {
     dropImageRejected: 'Изображения нельзя перетащить или вставить в редактор.',
     removeFromContext: 'Из контекста',
     restoreFromContext: 'Восстановить из контекста',
+    selectAll: 'Выбрать все',
+    unselectAll: 'Снять выбор',
     exportAll: 'Экспорт',
     importSession: 'Импорт',
     settings: 'Настройки',
@@ -762,6 +780,8 @@ const M = {
     dropImageRejected: '图像无法拖放或粘贴到编辑器。',
     removeFromContext: '从上下文中移除',
     restoreFromContext: '从上下文恢复',
+    selectAll: '全选',
+    unselectAll: '取消全选',
     exportAll: '导出',
     importSession: '导入',
     settings: '设置',

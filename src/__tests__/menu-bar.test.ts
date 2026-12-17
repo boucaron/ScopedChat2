@@ -132,12 +132,12 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     expect(logo!.compareDocumentPosition(brand!) & 4).toBeTruthy()
   })
 
-  it('Session holds New / Clear / Fork / Fork selection / Close tab, Context the context pair, View Export / Import / Day / Night / Language / About', async () => {
+  it('Session holds New / Clear / Fork / Fork selection / Close tab, Context the context pair plus the selection pair, View Export / Import / Day / Night / Language / About', async () => {
     const w = mount(App)
     await openGroup(w, 'Session')
     expect(texts(w, '[role="menuitem"]')).toEqual(['New', 'Clear', 'Fork', 'Fork selection', 'Close tab'])
     await openGroup(w, 'Context')
-    expect(texts(w, '[role="menuitem"]')).toEqual(['Remove from context', 'Restore from context'])
+    expect(texts(w, '[role="menuitem"]')).toEqual(['Remove from context', 'Restore from context', 'Select all', 'Unselect all'])
     await openGroup(w, 'View')
     expect(texts(w, '[role="menuitem"]')).toEqual(['Export', 'Import', 'Day Mode', 'Night Mode', 'Language', 'About'])
   })
@@ -149,7 +149,7 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     // Pressing another group moves the open one (the panel is v-if, so shut means absent).
     await openGroup(w, 'Context')
     expect(expanded(w)).toEqual(['false', 'true', 'false'])
-    expect(w.findAll('[role="menuitem"]').length).toBe(2)
+    expect(w.findAll('[role="menuitem"]').length).toBe(4)
     // Pressing the open group again closes it.
     await openGroup(w, 'Context')
     expect(expanded(w)).toEqual(['false', 'false', 'false'])
@@ -231,7 +231,7 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     // Both stand open at once -- QExpansionItem's non-exclusive habit (the bar shuts Session).
     expect(drawerOpen(w, 'Session')).toBe(true)
     expect(drawerOpen(w, 'Context')).toBe(true)
-    expect(drawerLeaves(w)).toEqual(['New', 'Clear', 'Fork', 'Fork selection', 'Close tab', 'Remove from context', 'Restore from context'])
+    expect(drawerLeaves(w)).toEqual(['New', 'Clear', 'Fork', 'Fork selection', 'Close tab', 'Remove from context', 'Restore from context', 'Select all', 'Unselect all'])
     // A LEAF press runs and keeps every expansion open -- NoteNode's drawer behavior, the
     // bar's run() still shuts whole. 'Restore from context' on a fresh session is a safe run.
     await drawerLeaf(w, 'Restore from context').trigger('click')
@@ -241,7 +241,7 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     await openGroup(w, 'Session')
     expect(texts(w, '.menu-bar [role="menuitem"]')).toEqual(['New', 'Clear', 'Fork', 'Fork selection', 'Close tab'])
     await openGroup(w, 'Context')
-    expect(texts(w, '.menu-bar [role="menuitem"]')).toEqual(['Remove from context', 'Restore from context'])
+    expect(texts(w, '.menu-bar [role="menuitem"]')).toEqual(['Remove from context', 'Restore from context', 'Select all', 'Unselect all'])
     // Escape shuts the BAR and answers NOTHING to the drawer's expansions -- Quasar's
     // expansion items answer no keys, NoteNode's drawer proves none. The drawer itself
     // closes through its toggle or its backdrop, tested next.

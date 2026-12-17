@@ -2011,6 +2011,38 @@ commits between turns, 0 push by this hand; ahead now 1.
 
 ---
 
+### 2026-12-17 -- Select all / Unselect all join the Context menu (owner's ask "let's add a Select All/Unselect All somewhere, where will you put that, don't do it yet, just thinking", then "Your pick is right implements it")
+
+Thinking first at his word: four options weighed (menu rows beside the consuming commands
+/ shift-click ranges / controls-row buttons / a master checkbox row above the list). The
+master-row idea was rejected for the reason he himself had just given -- it re-adds the
+permanent line the checkbox move deleted. Pick A (menu rows, Context group) accepted.
+
+LANDING (8 tracked paths, staged by their own paths, 0 -A):
+i18n/app.ts 20 added (2 union + 9 x 2 values; pair sits beside each locale's
+restoreFromContext line); useFork.ts +13/-1 (selectAll() = every item of the active
+session, hidden included -- their checkboxes stand enabled and Restore can only un-hide
+what is checked; unselectAll() empties the set; +2 lines on UseForkReturn -- vue-tsc
+caught the missing face on the first gate run, mended before the commit); menuGroups.ts
++9 (2 rows last in Context, icons select_all + deselect, MenuHandlers pair);
+MenuBar.vue +4, Header.vue +6, App.vue +3/-1 -- the pass-through chain.
+
+TESTS: useFork.test.ts +2 pins (select all ticks [1,2] hidden included; unselect empties
+and moves 0 flag); menu-bar.test.ts 5 pins re-pointed in the same commit per house rule
+(Context now 4 rows x3 arrays, group count 2 -> 4, one title). Suite now 20 files /
+116 tests.
+
+ICONS PROVEN: vendored full Material Icons font, ligature audit live -- select_all and
+deselect render 13px like the standing glyphs; an unknown name renders 156px literal.
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20/116;
+vite build ok). OWED to the owner's eye: open Context -- the two new rows and their
+glyphs, and a press of Select all over a few messages. Named 0 fixed, waits its turn:
+the 'Select items first' alert those commands raise is untranslated English.
+0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
