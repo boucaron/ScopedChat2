@@ -1025,6 +1025,29 @@ f7f7f8.
 
 ---
 
+### 2026-12-17 -- composer fade cancelled: every disabled Vditor surface renders full-opacity (owner's word "Implement the changes then")
+
+State re-taken before the write: HEAD d3aa5ff, [ahead 27], 0 pushed, HANDOFF.md the only dirty
+path. Closes the row named in the cross-check section above.
+
+Fact pattern, re-measured in this repo: VEditor.vue calls editor.disabled() when busy -- at
+mount (:109) and on the busy watch (:122); vditor 4.0.1's own rules (index.css:1523 and :1803,
+read whole) paint any pre.vditor-reset carrying contenteditable=false at opacity 0.3 with
+cursor not-allowed; the existing cancel here was scoped .vditor-readonly, and only Markdown.vue
+mounts that class (its mount-class, :35) -- so a composer dimmed to three-tenths under a "you
+may not" cursor while sending.
+
+Written: the unscoped pair -- .vditor-ir and .vditor-wysiwyg, each pre.vditor-reset
+[contenteditable='false'] -- at (0,3,1), tying vditor's own pair, and app.css imports after it
+(main.ts:10 then :11), so the app answer is opacity 1 / cursor auto on EVERY vditor surface,
+readonly or composer. A dated comment stands beside the block. 0 JS line moved, 0 selector
+removed; the .vditor-readonly cancel stands above as history.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vitest 19 files /
+98 tests, vite build ok; the built CSS carries both the scoped and the unscoped cancel pair.
+
+---
+
 ## Verifier commands
 
 ```bash

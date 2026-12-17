@@ -436,6 +436,21 @@ button[disabled] {
   cursor: auto;
 }
 
+/* COMPOSER FADE CANCEL (2026-12-17, at the owner's word "Implement the changes then", closing
+   the row named in the cross-check): VEditor.vue calls editor.disabled() when busy -- at mount
+   (:109) and on the busy watch (:122) -- and vditor 4.0.1 paints any disabled editing surface
+   at opacity 0.3 with cursor not-allowed (own index.css:1523 and :1803, read whole in this
+   repo's copy). The cancel above is scoped .vditor-readonly, and only Markdown.vue mounts that
+   class, so the COMPOSER dimmed to three-tenths while sending, under a "you may not" cursor.
+   The two selectors below drop the wrapper scope: (0,3,1) ties vditor's own pair, and this file
+   imports after it (main.ts:10 then :11), so every vditor surface -- readonly or composer --
+   answers opacity 1 / cursor auto. 0 JS line moved, 0 selector removed. */
+.vditor-ir pre.vditor-reset[contenteditable='false'],
+.vditor-wysiwyg pre.vditor-reset[contenteditable='false'] {
+  opacity: 1;
+  cursor: auto;
+}
+
 /* Live editable editor (composer + inline-edit, VEditor.vue: classic interface,
    contenteditable <pre> — the `.vditor-reset` surface, NOT a textarea). Vditor
    hardcodes its base text to #24292e on `.vditor-reset` (a per-element value that
