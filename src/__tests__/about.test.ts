@@ -77,6 +77,14 @@ describe('About dialog (View row, bar and drawer)', () => {
     expect(link.exists()).toBe(true)
     expect(link.attributes('href')).toBe('https://github.com/boucaron/ScopedChat2')
     expect(dialog.text()).toContain('Copyright (c) 2026, ScopedChat contributors')
+    // The logo (17 Dec 2026, the owner's asset integration): the dialog carries the
+    // full-res public/logo.png at /logo.png; the alt is the brand constant, 0 i18n.
+    // jsdom cannot decode the image -- the DOM pins are all jsdom can give (face owed
+    // to the browser reading).
+    const logo = dialog.find('img.about-logo')
+    expect(logo.exists()).toBe(true)
+    expect(logo.attributes('src')).toBe('/logo.png')
+    expect(logo.attributes('alt')).toBe('ScopedChat2')
     const close = w.find('.about-foot button')
     expect((close.element.textContent ?? '').trim()).toBe('Close')
     await close.trigger('click')

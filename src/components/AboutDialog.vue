@@ -24,6 +24,12 @@ const { t } = useAppLocale()
 // vitest.config.ts, read from package.json) -- 0 hand-copied number can drift. The 'dev'
 // arm answers only if some run forgot the define.
 const version: string = import.meta.env.VITE_APP_VERSION ?? 'dev'
+
+// The logo path is a BOUND constant, not a static template src (finding, 17 Dec 2026):
+// Vue rewrites a static <img src="/logo.png"> into a Vite asset import, and under vitest
+// that resolution dies with "'filename' must be ... 'file:///logo.png'" -- every suite
+// that mounts the app fails at load. A runtime string skips the rewrite entirely.
+const LOGO_SRC = '/logo.png'
 </script>
 
 <template>
@@ -39,6 +45,15 @@ const version: string = import.meta.env.VITE_APP_VERSION ?? 'dev'
       :aria-label="t('about')"
       @click.stop
     >
+      <!-- The app logo (17 Dec 2026, the owner's word "...and put it in the about dialog").
+         The SAME asset the README carries -- public/logo.png, served at / -- superseding the
+         "0 logo asset" line in the header comment above. The alt text is the brand name,
+         a constant like the repo URL below, 0 i18n. -->
+      <img
+        class="about-logo"
+        :src="LOGO_SRC"
+        alt="ScopedChat2"
+      >
       <div class="about-head">
         {{ t('about') }}
       </div>

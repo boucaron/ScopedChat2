@@ -1484,6 +1484,41 @@ about.test.ts 6/0.
 
 ---
 
+### 2026-12-17 -- logo asset integrated: README + About dialog + derived icons (owner's word "I want to integrate this asset in high resolution, the readme of ScopedChat2, and put it in the about dialog and you create icons for it")
+
+THE ASSET: C:/Users/admin/Downloads/201c9bc1-4f53-4ed2-accd-f3ee9b98061f.png -- PNG
+1254x1254, 8-bit/color RGB, non-interlaced, 1,426,852 bytes. Committed byte-exact as
+public/logo.png (SHA-256 both sides re-taken with certutil: 0b2cb527ee96e250e7b6f48ce
+6ba9686761b08c7a66ee4c320d510c1ace06488). The Downloads original stands untouched.
+
+ICONS (the "create icons" half): derived from public/logo.png by a scratch script through
+the already-present playwright-core Chromium canvas (0 new dependency; imageSmoothingQuality
+high), written to public/icons/: logo-16.png 837 B, logo-32.png 2,565 B, logo-48.png
+5,131 B, logo-180.png 53,292 B, logo-192.png 59,970 B, logo-512.png 319,496 B.
+index.html gains favicon (32) + apple-touch-icon (180) links.
+
+README: the full-resolution asset embedded at the top center div -- 1254x1254 committed
+bytes, 0 downscale, same habit as the root screenshot line.
+
+ABOUT DIALOG: <img class="about-logo"> above the head, alt = brand constant (0 i18n, the
+repo-URL habit). FINDING: the first shape used a static template src="/logo.png" -- Vue
+rewrites static <img src> into a Vite asset import, and under vitest that resolution dies
+with "The argument 'filename' must be a file URL object, file URL string, or absolute path
+string. Received 'file:///logo.png'" -- 8 suites (all that mount the app) failed at load:
+Test Files 8 failed | 10 passed, Tests 70. Fixed by the bound constant LOGO_SRC = '/logo.png'
+(runtime string, skips the rewrite). CSS: .about-logo 128px block, height auto, rounded.
+
+TESTS: about.test.ts first test extended with three DOM pins (img exists, src '/logo.png',
+alt 'ScopedChat2'). Re-taken: 18 files / 101 tests.
+
+Checks at this landing: vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vite build ok
+-- dist/logo.png + dist/icons/ carry the asset. FILES, numstat re-taken: README.md 5/0,
+index.html 4/0, AboutDialog.vue 15/0, styles/app.css 11/0, about.test.ts 8/0; ADDED
+public/logo.png + public/icons/ x6. OWED to the owner's browser eye: the logo face in the
+About dialog (and the README rendering on github).
+
+---
+
 ## Verifier commands
 
 ```bash

@@ -1304,6 +1304,17 @@ body.body--dark .menu-panel {
   display: flex;
   flex-direction: column;
 }
+/* The About logo (17 Dec 2026, the owner's asset integration): the full-resolution
+   public/logo.png, clipped to a fixed block width -- 0 aspect distortion (height auto),
+   rounded corners on the dialog panel. */
+.about-logo {
+  display: block;
+  width: 128px;
+  height: auto;
+  margin: 0 auto 8px;
+  border-radius: 16px;
+}
+
 .about-head {
   padding: 10px 14px;
   border-bottom: 1px solid var(--sc-border);

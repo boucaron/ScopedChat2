@@ -2,6 +2,11 @@
 
 <div align="center">
 
+<!-- The logo asset at FULL resolution (1254x1254 original, 1,426,852 bytes), committed
+     byte-exact at public/logo.png (17 Dec 2026, the owner's word "I want to integrate
+     this asset in high resolution, the readme of ScopedChat2"). -->
+![ScopedChat2 logo](public/logo.png)
+
 ScopedChat2 is in **experimental** status — the domain layer is stable and well
 tested, but the UI and integrations may change between versions. Use it for
 personal/local setups; don't rely on it in production yet.
