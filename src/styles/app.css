@@ -1136,3 +1136,40 @@ body.body--dark .menu-panel {
   border: 1px solid var(--sc-border);
   color: var(--sc-fg);
 }
+
+/* TAB RENAME (2026-12-17, at the owner's word "Ok the user should be able to
+   rename the tab"): the inline rename input replaces the active tab while
+   editing -- same 12px / 8px corners / --sc-* keys as the tab pills, plus a
+   visible border so an editable tab reads as editable at once. The pencil at
+   the END of the tab row renames the ACTIVE tab (the reachable alternative to
+   double-click; disabled while a rename is open or no session is active). */
+.tab-bar .tab-rename-input {
+  font-size: 12px;
+  font-family: inherit;
+  padding: 4px 8px;
+  min-height: 32px;
+  max-width: 220px;
+  border: 1px solid var(--sc-border);
+  border-radius: 8px;
+  background: var(--sc-input-bg);
+  color: var(--sc-fg);
+}
+.tab-bar .tab-rename-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sc-muted);
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+}
+.tab-bar .tab-rename-btn:hover:not(:disabled) {
+  color: var(--sc-fg);
+}
+.tab-bar .tab-rename-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

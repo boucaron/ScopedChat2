@@ -1102,6 +1102,59 @@ vitest 17 files / 93 tests, vite build ok; dist CSS carries the tab-bar rules.
 
 ---
 
+### 2026-12-17 -- tab rename: double-click or the pencil at the row end; inline input; the title persists on the Session record (owner's word "Ok the user should be able to rename the tab")
+
+DESIGN DEFAULTS (the shape this act landed):
+
+1. Two ways in: double-click any tab, or press the pencil at the END of the tab
+   row -- the pencil renames the ACTIVE tab (the reachable alternative to
+   double-click). The pencil is disabled while a rename is open or when no
+   session is active.
+2. The tab in rename mode becomes an inline input; Enter or blur saves, Esc
+   cancels. One tab at a time: editingId holds the session id, so the input
+   edits that session's own title, not a positional index. The Enter handler
+   clears editingId before the input blurs -- the blur guard turns the second
+   save trip into 0 work.
+3. Label priority: 1) the stored title, 2) the derived label (first visible
+   user message, one line, cut at 24 chars -- unchanged), 3) the localized word
+   + position. A stored title is cut at 24 chars the same way.
+4. Empty text clears the title (delete target.title): the derived label returns.
+5. Persistence: new optional title field on Session (types.ts). renameSession
+   (useSession.ts) trims, sets or deletes, saveSession, bumps the signal.
+   Subtlety named in the code: when the renamed session is the ACTIVE one, the
+   mutation lands on the reactive session object itself -- the deep save-watch
+   ships that object whole, so writing only the store copy would be overwritten
+   by the next save of the stale object.
+
+FILES modified, numstat re-taken: TabBar.vue 66/13 (input + pencil + labelFor
+priority + startRename/saveRename), useSession.ts 17/1 (renameSession), App.vue
+2/1 (renameSession destructured, @rename wired to TabBar), types.ts 3/0
+(title?), i18n/app.ts 10/0 (renameTab key x9), styles/app.css 37/0
+(.tab-rename-input + .tab-rename-btn: same 12px font / 8px corners / --sc-*
+keys as the tab pills; the input carries a visible border so an editable tab
+reads as editable at once; pencil hover + disabled rules), session-tabs.test.ts
+52/0 (2 tests + a clickAria helper).
+
+STUMBLE, fixed and re-verified before this landing: the fr renameTab value was
+first written with an unescaped apostrophe inside a single-quoted string -- the
+check round before this record went red (recorded in HANDOFF.md: 7 test files
+failed). The escaped value is proven in the file at i18n/app.ts:349
+('Renommer l\'onglet'), and all four checks were re-run after the fix.
+
+TEST COUNTS, re-taken, not inherited: 17 files -> 17 files; 93 tests -> 95
+tests. The 2 added tests in session-tabs.test.ts: (a) rename lands on the tab,
+persists in the store, survives a later message; (b) the pencil opens rename on
+the active tab, Esc cancels, clear + Enter falls back to the derived label.
+
+FINDINGS NAMED, 0 touched: the pencil's q-icon is the only Quasar component in
+TabBar.vue -- the native-render ruling otherwise stands, and the header already
+proves q-icon renders in jsdom (named in the TabBar comment).
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings,
+vitest 17 files / 95 tests, vite build ok.
+
+---
+
 ## Verifier commands
 
 ```bash

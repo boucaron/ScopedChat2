@@ -35,6 +35,7 @@ export interface UseSessionReturn {
   clearKey(): void
   clearModel(): void
   createSession(parentId: string | null, system: string, items?: SessionItem[]): Session
+  renameSession(id: string, title: string): void
   sessionList(): Session[]
   notifySessions(): void
   resetEphemeral(): void
@@ -142,6 +143,21 @@ export function useSession(): UseSessionReturn {
     return listSessions()
   }
 
+  /** Set (or clear) a tab title. Empty text falls back to the derived label.
+   *  When the renamed session is the ACTIVE one, the mutation lands on the
+   *  reactive `session` object itself: the deep save-watch ships that object
+   *  whole, so writing only the store copy would be overwritten by the next
+   *  save of the stale object. */
+  function renameSession(id: string, title: string): void {
+    const t = title.trim()
+    const target = id === activeId.value ? session.value : getSession(id)
+    if (!target) return
+    if (t) target.title = t
+    else delete target.title
+    saveSession(target)
+    sessionsSig.value++
+  }
+
   /** Tell the TabBar the set changed without creating anything (import). */
   function notifySessions() { sessionsSig.value++ }
 
@@ -166,7 +182,7 @@ export function useSession(): UseSessionReturn {
     endpoint, sysInput, msgInput, busy, activeId, selected, keyInput, modelInput,
     sessionsSig, session,
     ensure, onModelInput, setModel, onKeyInput, clearKey, clearModel,
-    createSession, sessionList, notifySessions, resetEphemeral,
+    createSession, renameSession, sessionList, notifySessions, resetEphemeral,
     sel, toggle
   }
 }

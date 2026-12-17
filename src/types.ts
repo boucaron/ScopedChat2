@@ -31,6 +31,9 @@ export interface Session {
   id: string
   parent_id: string | null
   system: string
+  /** Optional user-given tab title (the tab rename, 17 Dec 2026). Absent/empty
+   *  = the TabBar derives the label from the session's first user message. */
+  title?: string
   items: SessionItem[]
 }
 

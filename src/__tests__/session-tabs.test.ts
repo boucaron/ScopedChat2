@@ -41,6 +41,10 @@ const clickMenu = async (w: TestW, group: string, item: string) => {
   await mi.trigger('click'); await flush()
 }
 const tabs = (w: TestW) => w.findAll('[role="tab"]')
+const clickAria = async (w: TestW, label: string) => {
+  const node = [...w.findAll('button')].find((b: any) => b.element.getAttribute('aria-label') === label)
+  await node.trigger('click'); await flush()
+}
 const clickTab = async (w: TestW, label: string) => {
   const t = tabs(w).find((t: any) => t.element.textContent.trim() === label)
   await t.trigger('click'); await flush()
@@ -93,6 +97,54 @@ describe('session tabs (one page, click to switch)', () => {
 
     window.open = openOrig
     window.confirm = confirmOrig
+  })
+
+  it('rename lands on the tab, persists in the store, and survives new messages', async () => {
+    const w = mount(App)
+    await w.find('textarea[placeholder*="Message"]').setValue('session A')
+    await clickText(w, 'Send')
+
+    // Double-click the tab -> inline input; type + Enter saves.
+    await tabs(w)[0].trigger('dblclick')
+    await flush()
+    const input = w.find('.tab-rename-input')
+    expect(input.exists()).toBe(true)
+    await input.setValue('My title')
+    await input.trigger('keydown.enter')
+    await flush()
+    expect(tabs(w)[0].text().trim()).toBe('My title')
+    const activeId = mem.getItem('fcp_active') as string
+    const store = JSON.parse(localStorage.getItem('fcp_sessions') as string) as Record<string, { title?: string }>
+    expect(store[activeId].title).toBe('My title')
+
+    // A later message must not wipe the title (the deep save carries it).
+    await w.find('textarea[placeholder*="Message"]').setValue('more')
+    await clickText(w, 'Send')
+    expect(tabs(w)[0].text().trim()).toBe('My title')
+  })
+
+  it('the pencil renames the active tab; Esc cancels; clearing falls back to the derived label', async () => {
+    const w = mount(App)
+    await w.find('textarea[placeholder*="Message"]').setValue('session A')
+    await clickText(w, 'Send')
+
+    // Pencil (aria-label) opens the rename on the active tab; Esc closes it.
+    await clickAria(w, 'Rename tab')
+    expect(w.find('.tab-rename-input').exists()).toBe(true)
+    await w.find('.tab-rename-input').trigger('keydown.esc')
+    await flush()
+    expect(w.find('.tab-rename-input').exists()).toBe(false)
+    expect(tabs(w)[0].text().trim()).toBe('session A')
+
+    // Open again, clear the text, Enter: the title is gone, the derived label is back.
+    await clickAria(w, 'Rename tab')
+    await w.find('.tab-rename-input').setValue('')
+    await w.find('.tab-rename-input').trigger('keydown.enter')
+    await flush()
+    expect(tabs(w)[0].text().trim()).toBe('session A')
+    const activeId = mem.getItem('fcp_active') as string
+    const store = JSON.parse(localStorage.getItem('fcp_sessions') as string) as Record<string, { title?: string }>
+    expect(store[activeId].title).toBeUndefined()
   })
 
   it('0 Previous/Next session buttons survive anywhere', () => {

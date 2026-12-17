@@ -43,7 +43,7 @@ const settingsOpen = ref(false)
 // byte-identical to before.
 const {
   endpoint, msgInput, busy, activeId, keyInput, modelInput,
-  session, sessionList, onModelInput, setModel, onKeyInput, clearKey, clearModel, sel, toggle
+  session, sessionList, renameSession, onModelInput, setModel, onKeyInput, clearKey, clearModel, sel, toggle
 } = st
 const { rpProgress, pingInput, useTools, toolsTime, toolsInfo, openaiMode, thinkingLevel, persistSetting, resetRequestSettings } = rt
 const { send } = sd
@@ -132,6 +132,7 @@ function switchSession(id: string) { setActive(id); activeId.value = id }
       :active-id="activeId"
       :session-list="sessionList"
       @switch="switchSession"
+      @rename="renameSession"
     />
     <ChatList
       :session="session"

@@ -56,6 +56,7 @@ export type AppKey =
   | 'resetSettings'
   | 'sessionTabs'
   | 'sessionTab'
+  | 'renameTab'
   | 'roleAssistant'
   | 'roleUser'
   | 'tipApiKey'
@@ -144,6 +145,7 @@ const M = {
     resetSettings: 'Reset settings',
     sessionTabs: 'Sessions',
     sessionTab: 'Session',
+    renameTab: 'Rename tab',
     send: 'Send',
     composerPlaceholder: 'Message… (Ctrl/Cmd+Enter to send)',
     thinking: 'Thinking…',
@@ -210,6 +212,7 @@ const M = {
     resetSettings: 'Einstellungen zurücksetzen',
     sessionTabs: 'Sitzungen',
     sessionTab: 'Sitzung',
+    renameTab: 'Sitzung umbenennen',
     send: 'Senden',
     composerPlaceholder: 'Nachricht… (Strg/Cmd+Enter zum Senden)',
     thinking: 'Denkt…',
@@ -276,6 +279,7 @@ const M = {
     resetSettings: 'Restablecer ajustes',
     sessionTabs: 'Sesiones',
     sessionTab: 'Sesión',
+    renameTab: 'Renombrar pestaña',
     send: 'Enviar',
     composerPlaceholder: 'Mensaje… (Ctrl/Cmd+Enter para enviar)',
     thinking: 'Pensando…',
@@ -342,6 +346,7 @@ const M = {
     resetSettings: 'Réinitialiser les paramètres',
     sessionTabs: 'Sessions',
     sessionTab: 'Session',
+    renameTab: 'Renommer l\'onglet',
     send: 'Envoyer',
     composerPlaceholder: 'Message… (Ctrl/Cmd+Entrée pour envoyer)',
     thinking: 'En écriture…',
@@ -408,6 +413,7 @@ const M = {
     resetSettings: '設定を初期化',
     sessionTabs: 'セッション',
     sessionTab: 'セッション',
+    renameTab: 'タブ名を変更',
     send: '送信',
     composerPlaceholder: 'メッセージ… (Ctrl/Cmd+Enter で送信)',
     thinking: '思考中…',
@@ -474,6 +480,7 @@ const M = {
     resetSettings: '설정 초기화',
     sessionTabs: '세션',
     sessionTab: '세션',
+    renameTab: '탭 이름 변경',
     send: '보내기',
     composerPlaceholder: '메시지… (Ctrl/Cmd+Enter로 전송)',
     thinking: '생각 중…',
@@ -540,6 +547,7 @@ const M = {
     resetSettings: 'Redefinir configurações',
     sessionTabs: 'Sessões',
     sessionTab: 'Sessão',
+    renameTab: 'Renomear aba',
     send: 'Enviar',
     composerPlaceholder: 'Mensagem… (Ctrl/Cmd+Enter para enviar)',
     thinking: 'Pensando…',
@@ -606,6 +614,7 @@ const M = {
     resetSettings: 'Сбросить настройки',
     sessionTabs: 'Сессии',
     sessionTab: 'Сессия',
+    renameTab: 'Переименовать вкладку',
     send: 'Отправить',
     composerPlaceholder: 'Сообщение… (Ctrl/Cmd+Enter для отправки)',
     thinking: 'Думает…',
@@ -672,6 +681,7 @@ const M = {
     resetSettings: '重置设置',
     sessionTabs: '会话',
     sessionTab: '会话',
+    renameTab: '重命名标签',
     send: '发送',
     composerPlaceholder: '消息… (Ctrl/Cmd+Enter 发送)',
     thinking: '思考中…',
