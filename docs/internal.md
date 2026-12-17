@@ -1701,6 +1701,28 @@ the hint face (day/night), and a real in-editor selection drag moving text.
 
 ---
 
+### 2026-12-17 -- vite dev server CORS now names localhost:5174 beside 5173 (owner's word "Update the vite conf to allow the cors on the localhost:5174 also")
+
+vite.config.ts: server.cors gains an explicit origin list -- http://localhost:5173,
+http://127.0.0.1:5173, http://localhost:5174, http://127.0.0.1:5174 -- 5174 being the
+second instance Vite opens when 5173 is busy. NAMED in the config comment too: an
+explicit list REPLACES Vite's permissive any-origin default, so a page served from a LAN
+IP asking cross-origin is now refused (extend the list if that day comes); and the
+proxied /v1 responses still carry whatever CORS the LLM server itself sends -- this
+governs only what THIS dev server answers. The loopback/remote precedence note above the
+block stands untouched.
+
+PROOF (live, dev server on 5173, curl re-taken): Origin http://localhost:5174 ->
+`Access-Control-Allow-Origin: http://localhost:5174` + 200; Origin http://127.0.0.1:5174
+-> echoed too; stranger Origin http://localhost:9999 -> 0 ACAO header (refused). Test
+dev server killed by its PID.
+
+Checks at this landing: vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20
+files / 114 tests (config outside the suites); vite build ok. FILES, numstat re-taken:
+vite.config.ts 17/0.
+
+---
+
 ## Verifier commands
 
 ```bash

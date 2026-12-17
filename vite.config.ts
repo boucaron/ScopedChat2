@@ -43,6 +43,24 @@ export default defineConfig({
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(pkg.version),
   },
   server: {
+    // CORS (17 Dec 2026, the owner's word "Update the vite conf to allow the cors on the
+    // localhost:5174 also"): the loopback dev origins this dev server answers cross-origin
+    // requests FROM -- 5173 (the default dev port) AND 5174 (the second instance Vite
+    // opens when 5173 is busy), localhost and 127.0.0.1 spellings each. Named consequence,
+    // plain: an explicit list REPLACES Vite's permissive default (any origin) -- a page
+    // served from a LAN IP asking this server cross-origin would now be refused; extend
+    // the list if that day comes. Named limit: this governs what THIS server answers;
+    // the proxied /v1 responses still carry whatever CORS the LLM server itself sends,
+    // and REMOTE-endpoint direct requests stay governed by that server (the precedence
+    // note above stands untouched).
+    cors: {
+      origin: [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost:5174',
+        'http://127.0.0.1:5174',
+      ],
+    },
     proxy: {
       '/v1': {
         target: proxyTarget,
