@@ -356,7 +356,7 @@ const M = {
     closeTabConfirm: 'Cet onglet et toute sa session sont définitivement supprimés.',
     dropImageRejected: 'Les images ne sont pas acceptées dans la zone de saisie.',
     removeFromContext: 'Enlever du contexte',
-    restoreFromContext: 'Restaurer du contexte',
+    restoreFromContext: 'Rétablir dans le contexte',
     exportAll: 'Exporter',
     importSession: 'Importer',
     settings: 'Paramètres',

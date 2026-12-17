@@ -1823,6 +1823,24 @@ warnings; vitest 20 files / 114 tests passed; vite build ok. 0 push.
 
 ---
 
+### 2026-12-17 -- ASK 3: fr 'Restaurer du contexte' -> 'Rétablir dans le contexte' (owner's word "Yes")
+
+ASK 3, REMAINS row 2 item 2, ruled at the owner's word "Yes" -- the hand's proposed
+wording stands (his override door, as with 'Dériver', unused this time). The line,
+read whole at src/i18n/app.ts:359, read restoreFromContext: 'Restaurer du contexte'
+-- odd French, named 17 Dec by the 'Enlever du contexte' section as "reads odd French
+too... awaiting its own word". Live use proven before the act: src/ui/menuGroups.ts:82
+builds the menu label t('restoreFromContext'); 0 test pins the string.
+
+ACT: one line changed, value now 'Rétablir dans le contexte' -- the clean opposite of
+the owner's own 'Enlever du contexte', 'Rétablir' being standing French UI for restore.
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20
+files / 114 tests; vite build ok); diff re-taken 1 added / 1 removed in app.ts, file
+still 822 lines, eol still i/crlf w/crlf. 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
