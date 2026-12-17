@@ -831,6 +831,19 @@ built JS carries the new keys.
 
 ---
 
+### 2026-12-17 -- i18n: the endpoint field is labeled 'Endpoint URL' (one line, per the rule above)
+
+The owner's word: "We should have 'Endpoint URL' fix this one". The `endpoint` key (caption +
+placeholder + aria-label of the connection field -- ControlsRow.vue:179/:184/:185, sole
+consumer) read 'llama.cpp endpoint (http://host:8080/v1)'; shortened in all 9 locales (en
+'Endpoint URL'; Endpunkt-URL / URL del endpoint / URL de l'endpoint / エンドポイントURL /
+엔드포인트 URL / URL do endpoint / URL эндпоинта / 端点 URL). The example URL and the
+llama.cpp-mention the old strings carried live on in `tipEndpoint`, the tooltip of the same
+field. 0 test pins the strings. Checks green (vue-tsc 0, eslint 0 errors / 7 warnings, vitest
+19/98, build ok).
+
+---
+
 ## Verifier commands
 
 ```bash
