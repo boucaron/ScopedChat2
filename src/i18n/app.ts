@@ -57,6 +57,8 @@ export type AppKey =
   | 'sessionTabs'
   | 'sessionTab'
   | 'renameTab'
+  | 'scrollTabsLeft'
+  | 'scrollTabsRight'
   | 'roleAssistant'
   | 'roleUser'
   | 'tipApiKey'
@@ -146,6 +148,8 @@ const M = {
     sessionTabs: 'Sessions',
     sessionTab: 'Session',
     renameTab: 'Rename tab',
+    scrollTabsLeft: 'Scroll tabs left',
+    scrollTabsRight: 'Scroll tabs right',
     send: 'Send',
     composerPlaceholder: 'Message… (Ctrl/Cmd+Enter to send)',
     thinking: 'Thinking…',
@@ -213,6 +217,8 @@ const M = {
     sessionTabs: 'Sitzungen',
     sessionTab: 'Sitzung',
     renameTab: 'Sitzung umbenennen',
+    scrollTabsLeft: 'Tabs nach links scrollen',
+    scrollTabsRight: 'Tabs nach rechts scrollen',
     send: 'Senden',
     composerPlaceholder: 'Nachricht… (Strg/Cmd+Enter zum Senden)',
     thinking: 'Denkt…',
@@ -280,6 +286,8 @@ const M = {
     sessionTabs: 'Sesiones',
     sessionTab: 'Sesión',
     renameTab: 'Renombrar pestaña',
+    scrollTabsLeft: 'Desplazar pestañas a la izquierda',
+    scrollTabsRight: 'Desplazar pestañas a la derecha',
     send: 'Enviar',
     composerPlaceholder: 'Mensaje… (Ctrl/Cmd+Enter para enviar)',
     thinking: 'Pensando…',
@@ -347,6 +355,8 @@ const M = {
     sessionTabs: 'Sessions',
     sessionTab: 'Session',
     renameTab: 'Renommer l\'onglet',
+    scrollTabsLeft: 'Faire défiler les onglets vers la gauche',
+    scrollTabsRight: 'Faire défiler les onglets vers la droite',
     send: 'Envoyer',
     composerPlaceholder: 'Message… (Ctrl/Cmd+Entrée pour envoyer)',
     thinking: 'En écriture…',
@@ -414,6 +424,8 @@ const M = {
     sessionTabs: 'セッション',
     sessionTab: 'セッション',
     renameTab: 'タブ名を変更',
+    scrollTabsLeft: 'タブを左にスクロール',
+    scrollTabsRight: 'タブを右にスクロール',
     send: '送信',
     composerPlaceholder: 'メッセージ… (Ctrl/Cmd+Enter で送信)',
     thinking: '思考中…',
@@ -481,6 +493,8 @@ const M = {
     sessionTabs: '세션',
     sessionTab: '세션',
     renameTab: '탭 이름 변경',
+    scrollTabsLeft: '탭을 왼쪽으로 스크롤',
+    scrollTabsRight: '탭을 오른쪽으로 스크롤',
     send: '보내기',
     composerPlaceholder: '메시지… (Ctrl/Cmd+Enter로 전송)',
     thinking: '생각 중…',
@@ -548,6 +562,8 @@ const M = {
     sessionTabs: 'Sessões',
     sessionTab: 'Sessão',
     renameTab: 'Renomear aba',
+    scrollTabsLeft: 'Rolar abas para a esquerda',
+    scrollTabsRight: 'Rolar abas para a direita',
     send: 'Enviar',
     composerPlaceholder: 'Mensagem… (Ctrl/Cmd+Enter para enviar)',
     thinking: 'Pensando…',
@@ -615,6 +631,8 @@ const M = {
     sessionTabs: 'Сессии',
     sessionTab: 'Сессия',
     renameTab: 'Переименовать вкладку',
+    scrollTabsLeft: 'Прокрутить вкладки влево',
+    scrollTabsRight: 'Прокрутить вкладки вправо',
     send: 'Отправить',
     composerPlaceholder: 'Сообщение… (Ctrl/Cmd+Enter для отправки)',
     thinking: 'Думает…',
@@ -682,6 +700,8 @@ const M = {
     sessionTabs: '会话',
     sessionTab: '会话',
     renameTab: '重命名标签',
+    scrollTabsLeft: '向左滚动标签',
+    scrollTabsRight: '向右滚动标签',
     send: '发送',
     composerPlaceholder: '消息… (Ctrl/Cmd+Enter 发送)',
     thinking: '思考中…',

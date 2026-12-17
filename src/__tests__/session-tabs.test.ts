@@ -168,6 +168,49 @@ describe('session tabs (one page, click to switch)', () => {
     }
   })
 
+  it('the strip arrows move the tabs through the scroll API and the pencil stands outside the strip', async () => {
+    // jsdom measures 0 everywhere -- give the strip real widths, stub scrollBy, and drive
+    // the arrow state through the strip's own scroll event. Restore after: 0 leakage.
+    const steps: number[] = []
+    const byOrig = Element.prototype.scrollBy
+    Element.prototype.scrollBy = function (this: Element, arg?: ScrollToOptions | number) {
+      steps.push(typeof arg === 'object' && arg !== null ? Number(arg.left ?? 0) : 0)
+    }
+    try {
+      const w = mount(App)
+      await w.find('textarea[placeholder*="Message"]').setValue('session A')
+      await clickText(w, 'Send')
+      await clickMenu(w, 'Session', 'New')
+      const strip = w.find('.tab-strip')
+      expect(strip.exists()).toBe(true)
+      const el = strip.element as HTMLElement
+      Object.defineProperty(el, 'clientWidth', { value: 300, configurable: true })
+      Object.defineProperty(el, 'scrollWidth', { value: 900, configurable: true })
+      Object.defineProperty(el, 'scrollLeft', { value: 0, configurable: true })
+      // The pencil is a SIBLING of the strip, not inside it: visible at any scroll position.
+      expect(w.find('.tab-bar > .tab-rename-btn').exists()).toBe(true)
+      expect(w.find('.tab-strip > .tab-rename-btn').exists()).toBe(false)
+      await strip.trigger('scroll'); await flush()
+      const left = w.find('button.tab-scroll-left')
+      const right = w.find('button.tab-scroll-right')
+      expect(left.attributes('disabled')).toBeDefined()      // 0 scrollLeft -- shut at the start
+      expect(right.attributes('disabled')).toBeUndefined()   // 900 > 300 -- room to go right
+      await right.trigger('click')
+      expect(steps.length).toBe(1)
+      expect(steps[0]).toBeGreaterThan(0)
+      // Park at the far end (scrollWidth 900 - clientWidth 300): right shut, left awake.
+      Object.defineProperty(el, 'scrollLeft', { value: 600, configurable: true })
+      await strip.trigger('scroll'); await flush()
+      expect(right.attributes('disabled')).toBeDefined()
+      expect(left.attributes('disabled')).toBeUndefined()
+      await left.trigger('click')
+      expect(steps.length).toBe(2)
+      expect(steps[1]).toBeLessThan(0)
+    } finally {
+      Element.prototype.scrollBy = byOrig
+    }
+  })
+
   it('0 Previous/Next session buttons survive anywhere', () => {
     const w = mount(App)
     const labels = [...w.findAll('button')].map((b: any) => b.element.getAttribute('aria-label'))

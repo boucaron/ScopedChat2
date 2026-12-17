@@ -1326,6 +1326,53 @@ active-tab follow-through are jsdom-unreadable CSS/gestures (row C).
 
 ---
 
+### 2026-12-17 -- tab strip gets left/right arrow buttons and the pencil moves outside the scroll area (owner's word "Better than nothing. May be we can put a left and right arrow and make a component that is moving the tabs without using a scroller, also we need to have the renaming button visible also")
+
+SHAPE LANDED:
+1. The tabs moved into their own .tab-strip div (TabBar.vue). THREE things now sit on the
+   fixed outer row, OUTSIDE the scroll area: left chevron button, right chevron button,
+   rename pencil. The pencil is therefore visible at EVERY scroll position -- the ask's
+   second half, true by construction, 0 measuring needed.
+2. The arrows ARE the moving component: each press calls the strip's scrollBy with a step
+   of 80% of the strip's own width, smooth -- tabs move without the user dragging anything.
+   Each arrow disables at its own end of the strip, measured from scrollLeft /
+   clientWidth / scrollWidth on the strip's scroll event, on mount, on resize, and after
+   every active-tab move. A stale arrow could at worst press harmlessly: a browser clamps
+   scrollBy at the ends.
+3. role=tablist moved from the nav onto the strip div -- the tabs are its direct children,
+   the a11y shape the role wants. role=tab / aria-selected pins all held unchanged.
+4. Desktop: the strip flexes and WRAPS exactly like the old bar; arrows display: none
+   there (0 need, 0 show). Below 1024px the strip itself is the scroller (nowrap, overflow-x
+   auto, snap, overscroll containment, touch momentum -- the trio the previous block put on
+   .tab-bar now stands inert: with the strip inside at min-width 0 / flex 1, the .tab-bar
+   row cannot overflow, history kept 0 rewrite). Chevrons: 32px transparent squares,
+   --sc-muted, hover to --sc-fg, dimmed 0.4 when disabled -- the pencil's own vocabulary.
+5. i18n: two new keys (scrollTabsLeft / scrollTabsRight) x 9 locales, used as the arrows'
+   aria-label + title.
+
+jsdom FINDING (named): jsdom measures clientWidth / scrollWidth / scrollLeft as 0 for
+0 laid-out element, so the arrows measure shut-at-both-ends in tests -- the guards keep 0
+crash. The new test GIVES the strip real widths via defineProperty (300 / 900), stubs
+Element.prototype.scrollBy to record the steps, drives the state through the strip's own
+scroll event, and pins: left shut at scrollLeft 0, right open; right press records a
+positive step; parked at 600 (900 - 300) the pair flips; left press records a negative
+step. It also pins the pencil as a SIBLING of the strip (present .tab-bar >
+.tab-rename-btn, absent .tab-strip > .tab-rename-btn). Prototype restored in finally --
+0 leakage to other suites.
+
+FILES modified, numstat re-taken: TabBar.vue 91/29 (strip div, two arrow buttons,
+measure/scrollStep/lifecycle wiring; the 29 deleted lines are the old nav-body re-indented
+by eslint --fix, the App.vue precedent), app.css 63/0 (strip + chevrons block, mobile media
+pair), session-tabs.test.ts 43/0, i18n/app.ts 20/0 (2 keys x 9 + the union pair).
+
+TEST COUNTS, re-taken: 17 files / 97 tests (1 test added). Checks at this landing: vue-tsc
+0, eslint 0 errors / 7 pre-existing warnings, vite build ok.
+
+STILL OWED: the owner's browser reading -- the arrows' step feel, the snap/drag combo, the
+pencil standing fixed while tabs slide (row C).
+
+---
+
 ## Verifier commands
 
 ```bash

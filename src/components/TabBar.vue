@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAppLocale } from '../i18n/app'
 import type { Session } from '../types'
 
@@ -41,17 +41,47 @@ const editingId = ref<string | null>(null)
 // tab-bar mobile block). When the ACTIVE tab moves -- New, Fork, a switch -- and it sits
 // off-screen, ask the strip to bring it into view. jsdom ships no scrollIntoView: the
 // typeof guard makes this 0 work there, and a test stubs the method to pin the ask.
+//
+// ARROWS (same day, the owner's word "Better than nothing. May be we can put a left and
+// right arrow and make a component that is moving the tabs without using a scroller, also
+// we need to have the renaming button visible also"): the two chevron buttons move the
+// strip by one page of its own width (80%) through scrollBy -- no drag needed. They sit
+// OUTSIDE the scrolling strip, as do the pencil, so the pencil is visible at any scroll
+// position (the ask's second half). Each arrow disables at its own end of the strip,
+// measured from scrollLeft / clientWidth / scrollWidth on the strip's own scroll event,
+// on mount and on resize; a browser clamps 0 of these numbers at the ends anyway, so a
+// stale arrow could press harmlessly at worst. jsdom measures 0 everywhere: the guards
+// keep 0 crash, and a test defines the three widths + scrollBy to pin the whole shape.
 const navRef = ref<HTMLElement | null>(null)
+const stripRef = ref<HTMLElement | null>(null)
+const atStart = ref(true)
+const atEnd = ref(true)
 function scrollActiveIntoView(): void {
   const el = navRef.value?.querySelector('[aria-selected="true"]') ?? null
   if (el && typeof el.scrollIntoView === 'function') {
     el.scrollIntoView({ inline: 'nearest', block: 'nearest' })
   }
 }
+function measureStrip(): void {
+  const strip = stripRef.value
+  if (!strip) return
+  atStart.value = strip.scrollLeft <= 0
+  atEnd.value = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1
+}
+function scrollStep(dir: number): void {
+  const strip = stripRef.value
+  if (!strip || typeof strip.scrollBy !== 'function') return
+  strip.scrollBy({ left: dir * Math.max(1, strip.clientWidth * 0.8), behavior: 'smooth' })
+}
 watch(
   [() => props.activeId, sessions],
-  () => { nextTick(scrollActiveIntoView) }
+  () => { nextTick(() => { scrollActiveIntoView(); measureStrip() }) }
 )
+onMounted(() => {
+  window.addEventListener('resize', measureStrip)
+  nextTick(measureStrip)
+})
+onBeforeUnmount(() => { window.removeEventListener('resize', measureStrip) })
 
 function labelFor(s: Session, i: number): string {
   const stored = (s.title || '').trim()
@@ -79,37 +109,69 @@ function saveRename(id: string, value: string) {
   <nav
     ref="navRef"
     class="tab-bar"
-    role="tablist"
     :aria-label="t('sessionTabs')"
   >
-    <template
-      v-for="(s, i) in sessions"
-      :key="s.id"
+    <button
+      type="button"
+      class="tab-scroll-btn tab-scroll-left"
+      :aria-label="t('scrollTabsLeft')"
+      :title="t('scrollTabsLeft')"
+      :disabled="atStart"
+      @click="scrollStep(-1)"
     >
-      <input
-        v-if="editingId === s.id"
-        v-model="s.title"
-        class="tab-rename-input"
-        type="text"
-        autofocus
-        :aria-label="t('renameTab')"
-        @keydown.enter.prevent="saveRename(s.id, s.title || '')"
-        @keydown.esc.prevent="editingId = null"
-        @blur="saveRename(s.id, s.title || '')"
+      <q-icon
+        size="16"
+        name="chevron_left"
+      />
+    </button>
+    <div
+      ref="stripRef"
+      class="tab-strip"
+      role="tablist"
+      @scroll="measureStrip"
+    >
+      <template
+        v-for="(s, i) in sessions"
+        :key="s.id"
       >
-      <button
-        v-else
-        type="button"
-        role="tab"
-        class="tab-btn"
-        :aria-selected="s.id === activeId"
-        :title="labelFor(s, i)"
-        @click="emit('switch', s.id)"
-        @dblclick="startRename(s.id)"
-      >
-        {{ labelFor(s, i) }}
-      </button>
-    </template>
+        <input
+          v-if="editingId === s.id"
+          v-model="s.title"
+          class="tab-rename-input"
+          type="text"
+          autofocus
+          :aria-label="t('renameTab')"
+          @keydown.enter.prevent="saveRename(s.id, s.title || '')"
+          @keydown.esc.prevent="editingId = null"
+          @blur="saveRename(s.id, s.title || '')"
+        >
+        <button
+          v-else
+          type="button"
+          role="tab"
+          class="tab-btn"
+          :aria-selected="s.id === activeId"
+          :title="labelFor(s, i)"
+          @click="emit('switch', s.id)"
+          @dblclick="startRename(s.id)"
+        >
+          {{ labelFor(s, i) }}
+        </button>
+      </template>
+    </div>
+    <button
+      type="button"
+      class="tab-scroll-btn tab-scroll-right"
+      :aria-label="t('scrollTabsRight')"
+      :title="t('scrollTabsRight')"
+      :disabled="atEnd"
+      @click="scrollStep(1)"
+    >
+      <q-icon
+        size="16"
+        name="chevron_right"
+      />
+    </button>
     <button
       type="button"
       class="tab-rename-btn"

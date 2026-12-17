@@ -1178,3 +1178,66 @@ body.body--dark .menu-panel {
     scroll-snap-align: end;
   }
 }
+
+/* TAB STRIP + ARROWS (2026-12-17, the owner's word "Better than nothing. May be we can put
+   a left and right arrow and make a component that is moving the tabs without using a
+   scroller, also we need to have the renaming button visible also"): the tabs moved into
+   their own .tab-strip div (TabBar.vue) so THREE things sit outside the scroll area on the
+   fixed row: the left chevron, the right chevron, and the PENCIL -- the rename button is
+   now visible at every scroll position, 0 hunting. The strip carries role=tablist (moved
+   off the nav; the tabs are its direct children, the a11y shape the role wants). Desktop:
+   the strip flexes and WRAPS like the old bar did, arrows display: none (0 need, 0 show).
+   Below 1024px: the strip is the scroller (the block above put overflow-x auto on .tab-bar
+   -- with the strip inside it, min-width 0 and flex 1 1 auto, the .tab-bar row itself can
+   no longer overflow, so that rule now stands inert, 0 conflict, history kept); the strip
+   gets the nowrap + overflow + snap + overscroll + touch trio itself. The chevrons join
+   the row: 32px squares, transparent, --sc-muted, hover to --sc-fg, dimmed at 0.4 when
+   disabled (the same pencil vocabulary), disabled state measured by TabBar.vue from the
+   strip's scrollLeft / clientWidth / scrollWidth -- 0 CSS work there. */
+.tab-bar {
+  align-items: center;
+}
+.tab-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.tab-scroll-btn {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  .tab-strip {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .tab-scroll-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 4px;
+    min-width: 32px;
+    min-height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sc-muted);
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .tab-scroll-btn:hover:not(:disabled) {
+    color: var(--sc-fg);
+  }
+  .tab-scroll-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .tab-bar .tab-rename-btn {
+    flex: 0 0 auto;
+  }
+}
