@@ -193,3 +193,36 @@ STILL TO WRITE (the whole act, none started):
   mount. See docs/internal.md, CORRECTION of 17 Dec.
 - State at this close (re-taken): HEAD 7d9b427, [ahead 14] before this file joins; this commit
   makes 15. 0 pushed. Owner's eye still owed (row C): the bar at 10px, inward-opening panels.
+
+## SESSION 3 CLOSE (2026-12-17 10:57, written at the owner's order; this file stays UNCOMMITTED
+## per his word -- do not commit it; state re-taken: HEAD 0466c8a, [ahead 22], 0 pushed)
+
+DONE this session -- 12 commits, all local, checks green at every landing (vue-tsc 0, eslint
+0 errors / 7 pre-existing warnings, vitest 19 files / 98 tests, vite build). Each has a dated
+section in docs/internal.md -- READ THAT, 0 numbers here are to be inherited.
+
+- Menubar aligned to NoteNode (the live order): 769e419 (alignment block + q-btn__content row
+  spans + arrow_drop_down glyphs + Header spacer) + 3 owner-prompted fixes: 3d56f91 (10px pills,
+  not 24px -- QBtn size rides use-btn.js defaultSizes), 6e4e6a2 (0 panel clip: Language flyout
+  opens again), a34cdc0 (panels open inward: .menu-panel right:0, .menu-sub right:100% -- 0
+  display scrollbar).
+- Rule ff5b3cf: commit messages one line, no babble.
+- i18n: 8bc21b0 fr 'Enlever du contexte'; b7fbbc7 fr fork 'De river' (with accent in the code);
+  7d9b427 roleUser/roleAssistant x 9 locales (ChatList roleLabel; 2 test pins re-pointed);
+  7c2e8a4 settings labels + tooltips (3 tip keys x 9); 5d02431 'Endpoint URL' x 9; 14aaf5f
+  'Model (required)' + capitalized es/fr/pt/ru; 138d1af dialog 546 -> 720px; f799a64 model
+  input flex-grow 2; 94b0cb6 tipOpenaiMode says unchecked = llama.cpp default; 0466c8a that
+  tooltip now two lines (\n seam).
+
+REMAINS (nothing started, in order of the owner's likely next word):
+1. Row C -- the owner's browser eye on the new bar: 10px pills, inward panels, left-opening
+   Language flyout, drawer. jsdom cannot see layout; several fixes were closed by his eye.
+2. Named findings awaiting a word: fr :299 'Restaurer du contexte' reads odd; 'system' role
+   passes untranslated; thinking-state words (sending)/(receiving) are raw enum; my non-en
+   tooltip/label phrasings are overrulable by the owner's word.
+3. Open from the table session: N2 contrast audit (ratios, NoteNode-style); dead keys
+   ('darkMode','languageLabel'); code-highlight palette taste item; verifier block's stale
+   "75/75" (re-taken truth: 19 files / 98 tests).
+4. Push: 22 commits ahead of origin/main -- the owner's word only.
+5. This HANDOFF.md is MODIFIED-TRACKED, uncommitted by order; the next hand leaves it so until
+   the owner says otherwise, and re-takes all numbers itself.
