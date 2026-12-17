@@ -1772,6 +1772,17 @@ face; recorded, untouched.
 
 ---
 
+### 2026-12-17 -- README screenshot refreshed in place (owner's word "Integrate this updated screenshot in the README")
+
+ScopedChat2.png (repo root, the file README's Screenshot line already points at) replaced
+byte-exact with the owner's new capture: PNG 1248x1326 RGBA, 110,865 bytes (SHA-256
+802d2183c48b46a37cdf42b44bd235ff8a00f812ab79e2eb833e5481abbc03ee matched source and repo
+side with certutil) -- the old 6 Dec frame (113,148 B) is out of the working tree, its
+blob stands in history. 0 README edit needed: line 67 already embeds this path. The
+original stands untouched in Pictures\Screenshots.
+
+---
+
 ## Verifier commands
 
 ```bash
