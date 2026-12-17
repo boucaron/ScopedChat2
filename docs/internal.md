@@ -728,6 +728,39 @@ overflow. Measures in numstat below; 0 CR; new text ASCII only; 0 push.
 
 ---
 
+### 2026-12-17 (later still, same day) -- CORRECTION 3: panels open inward, 0 horizontal scroller on the display
+
+The owner's word: "a bit better there is an overflow on the right side of the screen, and a
+horizontal scroller is created on the whole display, fix that".
+
+CAUSE: the spacer (769e419, the .q-toolbar__title mirror) moved the menu groups to the RIGHT
+end of the header, while slice 1's geometry opens each panel at `left: 0` under its group -- so
+the View panel itself hangs off the right screen edge, and the Language flyout (`left: 100%`
+of its row) reaches further out; the body gains a horizontal scroller. Quasar cannot do this:
+every QMenu positions through useAnchor (QMenu.js:13, :143) + usePositionEngine (QMenu.js:33,
+:236) with an offset/fit correction (offset prop at :100), so NoteNode's right-end groups open
+inward.
+
+THE FIX (1 tracked path): `src/styles/app.css` -- a fourth dated block at the end of the
+alignment area: `.menu-panel { left: auto; right: 0 }` (a panel grows LEFTWARD from its group
+button, which sits inside the header's padding, so nothing crosses the screen edge) and
+`.menu-sub { left: auto; right: 100% }` (a flyout opens at the LEFT side of its parent panel)
+-- the always-inside native mirror of Quasar's flip, valid in this app because the spacer puts
+every group at the right end. Slice 1's left-anchored lines stand as history; the new rules
+carry equal weight and sit later in the file. 0 drawer effect: the drawer's panels and flyouts
+are position: static (the .menu-drawer block), where left/right/top do not apply; its 10px
+indent rides margin-left. 0 markup change, 0 behavior change.
+
+CHECKS re-run (green): vue-tsc exit 0; eslint 0 errors / same 7 pre-existing warnings; vitest
+19 files / 98 tests; vite build ok -- built CSS carries `.menu-panel{...left:auto;right:0}`
+and `.menu-sub{...left:auto;right:100%}` in cascade order after the slice-1/slice-2 rules.
+Numstat below; 0 CR; new text ASCII only; 0 push. Owner's eye still owed (row C): the flyout
+now lands to the LEFT of the View panel -- if a right-opening flyout is wanted instead, the
+ruling needed is a JS-positioned (fixed-coords, flip-at-edge) panel, which is a bigger shape;
+say the word.
+
+---
+
 ## Verifier commands
 
 ```bash

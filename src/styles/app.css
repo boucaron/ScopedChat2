@@ -965,3 +965,29 @@ body.body--dark .menu-panel {
   padding: 2px 16px;
   min-height: 32px;
 }
+
+/* CORRECTION (17 Dec 2026, the fourth block in this area; the owner's word: "a bit better
+   there is an overflow on the right side of the screen, and a horizontal scroller is created
+   on the whole display, fix that"): the spacer that mirrors .q-toolbar__title moved the groups
+   to the RIGHT end of the header, but slice 1 kept the panels opening at left:0 under their
+   group -- so the View panel itself hangs off the right screen edge, and the Language flyout
+   at left:100% of its row reaches even further out; the body gains a horizontal scroller.
+   Quasar never lets a menu do this: every QMenu positions itself with useAnchor (QMenu.js:13,
+   :143) plus usePositionEngine (QMenu.js:33, :236) and a fit-to-viewport correction (its
+   offset prop at :100), so NoteNode's right-end groups open inward. The native mirror, pure
+   CSS: a panel opens RIGHT-aligned to its group (right:0 -- the panel grows leftward from the
+   button, and the buttons sit inside the header's padding, so nothing crosses the edge), and
+   a flyout opens at the LEFT side of its parent panel (right:100%) -- the always-inside
+   version of Quasar's flip, valid in this app because the spacer puts every group at the right
+   end. 0 drawer effect: the drawer's panels and flyouts are position: static (the .menu-drawer
+   block above), where left/right/top do not apply at all; its 10px indent rides margin-left.
+   0 behavior change; 0 markup change. The left-anchored geometry of slice 1 stands as history
+   in the rules above; these lines are the correction, later in the file, equal weight. */
+.menu-panel {
+  left: auto;
+  right: 0;
+}
+.menu-sub {
+  left: auto;
+  right: 100%;
+}
