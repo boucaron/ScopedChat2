@@ -280,6 +280,49 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   reload). Note: the Verifier commands block below still reads "75/75" -- stale
   committed text, left as committed; the re-taken count is 17 files / 84 tests.
 
+### Ctrl/Cmd+Enter really sends now -- the composer hint stops being a promise with nothing behind it (2026-12-17, owner's "Do 3")
+
+- The finding the row above named, restated: `src/` had 0 hits for
+  `keydown`/`keyup`/`ctrlKey` -- only the Send button sent -- while the composer
+  hint (now in 9 translations) promised the chord.
+- Mechanism: a keydown guard on the composer footer in `Composer.vue`
+  (`@keydown.ctrl.enter.prevent` + `@keydown.meta.enter.prevent` -> `trySend()`),
+  not a listener on the `<VEditor>` tag. Why: `<VEditor>`'s template is a
+  `v-if`/`v-else` fragment root (native `<textarea>` vs the Vditor mount node)
+  and Vue drops non-emit listeners on a fragment root; the editor lives INSIDE
+  the footer and keydown bubbles (`@vue/test-utils` 2.6.0 domEvents table,
+  keydown `bubbles: true`), so one footer handler covers both the jsdom build and
+  the browser build.
+- Why it cannot fight Vditor: every Enter branch in vditor 4.0.1 is gated on
+  `!isCtrl(event)` -- `isCtrl` (`node_modules/vditor/dist/index.js:4495`) is
+  platform-aware (Mac: meta only; elsewhere: ctrl only) and the Enter branches at
+  :6848, :10396, :10501, :11069 all carry that guard, so Ctrl/Cmd+Enter is a
+  chord Vditor leaves alone. `.prevent` blocks the browser's own line insertion.
+  Vditor's own hook (`options.keydown`, called at :9684 by `hotkeyEvent`, wired
+  for IR :12178, source/split `vditor-sv` :12808, wysiwyg :15251) was NOT used --
+  it would have moved send-semantics into the generic editor component.
+- Guard parity: `trySend()` refuses exactly what the Send button refuses
+  (`busy || !msgInput.trim()`), so a chord can never send what the button would.
+- 0 change to the inline-edit box: it is mounted in `ChatList.vue`, outside the
+  footer, so Ctrl/Cmd+Enter there still behaves as before (a newline). Wiring that
+  box's chord to Save would be a separate ask; not taken.
+- New suite `src/__tests__/ctrl-enter-sends.test.ts`, 5 tests: Ctrl+Enter posts
+  the draft (1 `streamChat` call, the posted user turn asserted), Cmd+Enter the
+  same, plain Enter 0 calls, Shift+Enter 0 calls, blank draft 0 calls -- with
+  `.send-btn[disabled]` asserted for that same draft first. Mocks `../llm`, so 0
+  network and 0 real Vditor mount.
+- Negative control (run, then reverted): the 2 handler lines were removed from
+  `Composer.vue` and only that suite re-run -- 2 failed / 3 passed, i.e. the two
+  "must send" tests fail without the change and the three "must not send" tests
+  are not decoration. `Composer.vue` restored byte for byte (`git diff` shows the
+  intended shape only).
+- Checks: vue-tsc 0, eslint 0 errors (the same 7 pre-existing `no-explicit-any`
+  warnings -- the new suite adds 0 `any`), vitest 18 files / 89 tests, vite build
+  ok. Cost: 1 component edit, 1 new test file, 0 new dependencies, 0 i18n value
+  change (the en text stays exactly as written), 0 dev-server restart. The counts
+  in the section above (17 files / 84 tests) were true at commit `898fbae` and are
+  superseded by this one.
+
 ---
 
 ## Verifier commands

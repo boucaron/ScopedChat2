@@ -51,7 +51,8 @@ const { locale, t } = useAppLocale()
 // re-mounts the composer in the NEW language instead of keeping the language
 // it first mounted in. The en_US value keeps the word "Message": the suites
 // locate the composer by textarea[placeholder*="Message"] (see the header
-// note above) and always resolve to en_US.
+// note above) and always resolve to en_US. The Ctrl/Cmd+Enter this text
+// promises is implemented in Composer.vue (a keydown guard on the footer).
 const placeholder = computed(() => props.placeholder ?? t('composerPlaceholder'))
 let editor: InstanceType<typeof Vctor> | null = null
 // Guards against the value-sync loop: user typing -> input -> parent updates
