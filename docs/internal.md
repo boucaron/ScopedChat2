@@ -1570,6 +1570,33 @@ stand -- they were asked for in their own words.
 
 ---
 
+### 2026-12-17 -- the tab strip is one line + arrows AT EVERY WIDTH (the real ask: "I mean to use the left and right arrows and display on a single line if there are many many tabs !")
+
+The strip's mobile vocabulary is PROMOTED to the base (styles/app.css, the STRIP AT EVERY
+WIDTH block): .tab-bar nowrap; .tab-strip = flex 1 1 auto + min-width 0 + nowrap +
+overflow-x auto + snap + overscroll containment + touch; .tab-scroll-btn = inline-flex
+(32px squares, hover/disabled vocabulary copied from before) -- the chevrons now stand in
+the row on DESKTOP too, end-of-strip dimming stays TabBar.vue's scrollLeft/clientWidth/
+scrollWidth measurement (0 CSS work, 0 logic change). Base pills get flex 0 0 auto +
+scroll-snap-align nearest, the rename input flex 0 0 auto, the pencil flex 0 0 auto +
+snap-align end -- FOUND DURING THE PROOF: without flex 0 0 auto at the base the desktop
+pills SHRANK to fit (scrollable false) instead of overflowing into the scroller.
+Scrollbar hiding loses its media pair -- hidden chrome at every width. The mobile media
+blocks keep only what is width-specific: the compressed 140px pills (and the inert-older
+.tab-bar overflow rule stands as written).
+
+PROOF (headless Chromium, 1280x800, 12 seeded tabs): 12 pills in 1 row (1 distinct top),
+strip 32px tall, scrollable TRUE, both arrows computed display flex, right-arrow click
+moves scrollLeft. Scratch script lives outside the repo (home/admin/tmp).
+
+Checks at this landing: vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 18
+files / 102 tests (CSS-only landing, 0 DOM change); vite build ok. FILES, numstat
+re-taken: styles/app.css 52/43. OWED to the owner's browser eye: the one-line strip +
+arrows face at desktop widths (jsdom reads no CSS; the headless proof counts as behavior
+evidence only).
+
+---
+
 ## Verifier commands
 
 ```bash

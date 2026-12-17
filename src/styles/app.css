@@ -1094,6 +1094,8 @@ body.body--dark .menu-panel {
   padding: 4px 12px;
   min-height: 32px;
   max-width: 220px;
+  flex: 0 0 auto;
+  scroll-snap-align: nearest;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -1125,6 +1127,7 @@ body.body--dark .menu-panel {
   padding: 4px 8px;
   min-height: 32px;
   max-width: 220px;
+  flex: 0 0 auto;
   border: 1px solid var(--sc-border);
   border-radius: 8px;
   background: var(--sc-input-bg);
@@ -1135,6 +1138,8 @@ body.body--dark .menu-panel {
   align-items: center;
   padding: 4px 8px;
   min-height: 32px;
+  flex: 0 0 auto;
+  scroll-snap-align: end;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -1202,49 +1207,52 @@ body.body--dark .menu-panel {
    the row: 32px squares, transparent, --sc-muted, hover to --sc-fg, dimmed at 0.4 when
    disabled (the same pencil vocabulary), disabled state measured by TabBar.vue from the
    strip's scrollLeft / clientWidth / scrollWidth -- 0 CSS work there. */
+/* STRIP AT EVERY WIDTH (2026-12-17, the owner's clarification verbatim: "No I don't mean
+   to put the logo. I mean to use the left and right arrows and display on a single line if
+   there are many many tabs !"): the strip's mobile vocabulary is PROMOTED to the base --
+   one line at every width, arrows in the row at every width (end-of-strip dimming stays
+   TabBar.vue's measurement work, 0 CSS work), snap + overscroll containment + touch scroll
+   everywhere. The mobile media pair below keeps ONLY what is width-specific: the compressed
+   140px pills. The .tab-bar blocks (the older one at the tab-rename section and the older
+   mobile one) stand as written -- the nowrap here simply supersedes the wrap. */
 .tab-bar {
   align-items: center;
+  flex-wrap: nowrap;
 }
 .tab-strip {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex: 1 1 auto;
   min-width: 0;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
 }
 .tab-scroll-btn {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 4px;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sc-muted);
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+}
+.tab-scroll-btn:hover:not(:disabled) {
+  color: var(--sc-fg);
+}
+.tab-scroll-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 @media (max-width: 1023.98px) {
-  .tab-strip {
-    flex: 1 1 auto;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
-  }
-  .tab-scroll-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    padding: 4px;
-    min-width: 32px;
-    min-height: 32px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--sc-muted);
-    cursor: pointer;
-    transition: background-color 0.3s, color 0.3s;
-  }
-  .tab-scroll-btn:hover:not(:disabled) {
-    color: var(--sc-fg);
-  }
-  .tab-scroll-btn:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
   .tab-bar .tab-rename-btn {
     flex: 0 0 auto;
   }
@@ -1259,16 +1267,17 @@ body.body--dark .menu-panel {
    bar the owner named). 0 behavior change: scrollBy / scrollIntoView / snap all read the
    same scrollable overflow with the bar hidden. Scoped to the same mobile media pair as
    the strip block above; the desktop strip wraps and owns 0 scroller to begin with. */
-@media (max-width: 1023.98px) {
-  .tab-strip {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .tab-strip::-webkit-scrollbar {
-    width: 0;
-    height: 0;
-    display: none;
-  }
+/* 17 Dec 2026 follow-up (single line at every width, see the STRIP AT EVERY WIDTH block
+   above): the hiding loses its media pair -- the strip now owns a scroller at every width,
+   so the chrome stays hidden at every width. */
+.tab-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tab-strip::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 /* TAB BAR BOTTOM BREATH (2026-12-17, the owner's word "great, now add a small
