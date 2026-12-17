@@ -33,6 +33,46 @@ body.body--dark {
   --sc-accent: #6ea0ff;
 }
 
+/* --- Day/night flip cross-fade (row N1, copied FROM NoteNode, 17 Dec 2026, the owner's word "Do N1") ---
+   NoteNode carries `transition: background-color 0.3s, color 0.3s` on its two mode classes -- measured at
+   `src/views/BrowseView.vue:160` and `:170`, inside `.my-app-dark` and `.my-app-day`. This application had
+   0 `transition` anywhere before this block (measured: a grep over `src/styles/app.css` answered 0), so a
+   Day/Night press snapped every panel from one palette to the other in one frame. Same two properties,
+   same 0.3s, same spelling.
+   WHY A HOST LIST HERE AND NOT ONE RULE: `transition` is not inherited, and every surface of this skin
+   paints its own token background -- `body` at :76 (props :78-79), `button` at :92 (bg :96, colour :97,
+   which covers `.send-btn` at :111 too), `.native-header` at :115 (bg :121), `.native-controls` at :140
+   (bg :146), the shared inputs at :160 (bg :166), `.native-list` at :174 (bg :179), `.msg-item` at :181,
+   the inline-edit textarea at :200 (bg :205), `.vditor-edit` at :212 (bg :218), `.reasoning-body` at
+   :256 (bg :261), `.reasoning-copy` at :266 (colour :275), `.vditor-readonly` at :287 and
+   `.vditor-readonly .vditor-reset` at :306 -- so each host needs its own line. `.reasoning-box` is NOT
+   in the list: measured, it carries `margin-top` only (:243) and paints nothing. NoteNode's own two-class copy reaches only the element that carries the mode
+   class; copied line-for-line here it would cross-fade `<body>` and nothing else.
+   WHAT DOES NOT CROSS-FADE, named: `border-color` -- NoteNode's list is `background-color` plus `color`
+   only, so borders snap in both applications; and Vditor's own internals, whose colours come from the vars
+   remapped on `.vditor` under `body--dark` further down this file, where 0 transition is added because
+   those elements are the vendor's. `button:hover` now fades over the same 0.3s, since a transition applies
+   to every `background-color` change and not only to the flip -- NoteNode's copy carries the same trait.
+   0 `prefers-reduced-motion` guard here, because NoteNode carries none: adding one is a ruling for its own
+   ask, 0 a detail of this one. */
+body,
+button,
+.native-header,
+.native-controls,
+.native-input,
+.native-field input,
+.native-controls input,
+.native-list,
+.native-list .msg-item,
+.native-list .msg-edit textarea,
+.msg-edit .vditor-edit,
+.msg-item .reasoning-body,
+.msg-item .reasoning-copy,
+.vditor-readonly,
+.vditor-readonly .vditor-reset {
+  transition: background-color 0.3s, color 0.3s;
+}
+
 body {
   margin: 0;
   background: var(--sc-page-bg);

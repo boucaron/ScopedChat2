@@ -323,6 +323,43 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
   in the section above (17 files / 84 tests) were true at commit `898fbae` and are
   superseded by this one.
 
+### The Day/Night flip cross-fades now -- row N1 copied FROM NoteNode (2026-12-17, owner's "Do N1")
+
+- The direction, named first: the ask of 17 Dec read "align the dark mode of ... NoteNode to ScopedChat2",
+  a NoteNode act was written and then taken back at the owner's word ("Revert the last commit on NoteNode
+  immediatly !"), and NoteNode now stands at its own `4ee812a` with 0 dark-mode change of 17 Dec in its tree
+  (its `style.css` re-reads 154 lines, byte-identical to `858442f`, gate green at `logs/gate/20261217-084512`).
+  The direction he meant is NoteNode INTO this app, and this block is the first landing of it.
+- What NoteNode had and this app did not: `transition: background-color 0.3s, color 0.3s` on its two mode
+  classes -- re-read this stop at `NoteNode/frontend/notenode-app/src/views/BrowseView.vue:160` and `:170`,
+  inside `.my-app-dark` and `.my-app-day`. `src/styles/app.css` carried **0** `transition` anywhere before this
+  block (measured by grep over the file), so a flip snapped every panel from one palette to the other in one
+  frame. Named so the number is not read as "the app had no transitions": Quasar's own stylesheet carries
+  plenty -- **236** occurrences of the word in the built CSS -- and 0 of them sit on this skin.
+- What was written: one block in `src/styles/app.css`, numstat **40 added / 0 removed**, **605 -> 645** lines
+  -- a dated comment plus ONE rule over **15 selectors** carrying the same two properties at the same 0.3s.
+  0 JS path moved, 0 test touched, 0 new dependency, 0 byte of `node_modules/` touched.
+- Why a host list and not one rule: `transition` is not inherited, and every surface of this skin paints its
+  own token background -- each host is cited by line in the comment. The citations were re-taken AFTER the
+  block landed and corrected in place, because the first draft quoted the line numbers measured before the
+  insertion, which the insertion itself moved. One selector was dropped after measuring it: `.reasoning-box`
+  carries `margin-top` only (`:243`) and paints nothing.
+- What 0 cross-fades, named: `border-color` -- NoteNode's list is `background-color` plus `color` only, so
+  borders snap in both applications; and Vditor's own internals, whose colours come from the vars remapped on
+  `body.body--dark .vditor` further down this file, where 0 transition is added because those elements are the
+  vendor's. THE ONE SIDE EFFECT THIS COPY CARRIES: `button:hover` now fades over the same 0.3s, because a
+  transition answers every `background-color` change and not the flip alone -- NoteNode's copy carries the
+  same trait, so this is a faithful copy and not a new invention. 0 `prefers-reduced-motion` guard was added,
+  because NoteNode carries none; adding one is a ruling for its own ask.
+- Proof taken: the built stylesheet carries the rule verbatim -- `body,button,.native-header,...,
+  .vditor-readonly .vditor-reset{transition:background-color .3s,color .3s}` in `dist/assets/qwaT3us2.css`
+  (`index-qwaT3us2.css`, **263.96 kB** against the 263.62 kB the previous build carried). 0 browser reading
+  was taken: `curl -m 4` answers **000** at 5173/5174 and at 9224, so the computed look (a 0.3s fade in both
+  faces, and what the flip does to a live composer) is owed to the owner's eye.
+- Checks after the change: vue-tsc 0, eslint 0 errors (the same 7 pre-existing `no-explicit-any` warnings),
+  vitest 18 files / 89 tests, vite build ok. 0 CR byte and 0 non-ASCII byte added -- **18** non-ASCII bytes
+  stand in this file before and after (the ellipsis in the token block and the hint strings).
+
 ---
 
 ## Verifier commands
