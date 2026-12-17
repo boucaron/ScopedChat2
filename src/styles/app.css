@@ -1241,3 +1241,24 @@ body.body--dark .menu-panel {
     flex: 0 0 auto;
   }
 }
+
+/* TAB STRIP: 0 VISIBLE SCROLLBAR (2026-12-17, the owner's word "Not bad now remove the
+   horizontal scroller under the tabs and it will be perfect"): the strip stays fully
+   scrollable -- the arrows drive it programmatically, touch drag still answers, snap and
+   overscroll containment stand -- but it draws NO scrollbar chrome: scrollbar-width none
+   (Firefox family), -ms-overflow-style none (legacy Edge), the ::-webkit-scrollbar pseudo
+   zeroed (Chromium / WebKit cover the rest, and a Windows browser otherwise paints the
+   bar the owner named). 0 behavior change: scrollBy / scrollIntoView / snap all read the
+   same scrollable overflow with the bar hidden. Scoped to the same mobile media pair as
+   the strip block above; the desktop strip wraps and owns 0 scroller to begin with. */
+@media (max-width: 1023.98px) {
+  .tab-strip {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .tab-strip::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}

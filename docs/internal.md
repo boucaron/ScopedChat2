@@ -1373,6 +1373,24 @@ pencil standing fixed while tabs slide (row C).
 
 ---
 
+### 2026-12-17 -- 0 visible scrollbar under the tabs (owner's word "Not bad now remove the horizontal scroller under the tabs and it will be perfect")
+
+The strip KEEPS its scrollable overflow -- arrows, touch drag, snap and overscroll
+containment all still drive it -- but it now draws no scrollbar chrome: scrollbar-width
+none (Firefox family), -ms-overflow-style none (legacy), the ::-webkit-scrollbar pseudo
+zeroed (Chromium / WebKit -- the bar the owner saw on a Windows browser). 0 behavior
+change: scrollBy / scrollIntoView read the same overflow with the bar hidden. Scoped to
+the same 1023.98px mobile pair as the strip block; the desktop strip wraps and owns 0
+scroller to begin with.
+
+Measured proof in the built CSS: dist carries scrollbar-width:none inside the mobile
+media pair (grep, 2 hits). FILES modified, numstat re-taken: styles/app.css 21/0.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vitest 17
+files / 97 tests, vite build ok.
+
+---
+
 ## Verifier commands
 
 ```bash
