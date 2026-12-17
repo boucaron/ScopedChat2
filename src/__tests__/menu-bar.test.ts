@@ -31,6 +31,16 @@ import { appLocale } from '../i18n/app'
 // the marker. The role=dialog pin is GONE (NoteNode passes 0 role to its drawer; Quasar's
 // aside IS the landmark). The backdrop test clicks Quasar's own div.q-drawer__backdrop. The
 // bar helpers scope to .menu-bar: the shut drawer's group-button twin now stands in the DOM.
+//
+// Slice 5 (17 Dec 2026, the owner's word "Not ok, does not behave like the NoteNode one,
+// style issue to be fixed, review and adapt") re-pins the drawer CONTENT tests to the
+// QExpansionItem markup MenuBar.vue now renders for the drawer (NoteNode's shape): headers
+// are .q-item rows carrying role=button + aria-expanded, open state is the
+// q-expansion-item--expanded class on the expansion root, leaf rows are the direct .q-item
+// children of the dense q-list, labels sit in .q-item__label. Two behavior pins follow
+// NoteNode: a LEAF press runs its command and leaves every expansion OPEN (the bar still
+// shuts whole), and Escape answers NOTHING to the drawer's expansions (it still shuts the
+// bar -- Quasar's expansion items answer no keys).
 vi.mock('../llm', () => ({
   streamChat: vi.fn(async (_ep: string, _msgs: Msg[], onDelta: (d: string) => void) => { onDelta('reply') }),
 }))
@@ -63,12 +73,35 @@ const expanded = (w: VueWrapper): (string | null)[] =>
 const drawerShut = (w: VueWrapper): boolean =>
   w.find('aside.q-drawer').element.classList.contains('q-layout--prevent-focus')
 
-const pressGroupIn = async (w: VueWrapper, rootSel: string, label: string) => {
-  const node = w.findAll(`${rootSel} button.menu-group-btn`)
-    .find((n) => (n.element.textContent ?? '').trim() === label)
-  if (!node) throw new Error('no group button in ' + rootSel + ': ' + label)
-  await node.trigger('click')
+// Drawer pins, slice 5: a group header = the clickable .q-item inside a TOP-LEVEL expansion
+// container (the Language subheader lives deeper, under the View body, so top-level-only
+// selectors keep the three groups clean).
+const drawerHead = (w: VueWrapper, label: string) => {
+  const head = w.findAll('.menu-drawer-body > .q-expansion-item > div > .q-item')
+    .find((n) => (n.find('.q-item__label').text() ?? '').trim() === label)
+  if (!head) throw new Error('no drawer group header: ' + label)
+  return head
 }
+const drawerOpen = (w: VueWrapper, label: string): boolean => {
+  const root = drawerHead(w, label).element.closest('.q-expansion-item')
+  return root !== null && root.classList.contains('q-expansion-item--expanded')
+}
+// Leaf labels of every OPEN expansion, DOM order -- collapsed bodies ride display:none but
+// the --expanded scoping keeps them out. A leaf row carries NO .q-item__label (only
+// expansion headers get one, measured in jsdom): its text is the main q-item-section.
+const leafText = (n: { element: Element }): string =>
+  (n.element.querySelector('.q-item__section--main')?.textContent ?? '').trim()
+const drawerLeaves = (w: VueWrapper): string[] =>
+  w.findAll('.menu-drawer-body .q-expansion-item--expanded > div > .q-expansion-item__content .q-list--dense > .q-item')
+    .map(leafText)
+const drawerLeaf = (w: VueWrapper, label: string) => {
+  const row = w.findAll('.menu-drawer-body .q-list--dense > .q-item').find((n) => leafText(n) === label)
+  if (!row) throw new Error('no drawer leaf: ' + label)
+  return row
+}
+
+// pressGroupIn (slice 3, "find the group button inside a root and press it") left with the
+// slice 5 drawer rewrite -- the drawer now presses QExpansionItem headers via drawerHead.
 
 describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
   beforeEach(() => {
@@ -170,30 +203,40 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     expect(drawerShut(w)).toBe(false)
     expect(w.find('aside.q-drawer').attributes('style')).toContain('translateX(0px)')
     expect(w.find('aside.q-drawer').classes()).toContain('q-drawer--mobile')
-    expect(texts(w, '.menu-drawer button.menu-group-btn')).toEqual(['Session', 'Context', 'View'])
+    // Slice 5 truth: the three groups are QExpansionItem headers, all shut at first press.
+    expect(texts(w, '.menu-drawer-body > .q-expansion-item > div > .q-item .q-item__label')).toEqual(['Session', 'Context', 'View'])
+    expect(w.findAll('.menu-drawer-body > .q-expansion-item > div > .q-item[aria-expanded="false"]').length).toBe(3)
   })
 
-  it('inside the drawer groups open independently; inside the bar they stay one at a time', async () => {
+  it('inside the drawer groups open independently and a leaf press keeps them open; the bar stays one-at-a-time', async () => {
     const w = mount(App)
     await w.find('button.menu-drawer-toggle').trigger('click')
-    await pressGroupIn(w, '.menu-drawer', 'Session')
-    expect(w.findAll('.menu-drawer [role="menuitem"]').length).toBe(4)
-    await pressGroupIn(w, '.menu-drawer', 'Context')
-    // Both stand open at once -- the non-exclusive expansion habit (bar would have shut Session).
-    expect(w.findAll('.menu-drawer [role="menuitem"]').length).toBe(6)
-    await pressGroupIn(w, '.menu-drawer', 'Session')
-    expect(texts(w, '.menu-drawer [role="menuitem"]')).toEqual(['Remove from context', 'Restore from context'])
+    await drawerHead(w, 'Session').trigger('click')
+    expect(drawerLeaves(w)).toEqual(['New', 'Clear', 'Fork', 'Fork selection'])
+    await drawerHead(w, 'Context').trigger('click')
+    // Both stand open at once -- QExpansionItem's non-exclusive habit (the bar shuts Session).
+    expect(drawerOpen(w, 'Session')).toBe(true)
+    expect(drawerOpen(w, 'Context')).toBe(true)
+    expect(drawerLeaves(w)).toEqual(['New', 'Clear', 'Fork', 'Fork selection', 'Remove from context', 'Restore from context'])
+    // A LEAF press runs and keeps every expansion open -- NoteNode's drawer behavior, the
+    // bar's run() still shuts whole. 'Restore from context' on a fresh session is a safe run.
+    await drawerLeaf(w, 'Restore from context').trigger('click')
+    expect(drawerOpen(w, 'Session')).toBe(true)
+    expect(drawerOpen(w, 'Context')).toBe(true)
     // The bar answers to its own rules and to nothing of the drawer's: one open, then shut.
     await openGroup(w, 'Session')
     expect(texts(w, '.menu-bar [role="menuitem"]')).toEqual(['New', 'Clear', 'Fork', 'Fork selection'])
     await openGroup(w, 'Context')
     expect(texts(w, '.menu-bar [role="menuitem"]')).toEqual(['Remove from context', 'Restore from context'])
-    // Escape shuts the drawer's menus but NOT the drawer itself -- Quasar's drawer answers no key;
-    // the drawer closes through its toggle or its backdrop, tested next.
+    // Escape shuts the BAR and answers NOTHING to the drawer's expansions -- Quasar's
+    // expansion items answer no keys, NoteNode's drawer proves none. The drawer itself
+    // closes through its toggle or its backdrop, tested next.
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await new Promise((r) => setTimeout(r, 0))
     expect(drawerShut(w)).toBe(false)
-    expect(w.findAll('.menu-drawer [role="menuitem"]').length).toBe(0)
+    expect(drawerOpen(w, 'Session')).toBe(true)
+    expect(drawerOpen(w, 'Context')).toBe(true)
+    expect(expanded(w)).toEqual(['false', 'false', 'false'])
   })
 
   it('the backdrop closes the drawer, then the toggle closes it again', async () => {

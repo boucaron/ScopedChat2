@@ -1217,6 +1217,76 @@ browser reading (row C).
 
 ---
 
+### 2026-12-17 -- the drawer's CONTENT becomes NoteNode's own Quasar markup (owner's word "Not ok, does not behave like the NoteNode one, style issue to be fixed, review and adapt")
+
+REVIEW, both sides read whole:
+1. The reference: NoteNode's MenuList.vue :101-157 -- q-list padding >
+   q-expansion-item (:icon, :label, expand-separator) per group > q-list dense >
+   clickable v-ripple q-item leaves (avatar q-icon + a text section); a row that
+   carries `items` is a NESTED dense q-expansion-item, tap-opened like its group;
+   the `disable` thunk is bound on parents AND children (their ask 29 rule). And
+   the measured style fact: MenuList.vue carries 0 style block -- the drawer face
+   is quasar.css defaults, nothing custom.
+2. What this app's drawer was: a native MIMIC. Three gaps this act closed:
+   (a) its rows inherited the app's global bordered `button` rule -- the drawer
+   drew bordered pills, not flat 48px headers / 32px dense rows; (b) it drew the
+   arrow_drop_down caret at BOTH levels -- the deviation app.css itself named;
+   (c) a LEAF press shut every group -- NoteNode's drawer leaves the expansions
+   open after a run.
+
+LANDED:
+1. MenuBar.vue: the DRAWER branch renders NoteNode's markup prop for prop. The
+   BAR branch is 0 byte changed -- the slice 1 reason for native ("a Quasar menu
+   is untestable here, test.setup registers 0 components") is exactly what the
+   same day's mobile-drawer act fixed. openGroups/openSubLabel now drive the bar
+   only; the drawer's open state belongs to QExpansionItem. runLeaf = run, 0
+   close (drawer only). The document click-outside and Escape shutters are
+   bar-only: Quasar's expansion items answer no keys and NoteNode's drawer
+   answers none.
+2. app.css: the two mimic blocks OUT (the .menu-drawer-body flex pair, the
+   full-width group pair, the static panel, the static sub -- their markup is
+   gone; the hand 48px/32px pair with its both-levels caret note). Defaults ride
+   the rows now: q-item 48px / 8-16 padding (quasar.css :2848-2852), dense
+   32px / 2-16 (:2944-2947), expand-separator opacity 0 -> 1 when open (:1926,
+   :1950), caret pick keyboard_arrow_down normal / arrow_drop_down dense
+   (QExpansionItem.js:147-151). 1 token rule kept: the separators paint
+   --sc-border (q-separator paints its background, :3717-3723). The content
+   div's hand padding left too -- q-list's own 8px --padding inset is what
+   NoteNode's drawer has.
+3. main.ts + test.setup.ts: q-list / q-expansion-item / q-item / q-item-section
+   registered beside the drawer pair, plus the ripple directive for v-ripple.
+
+jsdom FINDINGS, named and fixed:
+1. jsdom ships no Web Animations API and QExpansionItem slides its body with
+   el.animate (quasar.client.js :14295) -- a TypeError broke the body's render
+   mid-expansion until an inert stand-in was added to test.setup.ts (onfinish /
+   cancel / reverse, the only members Quasar touches; its 330ms timer fallback
+   settles the style).
+2. jsdom truth measured: expansion bodies are ALWAYS mounted (collapsed rides
+   display:none on the content div); a header is a .q-item div role=button
+   aria-expanded; a LEAF row carries 0 .q-item__label -- its text sits in the
+   main q-item-section. The test helpers were written to that truth.
+
+TESTS (menu-bar.test.ts): group/leaf pins moved to QExpansionItem truth
+(headers read via .q-item__label, open state via the --expanded class, leaves
+via main-section text). Two new behavior pins, both NoteNode parity: a leaf
+press ('Restore from context', safe on a fresh session) leaves both open
+expansions open; Escape shuts the BAR and answers NOTHING to the drawer's
+expansions. pressGroupIn left with the mimic markup. 0 bar-side pin touched;
+the drawer shell pins (parked aside, backdrop) held unchanged.
+
+FILES modified, numstat re-taken: MenuBar.vue 102/3, styles/app.css 20/46,
+menu-bar.test.ts 60/17, test.setup.ts 31/2, main.ts 9/1.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings,
+vitest 17 files / 95 tests, vite build ok.
+
+STILL OWED: the owner's browser reading -- the drawer now rides the same
+components and defaults as NoteNode's, so their faces should match; the
+day/night faces inside the drawer are part of that reading.
+
+---
+
 ## Verifier commands
 
 ```bash

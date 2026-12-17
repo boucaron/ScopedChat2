@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import { Quasar, QIcon, QDrawer, QLayout, type QuasarPluginOptions } from 'quasar'
+import { Quasar, QIcon, QDrawer, QLayout, QExpansionItem, QItem, QItemSection, QList, Ripple, type QuasarPluginOptions } from 'quasar'
 // QIcon registered globally so the <q-icon> usages in the header / composer /
 // settings dialog actually render (Quasar-as-library does not auto-register
 // components; the plugin only provides styles + $q). It falls back to the
@@ -31,6 +31,14 @@ app.component('q-icon', QIcon)
 // is, so the browser build resolves them whatever the plugin install registers itself.
 app.component('q-layout', QLayout)
 app.component('q-drawer', QDrawer)
+// Slice 5 (17 Dec 2026, the drawer-content act): the MenuBar DRAWER branch renders
+// NoteNode's Quasar markup now (q-list / q-expansion-item / q-item / q-item-section) and
+// its rows carry v-ripple -- the bar branch stays native. Registered the same manual way.
+app.component('q-list', QList)
+app.component('q-expansion-item', QExpansionItem)
+app.component('q-item', QItem)
+app.component('q-item-section', QItemSection)
+app.directive('ripple', Ripple)
 // Seed the single flag once from the OS answer, then hand the same value to
 // Quasar's Dark plugin at install -- boot seeds, the header toggle (through
 // darkMode.ts writers) moves.

@@ -1,5 +1,5 @@
 import { createApp, type App as AppType } from 'vue'
-import { Quasar, QDrawer, QLayout } from 'quasar'
+import { Quasar, QDrawer, QExpansionItem, QItem, QItemSection, QLayout, QList, Ripple } from 'quasar'
 import { config } from '@vue/test-utils'
 
 const orig = createApp.bind(createApp)
@@ -24,6 +24,24 @@ if (typeof (globalThis as unknown as Record<string, unknown>).ResizeObserver ===
   }
 }
 
+// jsdom ships no Web Animations API and QExpansionItem slides its body with el.animate
+// (quasar.client.js :14295, onfinish + the cancel/reverse of an interrupted slide) -- an
+// inert stand-in carrying exactly those members keeps the expansion's RENDER intact; the
+// animation itself is a no-op and Quasar's 330ms timer fallback settles the style.
+{
+  const proto = Element.prototype as unknown as {
+    animate?: (k: unknown, o?: unknown) => {
+      onfinish: ((ev: Event) => unknown) | null
+      cancel(): void
+      reverse(): void
+      effect: { target: unknown }
+    }
+  }
+  if (typeof proto.animate !== 'function') {
+    proto.animate = () => ({ onfinish: null, cancel() {}, reverse() {}, effect: { target: null } })
+  }
+}
+
 // 17 Dec 2026 (the mobile drawer act): the patch above never reached the test apps --
 // @vue/test-utils mounts with its OWN createApp import, so under jsdom the Quasar plugin
 // was never installed and 0 component ever registered: q-icon rendered as an inert custom
@@ -38,5 +56,16 @@ config.global.plugins = [...(config.global.plugins ?? []), Quasar]
 config.global.components = {
   ...(config.global.components ?? {}),
   'q-layout': QLayout,
-  'q-drawer': QDrawer
+  'q-drawer': QDrawer,
+  // Slice 5 (17 Dec 2026, the drawer-content act): the MenuBar drawer branch mounts
+  // NoteNode's Quasar markup -- these are what it renders.
+  'q-list': QList,
+  'q-expansion-item': QExpansionItem,
+  'q-item': QItem,
+  'q-item-section': QItemSection
+}
+// v-ripple on the drawer rows resolves through the globally registered directive.
+config.global.directives = {
+  ...(config.global.directives ?? {}),
+  ripple: Ripple
 }

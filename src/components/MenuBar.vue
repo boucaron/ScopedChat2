@@ -31,8 +31,22 @@ import type { MenuItem } from '../ui/menuModel'
 // q-expansion-item per group): groups open INDEPENDENTLY there, the way Quasar's expansion
 // items are non-exclusive by default -- and 0 document-click shutter, because a press outside
 // a Quasar drawer shuts the DRAWER (the overlay), never the opened expansions inside it.
-// The markup is shared whole; only the open-semantics and the CSS (scoped .menu-drawer rules)
-// differ -- D15 one component, drawn twice.
+// The markup was shared whole; only the open-semantics and the CSS (scoped .menu-drawer
+// rules) differed -- D15 one component, drawn twice.
+//
+// SLICE 5 (17 Dec 2026, the owner's word "Not ok, does not behave like the NoteNode one,
+// style issue to be fixed, review and adapt"): the DRAWER branch stops being a native
+// mimic and becomes NoteNode's drawer markup proper -- q-list padding > q-expansion-item
+// (icon, label, expand-separator) per group > q-list dense > clickable v-ripple q-item rows
+// with an avatar q-icon, nested q-expansion-item for submenus (MenuList.vue:101-157, read
+// whole). What the mimic got wrong and this closes: the mimic's rows inherited the app's
+// bordered native button (pills inside the drawer, not flat 48px headers / 32px dense rows);
+// its arrow glyph stood at BOTH levels (its own named deviation -- Quasar picks
+// keyboard_arrow_down for normal headers, arrow_drop_down for dense ones); and a LEAF press
+// shut every group, where NoteNode's drawer leaves the expansions open after a run. The bar
+// branch is untouched -- the slice 1 opening comment said a Quasar menu was untestable here
+// because test.setup registered 0 components; the mobile-drawer act (same day) fixed exactly
+// that, so the drawer can now be the real thing.
 //
 // STYLE ALIGNMENT (17 Dec 2026, the owner's word "There are various differences on the menubar
 // for the style (size, alignment and so on): align based on NoteNode"): every button now wraps
@@ -118,6 +132,13 @@ function run(item: MenuItem): void {
   close()
 }
 
+// A DRAWER leaf press (slice 5): run the command, leave every expansion open -- NoteNode's
+// drawer does exactly this (its MenuList runItem touches no expansion state).
+function runLeaf(item: MenuItem): void {
+  if (item.disable?.()) return
+  item.command?.()
+}
+
 // Click-outside and Escape live on the document: the panel's own presses stop at the group
 // wrapper (@click.stop), so only an outside press reaches these -- and only the BAR answers
 // an outside press (a drawer shuts through its toggle or backdrop, never through a stray
@@ -128,6 +149,9 @@ function onDocClick(): void {
   close()
 }
 function onDocKey(e: KeyboardEvent): void {
+  // Bar only (slice 5): Quasar's expansion items answer no keys and NoteNode's drawer
+  // answers none -- the drawer's open sections now belong to QExpansionItem, not here.
+  if (!isBar.value) return
   if (e.key !== 'Escape') return
   if (openSubLabel.value !== null) {
     openSubLabel.value = null
@@ -147,7 +171,8 @@ onBeforeUnmount(() => {
 
 <template>
   <nav
-    :class="isBar ? 'menu-bar' : 'menu-drawer-body'"
+    v-if="isBar"
+    class="menu-bar"
     :aria-label="t('menuBar')"
   >
     <div
@@ -256,4 +281,78 @@ onBeforeUnmount(() => {
       @change="onFile"
     >
   </nav>
+  <!-- Drawer branch (slice 5): NoteNode's MenuList.vue:101-157 markup, prop for prop --
+       q-list padding, one q-expansion-item per group (icon + label + expand-separator),
+       dense q-list body, clickable v-ripple q-item leaves with an avatar icon, a nested
+       dense q-expansion-item for every row that carries `items`, and the same `disable`
+       thunk on parents AND children (NoteNode's ask 29 rule: grey-out bound in BOTH
+       variants). 0 aria attrs written here: QExpansionItem/QItem write their own. -->
+  <q-list
+    v-else
+    padding
+    class="menu-drawer-body"
+  >
+    <q-expansion-item
+      v-for="g in groups"
+      :key="g.label"
+      :icon="g.icon"
+      :label="g.label"
+      expand-separator
+    >
+      <q-list dense>
+        <template
+          v-for="item in g.items"
+          :key="item.label"
+        >
+          <q-expansion-item
+            v-if="item.items"
+            :icon="item.icon"
+            :label="item.label"
+            :disable="item.disable?.()"
+            dense
+            expand-separator
+          >
+            <q-list dense>
+              <q-item
+                v-for="child in item.items"
+                :key="child.label"
+                v-ripple
+                clickable
+                :disable="child.disable?.()"
+                @click="runLeaf(child)"
+              >
+                <q-item-section avatar>
+                  <q-icon :name="child.icon" />
+                </q-item-section>
+                <q-item-section>
+                  {{ child.label }}
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-expansion-item>
+          <q-item
+            v-else
+            v-ripple
+            clickable
+            :disable="item.disable?.()"
+            @click="runLeaf(item)"
+          >
+            <q-item-section avatar>
+              <q-icon :name="item.icon" />
+            </q-item-section>
+            <q-item-section>
+              {{ item.label }}
+            </q-item-section>
+          </q-item>
+        </template>
+      </q-list>
+    </q-expansion-item>
+    <input
+      ref="fileRef"
+      type="file"
+      accept="application/json"
+      style="display:none"
+      @change="onFile"
+    >
+  </q-list>
 </template>

@@ -793,37 +793,24 @@ body.body--dark .vditor {
   }
 }
 .menu-drawer {
-  padding: var(--sc-pad);
   background: var(--sc-item-bg);
   color: var(--sc-fg);
   transition: background-color 0.3s, color 0.3s;
 }
-.menu-drawer-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sc-gap);
-}
-/* The drawer's groups are expansion headers, full width, separated -- the habit
-   q-expansion-item's expand-separator draws. Its panels are static bodies, 0 flyout. */
-.menu-drawer .menu-group {
-  width: 100%;
-  border-bottom: 1px solid var(--sc-border);
-}
-.menu-drawer .menu-group-btn {
-  width: 100%;
-  text-align: left;
-}
-.menu-drawer .menu-panel {
-  position: static;
-  box-shadow: none;
-  min-width: 0;
-}
-.menu-drawer .menu-sub {
-  left: auto;
-  top: auto;
-  box-shadow: none;
-  min-width: 0;
-  margin-left: 10px;
+/* Slice 5 (17 Dec 2026, the owner's word "Not ok, does not behave like the NoteNode one,
+   style issue to be fixed, review and adapt"): the drawer body is NoteNode's Quasar markup
+   now (MenuBar.vue renders q-list / q-expansion-item / q-item whole), so the mimic rules
+   that lived here are OUT with its markup: the .menu-drawer-body flex pair, the
+   full-width group pair, the static panel, the static sub. NoteNode styles its drawer with
+   0 own rules -- headers, rows, separators and carets ride quasar.css defaults (q-item
+   48px / 8-16 padding :2848-2852, dense 32px / 2-16 :2944-2947, expand-separator opacity
+   0->1 when open :1926-1927, :1950-1952); this drawer rides the same defaults. The content
+   div's hand padding left too: q-list's own --padding (8px, :2932-2936 region) is what
+   NoteNode's drawer has. 1 token rule added: the expansion separators paint --sc-border
+   (q-separator paints its background, :3717-3723); every other color already inherits
+   from the content div's token face above. */
+.menu-drawer .q-expansion-item__border {
+  background: var(--sc-border);
 }
 
 /* --- Menubar aligned to NoteNode (row A follow-up, 17 Dec 2026, the owner's word "There are
@@ -999,25 +986,12 @@ body.body--dark .menu-panel {
   background: color-mix(in srgb, currentColor 15%, transparent);
 }
 
-/* The drawer: q-expansion-item habits -- body-size NORMAL-case headers on .q-item's own
-   48px / 8px 16px (quasar.css:2848-2852), dense inner rows 32px / 2px 16px (:2944-2947),
-   radius 0 (q-item declares none). Beats the bar rules above -- equal weight, later in this
-   file -- because the aside lives INSIDE .native-header. Caret glyph note: Quasar's expansion
-   arrow is keyboard_arrow_down for non-dense headers and arrow_drop_down for dense ones
-   (default icon set, dist/quasar.client.js:1079-1082; QExpansionItem.js:147-151 picks them);
-   this drawer draws arrow_drop_down at BOTH levels -- named as a small deviation. */
-.menu-drawer .menu-group-btn {
-  font-size: var(--sc-font);
-  font-weight: 400;
-  padding: 8px 16px;
-  min-height: 48px;
-  border-radius: 0;
-}
-.menu-drawer .menu-panel .menu-item-btn {
-  font-size: var(--sc-font);
-  padding: 2px 16px;
-  min-height: 32px;
-}
+/* Slice 5 (17 Dec 2026): the two mimic rules that stood here -- the hand-made 48px header
+   pair and 32px dense-row pair for the drawer, with the arrow_drop_down-at-BOTH-levels
+   deviation this file itself named -- are OUT: the drawer renders real QExpansionItem /
+   QItem now and rides their defaults, the caret pick included (keyboard_arrow_down on
+   normal headers, arrow_drop_down on dense ones -- QExpansionItem.js:147-151). The
+   measurement notes above stay as history. */
 
 /* CORRECTION (17 Dec 2026, the fourth block in this area; the owner's word: "a bit better
    there is an overflow on the right side of the screen, and a horizontal scroller is created
