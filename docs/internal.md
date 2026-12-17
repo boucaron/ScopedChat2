@@ -1155,6 +1155,68 @@ vitest 17 files / 95 tests, vite build ok.
 
 ---
 
+### 2026-12-17 -- the mobile menu becomes Quasar's OWN q-drawer, NoteNode as the guideline (owner's word "The mobile menu is not ok, have a look how it is done in NoteNode and use it as guideline to fix the ScopedChat2 one")
+
+GUIDELINE, read whole: NoteNode's BrowseChrome.vue :51-62 -- q-drawer with
+v-model on the chrome flag, side left, overlay, behavior mobile, bordered,
+width 260, swipe-open, swipe-close; its toggle is the lt-md q-btn at :6-15
+(icon navigation). ScopedChat2's toggle already matched; its drawer was a
+hand-rolled copy (slice 3): backdrop div + v-if aside + hand fixed CSS.
+
+MECHANISM landed:
+1. OUT: the backdrop div, the v-if aside, and their CSS (hand z-indexes 29/30,
+   inset backdrop, hand border-right + box-shadow -- the bordered prop draws the
+   border now, exactly as NoteNode's un-elevated drawer). IN: q-drawer in
+   Header.vue with NoteNode's exact props.
+2. Slice 3's own comment named two gaps, both closed: the drawer now mounts ONCE
+   (expansion state survives between opens; shut, the aside parks at
+   translateX(-260px) carrying q-layout--prevent-focus) and Quasar's slide +
+   swipe-open/swipe-close answer (the gestures stay unreadable to jsdom -- the
+   same named limit as slice 3).
+3. QDrawer hard requirement, read in quasar src: outside a layout the layoutKey
+   inject falls to emptyRenderFn and QDrawer logs "QDrawer needs to be child of
+   QLayout" and renders nothing -- so App.vue wraps the shell in q-layout. It is
+   a plain block div here (.q-layout { width: 100% } -- quasar.css:3001-3004);
+   it manages 0 child (no q-header/q-page in use) and the drawer positions
+   itself: measured stacking aside q-drawer--on-top z 3000 (:3078-3080) over
+   .q-header's 2000 (:3066-3068), backdrop z 2999 (:3138-3140) closing on tap
+   (QDrawer.js renders onClick: hide), swipe strip the 15px q-drawer__opener
+   z 2001 (:3142-3146).
+4. Token paint unchanged, 0 new color: QDrawer's render routes attrs.class onto
+   the CONTENT div, so the class menu-drawer lands on q-drawer__content and the
+   --sc-* rules + drawer group rules keep keying on it.
+
+jsdom FINDING, named and fixed: the test suite never installed the Quasar plugin
+and never registered 0 component -- vitest's appConfig.plugins is browser-mode
+only, and test.setup's createApp patch cannot reach VTU's own createApp import:
+q-icon rendered as an inert custom element in EVERY test (proved with a
+throwaway probe, since removed). q-drawer does real work, so test.setup now
+registers q-layout + q-drawer through VTU's config.global.components and
+installs Quasar through config.global.plugins -- Quasar without the components
+option registers 0 component (quasar.client.js prepareApp checks
+uiOpts.components), so q-icon stays inert in jsdom: 0 existing textContent pin
+touched. jsdom ships no ResizeObserver and QLayout observes itself
+(quasar.client.js:7994) -- an inert stub added. main.ts registers q-layout +
+q-drawer the way its q-icon is registered manually.
+
+TEST RE-PINS (measured, not inherited): drawer tests pin the parked/open aside
+via the prevent-focus marker + translateX; the role=dialog pin is GONE (NoteNode
+passes 0 role to its drawer -- Quasar's aside IS the landmark); the backdrop test
+clicks Quasar's div.q-drawer__backdrop; the bar helpers scope to .menu-bar (the
+shut drawer's group-button twin now stands in the DOM).
+
+FILES modified, numstat re-taken: App.vue 72/64 (q-layout wrap + template
+re-indent), Header.vue 21/12, main.ts 6/1, test.setup.ts 29/1, styles/app.css
+20/26, menu-bar.test.ts 33/14.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings,
+vitest 17 files / 95 tests, vite build ok.
+
+STILL OWED: the drawer's look and the 1024px bar-for-drawer swap to the owner's
+browser reading (row C).
+
+---
+
 ## Verifier commands
 
 ```bash

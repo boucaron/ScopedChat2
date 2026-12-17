@@ -24,6 +24,13 @@ import { appLocale } from '../i18n/app'
 // the backdrop and the toggle close the drawer. jsdom reads no CSS, so the 1024px swap of
 // bar-for-drawer is NOT testable here -- it is pinned by the built stylesheet (see the
 // ledger section) and owed to the owner's browser reading.
+//
+// Slice 4 (17 Dec 2026, the owner's mobile-menu word "...use it as guideline...") re-pins
+// the drawer tests to Quasar's OWN q-drawer: the aside mounts ONCE -- shut it parks at
+// translateX(-260px) carrying q-layout--prevent-focus, open it reads translateX(0px) without
+// the marker. The role=dialog pin is GONE (NoteNode passes 0 role to its drawer; Quasar's
+// aside IS the landmark). The backdrop test clicks Quasar's own div.q-drawer__backdrop. The
+// bar helpers scope to .menu-bar: the shut drawer's group-button twin now stands in the DOM.
 vi.mock('../llm', () => ({
   streamChat: vi.fn(async (_ep: string, _msgs: Msg[], onDelta: (d: string) => void) => { onDelta('reply') }),
 }))
@@ -43,13 +50,18 @@ const texts = (w: VueWrapper, selector: string): string[] =>
   w.findAll(selector).map((n) => (n.element.textContent ?? '').trim())
 
 const openGroup = async (w: VueWrapper, label: string) => {
-  const gb = w.findAll('button.menu-group-btn').find((n) => (n.element.textContent ?? '').trim() === label)
+  const gb = w.findAll('.menu-bar button.menu-group-btn').find((n) => (n.element.textContent ?? '').trim() === label)
   if (!gb) throw new Error('no group button: ' + label)
   await gb.trigger('click')
 }
 
 const expanded = (w: VueWrapper): (string | null)[] =>
-  w.findAll('button.menu-group-btn').map((n) => n.element.getAttribute('aria-expanded'))
+  w.findAll('.menu-bar button.menu-group-btn').map((n) => n.element.getAttribute('aria-expanded'))
+
+// The shut q-drawer's marker (measured): shut = q-layout--prevent-focus +
+// translateX(-260px); open = the marker gone + translateX(0px).
+const drawerShut = (w: VueWrapper): boolean =>
+  w.find('aside.q-drawer').element.classList.contains('q-layout--prevent-focus')
 
 const pressGroupIn = async (w: VueWrapper, rootSel: string, label: string) => {
   const node = w.findAll(`${rootSel} button.menu-group-btn`)
@@ -67,7 +79,7 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
 
   it('carries the three groups in the order Session / Context / View', () => {
     const w = mount(App)
-    expect(texts(w, 'button.menu-group-btn')).toEqual(['Session', 'Context', 'View'])
+    expect(texts(w, '.menu-bar button.menu-group-btn')).toEqual(['Session', 'Context', 'View'])
     expect(w.find('nav[aria-label="Menu"]').exists()).toBe(true)
     // Every group starts shut.
     expect(expanded(w)).toEqual(['false', 'false', 'false'])
@@ -138,7 +150,7 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     if (!de) throw new Error('no Deutsch row')
     await de.trigger('click')
     expect(mem.getItem('scopechat_locale')).toBe('de_DE')
-    expect(texts(w, 'button.menu-group-btn')).toEqual(['Sitzung', 'Kontext', 'Ansicht'])
+    expect(texts(w, '.menu-bar button.menu-group-btn')).toEqual(['Sitzung', 'Kontext', 'Ansicht'])
     expect(w.find('nav[aria-label="Menü"]').exists()).toBe(true)
     // A leaf press shuts the bar at every level.
     expect(expanded(w)).toEqual(['false', 'false', 'false'])
@@ -149,12 +161,15 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     const toggle = w.find('button.menu-drawer-toggle')
     expect(toggle.exists()).toBe(true)
     expect(toggle.element.getAttribute('aria-expanded')).toBe('false')
-    expect(w.find('aside.menu-drawer').exists()).toBe(false)
+    // q-drawer mounts ONCE: shut, the aside stands parked off-screen.
+    expect(w.find('aside.q-drawer').exists()).toBe(true)
+    expect(drawerShut(w)).toBe(true)
+    expect(w.find('aside.q-drawer').attributes('style')).toContain('translateX(-260px)')
     await toggle.trigger('click')
     expect(toggle.element.getAttribute('aria-expanded')).toBe('true')
-    const drawer = w.find('aside.menu-drawer')
-    expect(drawer.exists()).toBe(true)
-    expect(drawer.element.getAttribute('role')).toBe('dialog')
+    expect(drawerShut(w)).toBe(false)
+    expect(w.find('aside.q-drawer').attributes('style')).toContain('translateX(0px)')
+    expect(w.find('aside.q-drawer').classes()).toContain('q-drawer--mobile')
     expect(texts(w, '.menu-drawer button.menu-group-btn')).toEqual(['Session', 'Context', 'View'])
   })
 
@@ -177,19 +192,23 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     // the drawer closes through its toggle or its backdrop, tested next.
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await new Promise((r) => setTimeout(r, 0))
-    expect(w.find('aside.menu-drawer').exists()).toBe(true)
+    expect(drawerShut(w)).toBe(false)
     expect(w.findAll('.menu-drawer [role="menuitem"]').length).toBe(0)
   })
 
   it('the backdrop closes the drawer, then the toggle closes it again', async () => {
     const w = mount(App)
+    expect(drawerShut(w)).toBe(true)
     await w.find('button.menu-drawer-toggle').trigger('click')
-    expect(w.find('div.menu-drawer-backdrop').exists()).toBe(true)
-    await w.find('div.menu-drawer-backdrop').trigger('click')
-    expect(w.find('aside.menu-drawer').exists()).toBe(false)
+    expect(drawerShut(w)).toBe(false)
+    // Quasar's OWN backdrop -- the hand-rolled backdrop div left the app with the copy.
+    const bd = w.find('div.q-drawer__backdrop')
+    expect(bd.exists()).toBe(true)
+    await bd.trigger('click')
+    expect(drawerShut(w)).toBe(true)
     await w.find('button.menu-drawer-toggle').trigger('click')
-    expect(w.find('aside.menu-drawer').exists()).toBe(true)
+    expect(drawerShut(w)).toBe(false)
     await w.find('button.menu-drawer-toggle').trigger('click')
-    expect(w.find('aside.menu-drawer').exists()).toBe(false)
+    expect(drawerShut(w)).toBe(true)
   })
 })

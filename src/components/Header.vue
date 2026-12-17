@@ -18,6 +18,17 @@ import { useAppLocale } from '../i18n/app'
 // :51-62 and keeps the flag in its chrome model; there is no chrome model here, so
 // the flag below is this file's one local ref -- 0 app wiring crosses it).
 // Below 1024px the bar hides and the toggle answers, Quasar's own thresholds copied.
+// Slice 4 (17 Dec 2026, the owner's word "The mobile menu is not ok, have a look how it is
+// done in NoteNode and use it as guideline to fix the ScopedChat2 one"): the mobile surface
+// is Quasar's OWN q-drawer now, mirroring NoteNode's BrowseChrome.vue:51-62 prop for prop --
+// side left, overlay, behavior mobile, bordered, width 260, swipe-open, swipe-close. The
+// hand-rolled backdrop div and v-if aside are OUT: Quasar draws its own backdrop (tap
+// outside closes -- QDrawer.js renders it with onClick: hide), mounts the drawer ONCE (the
+// expansion state now survives between opens -- slice 3's named gap closed) and carries the
+// slide plus the swipe gestures (the other named gap; no jsdom test can read those).
+// App.vue wraps the shell in q-layout because QDrawer refuses to mount outside one
+// (QDrawer.js: "QDrawer needs to be child of QLayout"). The flag below stays this file's
+// one local ref, wired through the drawer's v-model as NoteNode's model.mobileMenuOpen is.
 // Style alignment (17 Dec 2026, the owner's word "align based on NoteNode"): a spacer div
 // sits before the bar -- .native-header .spacer (app.css) carries flex: 1, the native mirror
 // of .q-toolbar__title (quasar.css:6031-6033, flex 1 1 0%), which is what pushes NoteNode's
@@ -91,18 +102,16 @@ const { t } = useAppLocale()
       :export-all="exportAll"
       :on-file="onFile"
     />
-    <div
-      v-if="mobileMenuOpen"
-      class="menu-drawer-backdrop"
-      @click="mobileMenuOpen = false"
-    />
-    <aside
-      v-if="mobileMenuOpen"
+    <q-drawer
+      v-model="mobileMenuOpen"
       class="menu-drawer"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="t('menuBar')"
-      @click.stop
+      side="left"
+      overlay
+      behavior="mobile"
+      bordered
+      :width="260"
+      swipe-open
+      swipe-close
     >
       <MenuBar
         variant="drawer"
@@ -114,7 +123,7 @@ const { t } = useAppLocale()
         :export-all="exportAll"
         :on-file="onFile"
       />
-    </aside>
+    </q-drawer>
     <button
       class="q-btn icon-btn settings-gear"
       type="button"

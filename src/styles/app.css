@@ -761,17 +761,26 @@ body.body--dark .vditor {
   z-index: 21;
 }
 
-/* --- Mobile surface (row A slice 3, 17 Dec 2026): below 1024px the bar becomes a drawer ---
-   NoteNode's mechanism measured this stop: its bar carries class gt-sm, which Quasar hides
-   at max-width 599.98px and 600-1023.98px (quasar.css:12119-12127) -- so it shows from 1024px
-   up; its toggle carries lt-md, which answers only below 1024px (quasar.css:12128-12132);
-   its drawer is left-side, overlay, bordered, 260px (BrowseChrome.vue:51-62). The native copy
-   below keeps the same 1024 threshold and the same 260 width. Named gaps, 0 fixed: Quasar's
-   swipe-open/swipe-close are touch gestures no jsdom test can read -- 0 built here; and the
-   drawer mounts fresh each open (v-if in Header.vue), while q-drawer keeps its expansion
-   state between opens. 0 new color: the drawer reuses the --sc-* tokens; the backdrop is the
-   overlay dim; the drawer paints its own token surface, so it carries its own N1 transition
-   line (its panels reuse .menu-panel and that block's line). */
+/* --- Mobile surface (row A slice 3, 17 Dec 2026; drawer replaced same day, slice 4):
+   below 1024px the bar becomes a drawer. NoteNode's mechanism measured this stop: its bar
+   carries class gt-sm, which Quasar hides at max-width 599.98px and 600-1023.98px
+   (quasar.css:12119-12127) -- so it shows from 1024px up; its toggle carries lt-md, which
+   answers only below 1024px (quasar.css:12128-12132); its drawer is left-side, overlay,
+   bordered, 260px (BrowseChrome.vue:51-62). Same 1024 threshold, same 260 width here.
+   SLICE 4 (the owner's word "The mobile menu is not ok, have a look how it is done in
+   NoteNode and use it as guideline to fix the ScopedChat2 one"): the hand-rolled surface is
+   OUT -- Header.vue now shells Quasar's own q-drawer with NoteNode's exact props. Slice 3's
+   two named gaps are closed by it: the drawer mounts ONCE (expansion state survives between
+   opens) and the swipe-open/swipe-close gestures + slide answer (no jsdom test can read the
+   gestures -- that named limit stands). Quasar's own parts, measured in quasar.css: the
+   aside rides q-drawer--on-top z 3000 (:3078-3080) over .q-header's 2000 (:3066-3068); its
+   backdrop z 2999 (:3138-3140) closes on tap (QDrawer.js renders it with onClick: hide);
+   the swipe strip is the 15px q-drawer__opener z 2001 (:3142-3146). The hand-built backdrop
+   rule and the fixed aside rule (hand z-indexes 29/30, box-shadow, border-right -- the
+   bordered prop draws the border now) left with the copy. 0 new color: the drawer's CONTENT
+   div carries the class menu-drawer (QDrawer.js render routes attrs.class there) and paints
+   the same --sc-* tokens with the same N1 transition line; overflow rides Quasar's own
+   q-drawer__content scroll class. */
 .menu-drawer-toggle {
   display: none;
 }
@@ -783,25 +792,10 @@ body.body--dark .vditor {
     display: inline-flex;
   }
 }
-.menu-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 29;
-  background: rgba(0, 0, 0, 0.28);
-}
 .menu-drawer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 30;
-  width: 260px;
   padding: var(--sc-pad);
-  overflow-y: auto;
   background: var(--sc-item-bg);
   color: var(--sc-fg);
-  border-right: 1px solid var(--sc-border);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
   transition: background-color 0.3s, color 0.3s;
 }
 .menu-drawer-body {

@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import { Quasar, QIcon, type QuasarPluginOptions } from 'quasar'
+import { Quasar, QIcon, QDrawer, QLayout, type QuasarPluginOptions } from 'quasar'
 // QIcon registered globally so the <q-icon> usages in the header / composer /
 // settings dialog actually render (Quasar-as-library does not auto-register
 // components; the plugin only provides styles + $q). It falls back to the
@@ -26,6 +26,11 @@ import App from './App.vue'
 // stays framework-agnostic and untouched.
 const app = createApp(App)
 app.component('q-icon', QIcon)
+// Same manual registration for the mobile drawer pair (17 Dec 2026, the drawer act):
+// <q-layout> in App.vue and <q-drawer> in Header.vue -- registered here the way q-icon
+// is, so the browser build resolves them whatever the plugin install registers itself.
+app.component('q-layout', QLayout)
+app.component('q-drawer', QDrawer)
 // Seed the single flag once from the OS answer, then hand the same value to
 // Quasar's Dark plugin at install -- boot seeds, the header toggle (through
 // darkMode.ts writers) moves.

@@ -88,68 +88,76 @@ function switchSession(id: string) { setActive(id); activeId.value = id }
        edit deliberately carries no "Message" placeholder. The browser build
        renders real Vditor for both. The wrapper is a flex column so the list
        fills the available height. -->
-  <div class="app-shell">
-    <Header
-      :new-now="newNow"
-      :clear-session="clearSession"
-      :fork="fork"
-      :remove="remove"
-      :restore="restore"
-      :export-all="exportAll"
-      :on-file="onFile"
-      @toggle-settings="settingsOpen = !settingsOpen"
-    />
-    <ControlsRow
-      :endpoint="endpoint"
-      :key-input="keyInput"
-      :model-input="modelInput"
-      :on-endpoint="setEndpoint"
-      :on-key-input="onKeyInput"
-      :on-model-input="onModelInput"
-      :set-model="setModel"
-      :clear-key="clearKey"
-      :clear-model="clearModel"
-      :rp-progress="rpProgress"
-      :ping-input="pingInput"
-      :use-tools="useTools"
-      :tools-time="toolsTime"
-      :tools-info="toolsInfo"
-      :openai-mode="openaiMode"
-      :persist-setting="persistSetting"
-      :reset-request-settings="resetRequestSettings"
-      :settings-open="settingsOpen"
-      :thinking-level="thinkingLevel"
-      @update:settings-open="settingsOpen = $event"
-      @update:rp-progress="rpProgress = $event"
-      @update:ping-input="pingInput = $event"
-      @update:use-tools="useTools = $event"
-      @update:tools-time="toolsTime = $event"
-      @update:tools-info="toolsInfo = $event"
-      @update:openai-mode="openaiMode = $event"
-      @update:thinking-level="thinkingLevel = $event"
-    />
-    <TabBar
-      :active-id="activeId"
-      :session-list="sessionList"
-      @switch="switchSession"
-      @rename="renameSession"
-    />
-    <ChatList
-      :session="session"
-      :editing-seq="editingSeq"
-      :edit-draft="editDraft"
-      :sel="sel"
-      :toggle="toggle"
-      :modify="modify"
-      :save-edit="saveEdit"
-      :cancel-edit="cancelEdit"
-      @update:edit-draft="editDraft = $event"
-    />
-    <Composer
-      :msg-input="msgInput"
-      :busy="busy"
-      :send="send"
-      @update:msg-input="msgInput = $event"
-    />
-  </div>
+  <!-- 17 Dec 2026 (the mobile drawer act, the owner's word "...use it as guideline..."):
+       the shell sits inside q-layout because Header.vue now shells Quasar's q-drawer and
+       QDrawer refuses to mount outside a layout (QDrawer.js: "QDrawer needs to be child of
+       QLayout"). q-layout is a plain block wrapper here (.q-layout { width: 100% } --
+       quasar.css:3001-3004): it manages 0 child (no q-header/q-page in use) and the drawer
+       positions itself (fixed, behavior mobile). -->
+  <q-layout>
+    <div class="app-shell">
+      <Header
+        :new-now="newNow"
+        :clear-session="clearSession"
+        :fork="fork"
+        :remove="remove"
+        :restore="restore"
+        :export-all="exportAll"
+        :on-file="onFile"
+        @toggle-settings="settingsOpen = !settingsOpen"
+      />
+      <ControlsRow
+        :endpoint="endpoint"
+        :key-input="keyInput"
+        :model-input="modelInput"
+        :on-endpoint="setEndpoint"
+        :on-key-input="onKeyInput"
+        :on-model-input="onModelInput"
+        :set-model="setModel"
+        :clear-key="clearKey"
+        :clear-model="clearModel"
+        :rp-progress="rpProgress"
+        :ping-input="pingInput"
+        :use-tools="useTools"
+        :tools-time="toolsTime"
+        :tools-info="toolsInfo"
+        :openai-mode="openaiMode"
+        :persist-setting="persistSetting"
+        :reset-request-settings="resetRequestSettings"
+        :settings-open="settingsOpen"
+        :thinking-level="thinkingLevel"
+        @update:settings-open="settingsOpen = $event"
+        @update:rp-progress="rpProgress = $event"
+        @update:ping-input="pingInput = $event"
+        @update:use-tools="useTools = $event"
+        @update:tools-time="toolsTime = $event"
+        @update:tools-info="toolsInfo = $event"
+        @update:openai-mode="openaiMode = $event"
+        @update:thinking-level="thinkingLevel = $event"
+      />
+      <TabBar
+        :active-id="activeId"
+        :session-list="sessionList"
+        @switch="switchSession"
+        @rename="renameSession"
+      />
+      <ChatList
+        :session="session"
+        :editing-seq="editingSeq"
+        :edit-draft="editDraft"
+        :sel="sel"
+        :toggle="toggle"
+        :modify="modify"
+        :save-edit="saveEdit"
+        :cancel-edit="cancelEdit"
+        @update:edit-draft="editDraft = $event"
+      />
+      <Composer
+        :msg-input="msgInput"
+        :busy="busy"
+        :send="send"
+        @update:msg-input="msgInput = $event"
+      />
+    </div>
+  </q-layout>
 </template>
