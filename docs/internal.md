@@ -782,6 +782,19 @@ The owner's word: "For the french language there is a problem with a translation
 
 ---
 
+### 2026-12-17 -- i18n fix: fr fork 'Séparer' -> 'Dériver' (one line, per the rule above)
+
+The owner's word: "The fork translation for french is strange 'séparer'... find something
+better", then "I prefer 'Dériver'". Final: `forkSession: 'Dériver'`, `forkSelection:
+'Dériver (sélection)'` (app.ts:296-297). The hand's first pick was 'Bifurquer' (the standing
+French for fork in GitHub/VS Code UIs); the owner overrode it with 'Dériver' -- 0 commit ever
+carried Bifurquer, so the whole exchange stands in this one block. The parenthetical mirrors
+de :172-173 (`Zweigen` / `Zweigen (Auswahl)`). Also considered, 0 taken: 'Dupliquer' (reads as
+plain copy). 0 test pins the fr strings. Checks green (vue-tsc 0, eslint 0 errors / 7 warnings,
+vitest 19/98, build ok).
+
+---
+
 ## Verifier commands
 
 ```bash
