@@ -882,6 +882,19 @@ errors / 7 warnings, vitest 19 files / 98 tests, build ok.
 
 ---
 
+### 2026-12-17 -- OpenAI-mode checkbox tooltip says what unchecked means (one line, per the rule above)
+
+The owner's word: "On the tooltip for Mode OpenAI => put something to tell if not selected we
+assume this is llamacpp (improve the text also)". New key `tipOpenaiMode` x 9 locales; the
+label's `title` now reads (en): "Checked: plain OpenAI-compatible request body. Unchecked (the
+default): llama.cpp is assumed and its custom fields (reasoning, progress, ping) are sent".
+Grounded at useRequestSettings.ts:75-95 (the llama.cpp-only extras block runs only when
+`!openaiMode`) and :39 (the flag defaults false = llama.cpp). The visible label text
+('OpenAI mode') is 0 changed. Built JS carries the key. Checks green: vue-tsc 0 (all 9 tables
+type-check with the new key), eslint 0 errors / 7 warnings, vitest 19 files / 98 tests, build ok.
+
+---
+
 ## Verifier commands
 
 ```bash

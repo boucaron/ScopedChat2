@@ -288,7 +288,7 @@ function doReset() {
             /></button>
           </span>
         </div>
-        <label :title="t('openaiMode')">
+        <label :title="t('tipOpenaiMode')">
           <input
             type="checkbox"
             :checked="openaiMode"
