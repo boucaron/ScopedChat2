@@ -46,6 +46,19 @@ const version: string = import.meta.env.VITE_APP_VERSION ?? 'dev'
         <p>{{ t('aboutBody') }}</p>
         <p>{{ t('aboutVersion') }}: {{ version }}</p>
         <p>{{ t('aboutLicense') }}: BSD Zero-Clause</p>
+        <!-- The repo link + the copyright line (17 Dec 2026, the owner's word "Ok put a link
+             to the github repo, and the copyright notice and it is ok"): both are constants,
+             not i18n keys -- a URL and a legal notice say the same in every language, the
+             same handling the license string already gets. The URL mirrors git remote (origin,
+             read this day); the copyright is the LICENSE file's first line, verbatim. -->
+        <p>
+          <a
+            href="https://github.com/boucaron/ScopedChat2"
+            target="_blank"
+            rel="noopener noreferrer"
+          >https://github.com/boucaron/ScopedChat2</a>
+        </p>
+        <p>Copyright (c) 2026, ScopedChat contributors</p>
       </div>
       <div class="about-foot">
         <button

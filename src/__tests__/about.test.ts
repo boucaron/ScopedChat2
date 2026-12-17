@@ -71,6 +71,12 @@ describe('About dialog (View row, bar and drawer)', () => {
     // the license line names the LICENSE file's term.
     expect(dialog.text()).toContain('0.2.0')
     expect(dialog.text()).toContain('BSD Zero-Clause')
+    // The repo link + the copyright line (the owner's word "put a link to the github repo,
+    // and the copyright notice"): href mirrors git origin; the notice is LICENSE line 1.
+    const link = dialog.find('a')
+    expect(link.exists()).toBe(true)
+    expect(link.attributes('href')).toBe('https://github.com/boucaron/ScopedChat2')
+    expect(dialog.text()).toContain('Copyright (c) 2026, ScopedChat contributors')
     const close = w.find('.about-foot button')
     expect((close.element.textContent ?? '').trim()).toBe('Close')
     await close.trigger('click')

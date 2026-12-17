@@ -1318,6 +1318,12 @@ body.body--dark .menu-panel {
 .about-body p {
   margin: 0;
 }
+/* The repo link (17 Dec 2026): accent-colored, wraps on narrow phones (overflow-wrap so a
+   long URL never punches the 380px panel). */
+.about-body a {
+  color: var(--sc-accent);
+  overflow-wrap: anywhere;
+}
 .about-foot {
   padding: 10px 14px;
   border-top: 1px solid var(--sc-border);

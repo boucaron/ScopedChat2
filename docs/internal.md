@@ -1469,6 +1469,21 @@ ok. OWED: the dialog's face + the drawer-on-top stacking to the owner's browser 
 
 ---
 
+### 2026-12-17 -- About dialog gains the repo link + the copyright notice (owner's word "Ok put a link to the github repo, and the copyright notice and it is ok")
+
+Two lines added to the About body: the link https://github.com/boucaron/ScopedChat2
+(target _blank, rel noopener noreferrer; the URL mirrors git remote origin, read this day)
+and "Copyright (c) 2026, ScopedChat contributors" -- the LICENSE file's line 1, verbatim.
+Both are CONSTANTS in the component, 0 i18n keys: a URL and a legal notice say the same in
+every language -- the same handling the license string already gets. CSS: the link paints
+--sc-accent and wraps (overflow-wrap anywhere) so a long URL never punches the 380px panel.
+about.test.ts extended: href pinned to the exact URL, the copyright line pinned verbatim.
+Re-taken: 18 files / 101 tests; vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vite
+build ok -- dist/assets carries the URL. FILES: AboutDialog.vue 13/0, styles/app.css 6/0,
+about.test.ts 6/0.
+
+---
+
 ## Verifier commands
 
 ```bash
