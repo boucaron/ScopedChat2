@@ -930,6 +930,40 @@ Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vi
 
 ---
 
+### 2026-12-17 -- the dark page token aligned to NoteNode: --sc-page-bg (dark) #161618 -> var(--q-dark-page)
+
+At the owner's word "ok then align that on NoteNode", following the read-only check he ordered.
+State re-taken before the write: HEAD 2fb2edb, [ahead 25], 0 pushed; HANDOFF.md the only dirty
+path; grep 161618 in src/ answered 0 test references, only the token line itself.
+
+The measurement behind the act, re-taken and citable. 0 customization of --q-dark-page or any
+--q-* variant exists in either app: the grep for assignments (--q-name:) answers 0 across both
+src trees. quasar.css 2.36.0 is byte-identical in both node_modules (diff -q clean, versions
+read from both package.json). Its dark table, read whole: :root :6977-6989 carries --q-dark
+#1d1d1d, --q-dark-page #121212, --q-shadow-color #000, --q-dark-shadow-color #fff; the body
+block :6991-7001 derives the five --q-dark-shadow-* variants from --q-dark-shadow-color at
+20/14/12/70/24 percent. --q-dark-page has exactly one consumer in all of Quasar:
+body.body--dark { color: #fff; background: var(--q-dark-page) } at :12214-12217. NoteNode reads
+defaults only -- App.vue:133 copies --q-dark's #1d1d1d as a literal for its night panel, and the
+literal 121212 answers 0 in its src, so its painted night page IS Quasar's #121212.
+
+The act, one line: the dark --sc-page-bg moves from the hand-written #161618 to
+var(--q-dark-page) -- the same source NoteNode's painted page reads. The painted look does not
+change: Quasar's body.body--dark rule (0,1,1) already outranked this app's plain body
+{ background: var(--sc-page-bg) } (0,0,1), so the night page was already #121212; the token now
+merely tells the truth about it. Ratios re-taken on the painted #121212: --sc-fg #ececec 15.86:1,
+--sc-muted #9a9a9a 6.66:1 -- both pass the 4.5:1 floor; the N2 section's dark page numbers
+(15.30 / 6.42) measured the old token value and stand as history, 0 line of them rewritten. A
+dated comment stands beside the moved token.
+
+Named, 0 written: the LIGHT face stays unaligned -- this app paints #f7f7f8, NoteNode's day page
+is #ffffff (Vite template html background-color, their style.css:8). Owed the owner's word.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vitest 19 files /
+98 tests, vite build ok; built CSS carries the var reference and 0 literal 161618.
+
+---
+
 ## Verifier commands
 
 ```bash

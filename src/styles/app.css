@@ -33,8 +33,24 @@
   --sc-font: 13px;
 }
 
+/* ALIGN (2026-12-17, at the owner's word "ok then align that on NoteNode"): the dark page.
+   Measured the same day: 0 customization of --q-dark-page or any --q-* variant in EITHER app
+   (grep for assignments --q-name: answers 0 across both src trees). NoteNode's night page comes
+   from Quasar's own rule body.body--dark { color: #fff; background: var(--q-dark-page) }
+   (quasar.css 2.36.0, rule :12214-12217, :root value --q-dark-page: #121212 at :6986); the
+   literal 121212 answers 0 in NoteNode's src. That rule outranks this app's plain
+   body { background: var(--sc-page-bg) } (app.css, 0,1,1 over 0,0,1) -- so the painted night
+   page was ALREADY #121212 while the token claimed #161618: a token lying about what is
+   painted. The token now reads the very source NoteNode's painted page reads: var(--q-dark-page).
+   Painted look: 0 change, the cascade already picked #121212. Ratios re-taken on the painted
+   #121212: --sc-fg #ececec answers 15.86:1, --sc-muted #9a9a9a answers 6.66:1 -- both stand
+   above the 4.5:1 AA floor. The N2 block above measured the old token (#161618) and stands as
+   history, not rewritten. Named, 0 written: the LIGHT face is NOT aligned -- this app paints
+   #f7f7f8, NoteNode's day page is #ffffff (Vite template html background-color, their
+   style.css:8) -- a finding owed the owner's word. */
+
 body.body--dark {
-  --sc-page-bg: #161618;
+  --sc-page-bg: var(--q-dark-page);
   --sc-item-bg: #222226;
   --sc-fg: #ececec;
   --sc-muted: #9a9a9a;
