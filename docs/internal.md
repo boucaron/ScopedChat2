@@ -1783,6 +1783,29 @@ original stands untouched in Pictures\Screenshots.
 
 ---
 
+### 2026-12-17 -- ASK 1 CUT: the dead i18n keys darkMode + languageLabel are out (owner's word "cut")
+
+ASK 1, unanswered since mid-session 6 (REMAINS row 1), ruled at the owner's word "cut".
+Re-taken before the act, 0 inherited: src/i18n/app.ts 842 lines; union entries
+| 'darkMode' (line 23) and | 'languageLabel' (line 96), both read whole; value lines
+darkMode: x9 + languageLabel: x9, one per locale (9 locales) = 18. Uses outside the
+file: 0 -- exact greps for the quoted key forms answer 0, t('...') call greps answer 0,
+no non-literal .t( construction in src/; the 12 bare-word darkMode hits elsewhere are
+the separate src/darkMode.ts module (imports, comments) and the $darkMode test-inject
+name, all untouched.
+
+ACT: 20 lines cut from src/i18n/app.ts (2 union + 18 value), file 842 -> 822. After:
+grep for all four key forms in the file answers 0. A named slip on the way: the first
+sed rewrote the working copy LF (this file's committed blob is CRLF, i/crlf -- the
+house exception) and the diff showed a whole-file 822/842; fixed with unix2dos, eol
+re-proven i/crlf w/crlf, diff re-taken 0 added / 20 removed, 20 minus-lines 0 plus-lines.
+
+CHECKS, gate green: vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20
+files / 114 tests passed; vite build ok. SESSION 6 REMAINS row 1 CLOSED. HANDOFF.md
+stays uncommitted per the owner's word; 0 push -- ahead now 1, push is his word alone.
+
+---
+
 ## Verifier commands
 
 ```bash

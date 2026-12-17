@@ -20,7 +20,6 @@ const STORAGE_KEY = 'scopechat_locale'
 // field names, the app brand) are intentionally kept identical in every locale.
 export type AppKey =
   | 'brand'
-  | 'darkMode'
   | 'menuBar'
   | 'sessionGroup'
   | 'contextGroup'
@@ -93,7 +92,6 @@ export type AppKey =
   | 'thinkingMedium'
   | 'thinkingHigh'
   | 'language'
-  | 'languageLabel'
 
 // Display names shown in the switcher, in each language's own script.
 export const LOCALE_NAMES: Record<AppLocale, string> = {
@@ -113,7 +111,6 @@ export const LOCALE_NAMES: Record<AppLocale, string> = {
 const M = {
   en_US: {
     brand: 'ScopedChat2',
-    darkMode: 'Toggle dark mode',
     menuBar: 'Menu',
     roleUser: 'User',
     roleAssistant: 'Assistant',
@@ -186,11 +183,9 @@ const M = {
     thinkingMedium: 'Medium',
     thinkingHigh: 'High',
     language: 'Language',
-    languageLabel: 'Select a language',
   },
   de_DE: {
     brand: 'ScopedChat2',
-    darkMode: 'Dark-Modell umschalten',
     menuBar: 'Menü',
     roleUser: 'Benutzer',
     roleAssistant: 'Assistent',
@@ -263,11 +258,9 @@ const M = {
     thinkingMedium: 'Mittel',
     thinkingHigh: 'Hoch',
     language: 'Sprache',
-    languageLabel: 'Sprache auswählen',
   },
   es_ES: {
     brand: 'ScopedChat2',
-    darkMode: 'Alternar modo oscuro',
     menuBar: 'Menú',
     roleUser: 'Usuario',
     roleAssistant: 'Asistente',
@@ -340,11 +333,9 @@ const M = {
     thinkingMedium: 'Medio',
     thinkingHigh: 'Alto',
     language: 'Idioma',
-    languageLabel: 'Seleccionar idioma',
   },
   fr_FR: {
     brand: 'ScopedChat2',
-    darkMode: 'Basculer le mode sombre',
     menuBar: 'Menu',
     roleUser: 'Utilisateur',
     roleAssistant: 'Assistant',
@@ -417,11 +408,9 @@ const M = {
     thinkingMedium: 'Moyen',
     thinkingHigh: 'Élevé',
     language: 'Langue',
-    languageLabel: 'Sélectionner la langue',
   },
   ja_JP: {
     brand: 'ScopedChat2',
-    darkMode: 'ダークモード切替',
     menuBar: 'メニュー',
     roleUser: 'ユーザー',
     roleAssistant: 'アシスタント',
@@ -494,11 +483,9 @@ const M = {
     thinkingMedium: '中',
     thinkingHigh: '高',
     language: '言語',
-    languageLabel: '言語を選択',
   },
   ko_KR: {
     brand: 'ScopedChat2',
-    darkMode: '다크 모드 전환',
     menuBar: '메뉴',
     roleUser: '사용자',
     roleAssistant: '어시스턴트',
@@ -571,11 +558,9 @@ const M = {
     thinkingMedium: '중간',
     thinkingHigh: '높음',
     language: '언어',
-    languageLabel: '언어 선택',
   },
   pt_BR: {
     brand: 'ScopedChat2',
-    darkMode: 'Alternar modo escuro',
     menuBar: 'Menu',
     roleUser: 'Usuário',
     roleAssistant: 'Assistente',
@@ -648,11 +633,9 @@ const M = {
     thinkingMedium: 'Médio',
     thinkingHigh: 'Alto',
     language: 'Idioma',
-    languageLabel: 'Selecionar idioma',
   },
   ru_RU: {
     brand: 'ScopedChat2',
-    darkMode: 'Переключить тёмную тему',
     menuBar: 'Меню',
     roleUser: 'Пользователь',
     roleAssistant: 'Ассистент',
@@ -725,11 +708,9 @@ const M = {
     thinkingMedium: 'Средний',
     thinkingHigh: 'Высокий',
     language: 'Язык',
-    languageLabel: 'Выбрать язык',
   },
   zh_CN: {
     brand: 'ScopedChat2',
-    darkMode: '切换深色模式',
     menuBar: '菜单',
     roleUser: '用户',
     roleAssistant: '助手',
@@ -802,7 +783,6 @@ const M = {
     thinkingMedium: '中',
     thinkingHigh: '高',
     language: '语言',
-    languageLabel: '选择语言',
   },
 } as const
 
