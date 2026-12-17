@@ -59,6 +59,41 @@ function stateLabel(state: string): string {
   return state
 }
 
+// (17 Dec 2026, owner's ordered ask "add the power user version with Shift + Click on
+// the checkbox, performing the selection of items (and on unselect the reverse)"):
+// shift+click behaves like a click on the box you pressed, applied to the CONTIGUOUS
+// BLOCK between the last clicked row and this one, inclusive, in listed order.
+// Direction comes from the pressed box itself: shift-click an unchecked box ticks the
+// block; shift-click a checked box unticks it. 0 hint line, 0 height added -- the
+// owner's standing ruling against wasted rows. lastCheckSeq dies with the session
+// (watch below) so a range can never reach across tabs.
+const lastCheckSeq = ref<number | null>(null)
+let shiftHeld = false
+watch(() => props.session.id, () => { lastCheckSeq.value = null })
+
+// The shift state rides the click event; the change event that follows answers no
+// modifiers in any browser, so the click records it and the change consumes it.
+// Space on a focused box dispatches a real click too, so keyboard paths obey.
+function noteShift(e: MouseEvent): void {
+  shiftHeld = e.shiftKey
+}
+
+function onCheck(it: SessionItem, e: Event): void {
+  const checked = (e.target as HTMLInputElement).checked
+  const shift = shiftHeld
+  shiftHeld = false
+  const prev = lastCheckSeq.value
+  lastCheckSeq.value = it.seq
+  if (!shift || prev === null || prev === it.seq) { props.toggle(it.seq); return }
+  const seqs = props.session.items.map(x => x.seq)
+  const a = seqs.indexOf(prev), b = seqs.indexOf(it.seq)
+  if (a === -1 || b === -1) { props.toggle(it.seq); return }
+  for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
+    const s = seqs[i]
+    if (props.sel(s) !== checked) props.toggle(s)
+  }
+}
+
 // Copies a message's raw markdown to the clipboard. Uses the async Clipboard
 // API when available (localhost/HTTPS) and falls back to execCommand in a
 // non-secure context. A transient `Copied` label confirms the action for its
@@ -213,7 +248,8 @@ async function copyContent(text: string, seq?: number) {
           <input
             type="checkbox"
             :checked="sel(it.seq)"
-            @change="toggle(it.seq)"
+            @click="noteShift"
+            @change="onCheck(it, $event)"
           >
           <strong>{{ it.role === 'assistant' && it.state && it.state !== 'complete' ? roleLabel(it.role) + ' (' + stateLabel(it.state) + ')' : roleLabel(it.role) }}</strong>
           <span

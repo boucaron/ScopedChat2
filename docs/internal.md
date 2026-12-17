@@ -2043,6 +2043,37 @@ the 'Select items first' alert those commands raise is untranslated English.
 
 ---
 
+### 2026-12-17 -- Shift+click range select on the message checkboxes (owner's ordered ask "add the power user version with Shift + Click on the checkbox, performing the selection of items (and on unselect the reverse)")
+
+SHAPE: ChatList.vue only. lastCheckSeq remembers the last row touched (dies with the
+session id -- a range can never reach across tabs). noteShift records the shift state of
+the CLICK event; the change event that follows answers no modifiers anywhere (jsdom
+scratch proven: click carries shiftKey, generated change carries none), so the click
+keeps it and onCheck spends it. Shift+click then applies the pressed box's new state to
+the CONTIGUOUS block between the remembered row and the pressed row, inclusive, both
+directions: press an unchecked box to tick the block, a checked one to untick it. Plain
+clicks behave exactly as before. 0 hint line, 0 height spent, 0 i18n, 0 CSS.
+
+TESTS: src/__tests__/shift-select.test.ts NEW -- 4 pins over the whole App mounted
+attached to the document over a seeded 3-item session: plain regression, forward block,
+backward block, and the reverse (shift un-ticks the whole block). Suite 21 files / 120.
+
+TWO PLUMBING FACTS learned the hard way on the first runs, named here 0 hidden:
+1. VTU's default mount stands in a DETACHED div, and jsdom runs a checkbox's activation
+   (the generated input+change) only for CONNECTED elements -- first 4 pins rode a change
+   event that could never fire. Probe matrix proved it: same hand-made input, silent
+   inside the app subtree, obedient at document.body. mount now attaches to the document.
+2. VTU trigger('click', { shiftKey }) builds an event whose shiftKey never arrives; the
+   pins dispatch real window.MouseEvent instead.
+Temporary debug prints used during the hunt lived in working files only and were stripped
+before staging -- 0 trace in history.
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 21/120;
+vite build ok). OWED to the owner's eye: in the browser -- click row 1, Shift+click row
+4 (the block ticks), Shift+click a checked row (the block unticks). 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
