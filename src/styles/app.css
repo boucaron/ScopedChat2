@@ -637,6 +637,16 @@ body.body--dark .vditor {
   --panel-shadow: 0 1px 2px rgba(255, 255, 255, 0.2);
 }
 
+/* NIGHT PLACEHOLDER FIX (17 Dec 2026, owner's ordered word: "For the night mode the
+   placeholder ... is not readable fix that"): vditor paints the empty-editor placeholder
+   with color: var(--second-color) (index.css:1528/:1808), and the remap above sets that
+   var to --sc-border #3a3a42 -- live-measured 1.09:1 on the #2f363d panel, invisible.
+   Give the placeholder its own token: #c9d1db, this app's standing night-palette text
+   color (the code-fence face), measured 7.94:1. 0 var moved: --second-color keeps its
+   other jobs (resize handle, borders). Day face named 0 fixed: its placeholder measures
+   1.72:1 (vditor's own default), waits its place in the sequence. */
+body.body--dark .vditor pre.vditor-reset:empty::before { color: #c9d1db; }
+
 .send-btn { align-self: stretch; }
 
 /* --- Settings dialog (opened by the header gear button) --- */

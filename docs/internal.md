@@ -1950,6 +1950,31 @@ day and night. 0 push.
 
 ---
 
+### 2026-12-17 -- ordered fix: the night composer placeholder was invisible (owner's word "For the night mode the placeholder 'Message...(Ctrl/Cmd+Enter to send)' is not readable fix that")
+
+Re-taken before the act, live page (headless Chromium, scratch scripts in AppData\Local\Temp,
+repo 0 touched by the probe): the empty-editor placeholder is a ::before painted
+`color: var(--second-color)` (vditor index.css:1528 wysiwyg / :1808 ir), and this app's
+dark remap (app.css body.body--dark .vditor block) sets --second-color: var(--sc-border)
+= #3a3a42 -- measured computed rgb(58,58,66) on the panel rgb(47,54,61) (#2f363d):
+1.09:1. Effectively invisible.
+
+ACT: one scoped rule added after the remap block in src/styles/app.css:
+body.body--dark .vditor pre.vditor-reset:empty::before { color: #c9d1db; } -- the
+app's standing night-palette text token (the code-fence face), computed 7.94:1 on
+#2f363d. --second-color NOT moved: its other jobs (resize handle, borders) unchanged.
+Both composer pre.vditor-reset elements re-probed after: computed rgb(201,209,219);
+the visible one (1172x60) shows the placeholder content; footer pixel-scan found 301
+glyph pixels near #c9d1db. Day face NAMED 0 fixed: its placeholder (vditor's own
+rgba(88,96,105,0.36) default) measures 1.72:1 on white -- waits its place in the
+sequence.
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20
+files / 114 tests; vite build ok). OWED to the owner's eye: look at the empty composer
+in night mode. 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
