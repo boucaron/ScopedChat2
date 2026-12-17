@@ -1737,6 +1737,41 @@ landing); vite build ok. FILES, numstat re-taken: styles/app.css 4/1.
 
 ---
 
+### 2026-12-17 -- the code-highlight palette now follows the day/night flag (owner's word "In the dark mode the text above is black this is a problem" + the devtools quote ".vditor-readonly .vditor-reset code")
+
+MEASURED BEFORE THE FIX (contrast sweep, headless Chromium on the built app, WCAG math,
+once the lazy highlighter had landed): IR fence-preview tokens rode the github-LIGHT theme
+on the night panel -- .hljs body text #24292e at 1.34:1 on #3a3a42, keyword #d73a49 1.48,
+number #005cc5 1.30, title #6f42c1 1.37, comment #6a737d 1.77. That IS the owner's
+"black text", and it is the REMAINS row's named "code-highlight palette taste item"
+showing its real face. Earlier same-session probes explain why it hides: before the
+highlighter finishes loading, code reads clean (containers inherit --sc-fg) -- the fault
+appears only after lazy highlight lands.
+
+MECHANISM (read in public/vditor/dist/index.js): a mounted instance merges options DEEP
+(the recursive merge at :4786; a partial preview block is safe); the IR fence-preview
+panels highlight through options.preview.hljs (:5558), whose default style is 'github'
+(HLJS_OPTIONS :2723, defaults block :14838); the theme CSS is a per-DOCUMENT singleton
+(style#vditorHljsStyle, re-added on href change :3165-3170 / :4328-4333). So VEditor.vue's
+mount options gain `preview: { hljs: { style: isDark.value ? 'github-dark' : 'github' } }`
+(15 lines, comment included) and the existing destroy+remount re-theme path swaps the
+singleton for every instance at once. 'github-dark' is in Vditor's CODE_THEME list (:2662)
+and the css is vendored under public/vditor -- 0 network. Same palette family both sides.
+
+PROOF (re-taken on the rebuilt app): dark boot -- hljs href github-dark.min.css, base code
+text #c9d1db at 7.3:1 (was 1.34), worst token ratio 3.66 (was 1.30); light unchanged
+(github.min.css, base 10.8:1). LIVE FLIP -- boot day (href github.min.css), press Night
+Mode, href becomes github-dark.min.css, base color #c9d1db.
+
+CHECKS: vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20 files / 114 tests
+(CSS/options landing, 0 DOM change); vite build ok. FILES, numstat re-taken:
+VEditor.vue 15/0. OWED to the owner's browser eye: a fenced-code message in night face.
+NAMED FINDING, 0 action (new, wait its place in the sequence): the same sweep flagged the
+Send button -- white label/icon on the accent-painted button at ~2.6:1 WCAG in the dark
+face; recorded, untouched.
+
+---
+
 ## Verifier commands
 
 ```bash

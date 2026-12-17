@@ -87,6 +87,21 @@ function mountVditor() {
     // `body.body--dark .vditor` map (0,2,1) -- but that map only exists with
     // body--dark present, which is why an out-of-flag theme showed through.
     theme: editorTheme(isDark.value),
+    // CODE-HIGHLIGHT PALETTE follows the FLAG (17 Dec 2026, the owner's word "In the
+    // dark mode the text above is black this is a problem" + the devtools quote
+    // '.vditor-readonly .vditor-reset code', MEASURED by a contrast sweep: fence tokens
+    // rode the github-LIGHT theme on the night panel -- #24292e body text at 1.34:1,
+    // reds/blues at 1.3-1.8 -- the named "code-highlight palette" row's real face).
+    // Vditor mounts preview.hljs with style 'github' (index.js:14838 + 2723) and its IR
+    // fence preview panels highlight through options.preview.hljs (index.js:5558); the
+    // theme CSS is a per-DOCUMENT singleton (style#vditorHljsStyle, index.js:3165-3170)
+    // re-added on every highlightRender when the href differs -- so the destroy+remount
+    // re-theme path (below, same file) swaps it for every instance at once. 'github-dark'
+    // stands in Vditor's CODE_THEME list (index.js:2662) and the css is vendored under
+    // public/vditor (0 network). github family both sides: the same palette house.
+    preview: {
+      hljs: { style: isDark.value ? 'github-dark' : 'github' },
+    },
     value: props.value,
     placeholder: placeholder.value,
     toolbar: [],
