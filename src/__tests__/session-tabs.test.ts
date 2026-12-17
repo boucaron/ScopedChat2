@@ -211,6 +211,24 @@ describe('session tabs (one page, click to switch)', () => {
     }
   })
 
+  it('a tab carries its FULL name in the title attribute (the long-name tooltip)', async () => {
+    const w = mount(App)
+    await w.find('textarea[placeholder*="Message"]').setValue('session A')
+    await clickText(w, 'Send')
+    await tabs(w)[0].trigger('dblclick')
+    await flush()
+    const long = 'A very long session name that goes well past the old twenty-four character cut'
+    await w.find('.tab-rename-input').setValue(long)
+    await w.find('.tab-rename-input').trigger('keydown.enter')
+    await flush()
+    const tab = tabs(w)[0]
+    // The tooltip payload is the WHOLE name (title attr), and 0 JS clip is left -- the
+    // pill's CSS ellipsis does the visual clipping in the browser only.
+    expect(tab.attributes('title')).toBe(long)
+    expect(tab.text().trim()).toBe(long)
+    expect(tab.text()).not.toContain('...')
+  })
+
   it('0 Previous/Next session buttons survive anywhere', () => {
     const w = mount(App)
     const labels = [...w.findAll('button')].map((b: any) => b.element.getAttribute('aria-label'))

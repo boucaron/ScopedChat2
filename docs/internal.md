@@ -1402,6 +1402,29 @@ files / 97 tests, vite build ok.
 
 ---
 
+### 2026-12-17 -- long tab names show their FULL text in the hover tooltip (owner's word "When the name of the tab is long, I want to have the tool tip displaying the long name")
+
+THE FAULT, read from the component: TabBar.labelFor cut every label at 24 chars IN JS,
+before the browser saw it -- so the tab's title attribute (the tooltip) could only ever
+carry the cut version, ellipsis included.
+
+LANDED: the two 24-char JS cuts are OUT. The full label reaches the DOM; the pill's own
+CSS does the visual clipping (max-width 220px desktop / 140px mobile + nowrap + overflow
+hidden + text-overflow ellipsis -- all rules that already stood), and the title attribute
+carries the WHOLE name: hover a clipped tab, the tooltip shows the long name in full.
+Derived labels (first user message, first line) get the same treatment.
+
+TEST, re-taken counts: session-tabs.test.ts +1 test (98 total, 17 files): rename to an
+80-char name, pin title attr = the whole string, tab text = the whole string, 0 '...' in
+the text (the clipping is CSS-only now). All 17 files / 98 tests pass.
+
+FILES modified, numstat re-taken: TabBar.vue 10/2, session-tabs.test.ts 18/0.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vite build
+ok. OWED: the hover itself -- native title tooltips are browser furniture, jsdom draws 0.
+
+---
+
 ## Verifier commands
 
 ```bash

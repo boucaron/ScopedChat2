@@ -84,12 +84,20 @@ onMounted(() => {
 onBeforeUnmount(() => { window.removeEventListener('resize', measureStrip) })
 
 function labelFor(s: Session, i: number): string {
+  // FULL-NAME TOOLTIP (17 Dec 2026, the owner's word "When the name of the tab is long,
+  // I want to have the tool tip displaying the long name"): the two 24-char JS cuts that
+  // stood here are OUT. They clipped the label BEFORE the browser saw it, so the title
+  // attribute -- the tooltip -- could only ever carry the cut version. The full label now
+  // reaches the DOM: the pill's own CSS (max-width 220px desktop / 140px mobile, nowrap,
+  // overflow hidden, text-overflow ellipsis, styles/app.css) does the visual clipping in
+  // the browser, and the title attribute carries the WHOLE name -- long names show their
+  // full text on hover.
   const stored = (s.title || '').trim()
-  if (stored) return stored.length > 24 ? stored.slice(0, 24) + '...' : stored
+  if (stored) return stored
   const first = s.items.find(it => it.role === 'user' && !it.hidden && it.content.trim())
   const text = first ? first.content.trim().split('\n')[0] : ''
   if (!text) return `${t('sessionTab')} ${i + 1}`
-  return text.length > 24 ? text.slice(0, 24) + '...' : text
+  return text
 }
 
 function startRename(id: string | null) {
