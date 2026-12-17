@@ -991,3 +991,21 @@ body.body--dark .menu-panel {
   left: auto;
   right: 100%;
 }
+
+/* Settings dialog captions (17 Dec 2026, the owner's word "Ok in the settings dialog, we are
+   missing a few labels for the URL of the backend, the API key and so on. Also add
+   tooltips"): the three connection fields (endpoint / key / model) gained a visible caption
+   span drawn from the EXISTING keys (0 new label strings), an aria-label on every field, and
+   a title tooltip. The three descriptive tooltips are new keys x 9 locales, each grounded in
+   the code it describes: tipEndpoint -- the base the payload is addressed to (llm.ts:78 GET
+   /models, :107 POST /chat/completions); tipApiKey -- sent as Authorization Bearer (llm.ts:80,
+   :112); tipModel -- type it or pick it (the picker behavior this dialog's own header comment
+   describes). The toggle rows keep their text labels and gain title = the same text, the
+   house pattern every icon button already uses (Header.vue gear, clear/refresh buttons).
+   Caption only here -- the fields' flex layout is the committed .settings-connection rule
+   above. */
+.settings-connection .settings-label {
+  font-size: 12px;
+  color: var(--sc-muted);
+  white-space: nowrap;
+}

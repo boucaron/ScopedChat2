@@ -175,20 +175,26 @@ function doReset() {
       </div>
       <div class="settings-body">
         <div class="settings-connection">
-          <span class="native-field">
+          <span class="native-field settings-field">
+            <span class="settings-label">{{ t('endpoint') }}</span>
             <input
               class="q-input native-input"
               type="text"
               :value="endpoint"
               :placeholder="t('endpoint')"
+              :aria-label="t('endpoint')"
+              :title="t('tipEndpoint')"
               @input="onEndpointValue"
             >
           </span>
-          <span class="native-field">
+          <span class="native-field settings-field">
+            <span class="settings-label">{{ t('apiKey') }}</span>
             <input
               type="password"
               :value="keyInput"
               :placeholder="t('apiKey')"
+              :aria-label="t('apiKey')"
+              :title="t('tipApiKey')"
               @input="onKeyInput($event)"
             >
             <button
@@ -202,7 +208,8 @@ function doReset() {
               name="backspace"
             /></button>
           </span>
-          <span class="native-field">
+          <span class="native-field settings-field">
+            <span class="settings-label">{{ t('model') }}</span>
             <!-- OpenAI mode: free-text input (typing always stays possible)
                  plus a quick-pick select once the /models list loads.
                  llama.cpp mode: the picker replaces the input entirely. -->
@@ -210,13 +217,16 @@ function doReset() {
               v-if="openaiMode"
               :value="modelInput"
               :placeholder="t('model')"
+              :aria-label="t('model')"
+              :title="t('tipModel')"
               @input="setModelInput"
             >
             <select
               v-else
               :value="modelInput"
               :disabled="modelsLoading"
-              :title="modelsError || undefined"
+              :aria-label="t('model')"
+              :title="modelsError || t('tipModel')"
               @change="onModelPick"
             >
               <option
@@ -241,6 +251,8 @@ function doReset() {
             <select
               v-if="openaiMode && models.length"
               :value="modelInput"
+              :aria-label="t('pickModel')"
+              :title="t('pickModel')"
               @change="onModelPick"
             >
               <option
@@ -275,7 +287,7 @@ function doReset() {
             /></button>
           </span>
         </div>
-        <label>
+        <label :title="t('openaiMode')">
           <input
             type="checkbox"
             :checked="openaiMode"
@@ -283,7 +295,7 @@ function doReset() {
           >
           <code>{{ t('openaiMode') }}</code>
         </label>
-        <label>
+        <label :title="t('returnProgress')">
           <input
             type="checkbox"
             :checked="rpProgress"
@@ -291,7 +303,7 @@ function doReset() {
           >
           <code>{{ t('returnProgress') }}</code>
         </label>
-        <label>
+        <label :title="t('ssePingInterval')">
           {{ t('ssePingInterval') }}
           <input
             type="number"
@@ -302,7 +314,7 @@ function doReset() {
             @input="setPing"
           >
         </label>
-        <label>
+        <label :title="t('tools')">
           <input
             type="checkbox"
             :checked="useTools"
@@ -310,7 +322,7 @@ function doReset() {
           >
           {{ t('tools') }}
         </label>
-        <label>
+        <label :title="t('getDatetime')">
           <input
             type="checkbox"
             :checked="toolsTime"
@@ -318,7 +330,7 @@ function doReset() {
           >
           {{ t('getDatetime') }}
         </label>
-        <label>
+        <label :title="t('getInfo')">
           <input
             type="checkbox"
             :checked="toolsInfo"
@@ -326,7 +338,10 @@ function doReset() {
           >
           {{ t('getInfo') }}
         </label>
-        <label class="thinking-field">
+        <label
+          class="thinking-field"
+          :title="t('thinkingLevel')"
+        >
           {{ t('thinkingLevel') }}
           <select
             :value="thinkingLevel"

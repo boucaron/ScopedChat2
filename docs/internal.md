@@ -814,6 +814,23 @@ tests, build ok -- built JS carries the new strings.
 
 ---
 
+### 2026-12-17 -- settings dialog: visible labels + tooltips on the connection fields (one line, per the rule above)
+
+The owner's word: "Ok in the settings dialog, we are missing a few labels for the URL of the
+backend, the API key and so on. Also add tooltips." ControlsRow.vue: the endpoint / API key /
+model fields gained a visible caption span (`.settings-label`, drawn from the EXISTING keys --
+0 new label strings), an `aria-label` on every field (input, model picker, quick-pick), and a
+`title` tooltip; the model picker keeps its error-first title (`modelsError || t('tipModel')`).
+3 new tooltip keys x 9 locales (`tipEndpoint` / `tipApiKey` / `tipModel`), each grounded in the
+code it describes (llm.ts:78 GET /models, :107 POST /chat/completions; :80/:112 Authorization
+Bearer). The 7 toggle rows gained `title` = their own label text (the icon-button house
+pattern). app.css: one caption rule (12px, --sc-muted). 0 test touched (no suite pins the
+dialog DOM; it is unmounted while closed). Checks green: vue-tsc 0 (the 9 tables type-check
+with the 3 new keys), eslint 0 errors / 7 warnings, vitest 19 files / 98 tests, build ok --
+built JS carries the new keys.
+
+---
+
 ## Verifier commands
 
 ```bash
