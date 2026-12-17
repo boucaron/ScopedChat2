@@ -20,8 +20,16 @@
    stands untouched: --sc-fg #ececec 13.42:1 item / 15.30:1 page; --sc-muted #9a9a9a 5.63:1 item
    / 6.42:1 page. 0 dark token moved, 0 selector touched. */
 
+/* DAY PAGE ALIGN (2026-12-17, from the cross-check ordered "cross check all customizations on
+   colors made in NoteNode and use those in ScopedChat2"): NoteNode's day page is #ffffff --
+   an app-owned flip, not a scaffold leftover (their :root background-color; the scaffold pair
+   was rgba(255,255,255,0.87) on #242424; their commit d8c4518 flipped it). This app's day page
+   moves #f7f7f8 -> #ffffff, closing the finding named in the ALIGN block below. Cards are
+   #ffffff too: page and card now separate by the #dddddd border (1.36:1) alone. Ratios on
+   white re-taken: --sc-fg #1a1a1a 17.40:1, --sc-muted #6a6a6a 5.41:1 -- both stand. */
+
 :root {
-  --sc-page-bg: #f7f7f8;
+  --sc-page-bg: #ffffff;
   --sc-item-bg: #ffffff;
   --sc-fg: #1a1a1a;
   --sc-muted: #6a6a6a;
@@ -548,8 +556,18 @@ button[disabled] {
      toggles the class the editor recolors automatically (no JS observer),
      complementing the readonly surface which is keyed directly to --sc-*.
      Scoped to body--dark so the light-mode Vditor defaults are untouched. */
+/* EDITOR PANEL ALIGN (2026-12-17, same ordered cross-check): NoteNode's one editor-surface
+   customization is .vditor--dark { --panel-background-color: #2f363d } (their BrowseView.vue:178
+   and HistoryDialog.vue:452 -- it lifts vditor's own dark panel #24292e, index.css:89, to
+   vditor's own textarea surface #2f363d, index.css:94). The live-sync block below takes
+   NoteNode's value for the panel. Editing-surface truth re-read: in classic mode the surface is
+   pre.vditor-reset, which reads --panel-background-color (vditor index.css:1517/:1797), so the
+   browser editor paints #2f363d end to end; the jsdom textarea fallback keeps this app's
+   #2c2c32. Text on #2f363d re-taken: --sc-fg #ececec answers 10.36:1. 0 text token moved:
+   NoteNode reaches its editor text through vditor's own #d1d5da, this app through --sc-fg --
+   the same hardcoded-#24292e bug fixed both ways, by a vendor hex there and one app token here. */
 body.body--dark .vditor {
-  --panel-background-color: var(--sc-input-bg);
+  --panel-background-color: #2f363d;
   --textarea-background-color: var(--sc-input-bg);
   --textarea-text-color: var(--sc-fg);
   --toolbar-background-color: var(--sc-input-bg);

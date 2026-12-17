@@ -964,6 +964,67 @@ Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vi
 
 ---
 
+### 2026-12-17 -- cross-check of NoteNode's color customizations against this app; two values adopted: day page #ffffff, editor panel #2f363d
+
+At the owner's word "cross check all customizations on colors made in NoteNode and use those in
+ScopeChat2". State re-taken before the write: HEAD b1751dd, [ahead 26], 0 pushed, HANDOFF.md the
+only dirty path. The inventory covered NoteNode's whole src (style.css read whole, App.vue, every
+scoped block, the ts files that write styles) against its installed vendors (vditor 4.0.1,
+quasar 2.36.0); 22 customizations inventoried there, classified below against this app.
+
+ADOPTED, 2 values, both dated in app.css comments:
+1. Day page: --sc-page-bg (light) #f7f7f8 -> #ffffff. NoteNode's day page is an app-owned
+   #ffffff (their :root background-color; the scaffold pair was rgba(255,255,255,0.87) on
+   #242424; their commit d8c4518 flipped it). This closes the light-face finding named in the
+   dark-page ALIGN section above. Ratios on white re-taken: #1a1a1a 17.40:1, #6a6a6a 5.41:1.
+2. Editor panel: under body--dark, --panel-background-color moves from var(--sc-input-bg)
+   (#2c2c32) to NoteNode's #2f363d -- their only editor-surface customization (BrowseView.vue:
+   178, HistoryDialog.vue:452), which lifts vditor's own dark panel #24292e (index.css:89) to
+   vditor's own textarea surface (index.css:94). The classic-mode editing surface
+   pre.vditor-reset reads exactly this var (index.css:1517/:1797), so the browser editor paints
+   #2f363d end to end; the jsdom textarea fallback keeps #2c2c32. Text on #2f363d: #ececec
+   10.36:1.
+
+ALREADY STOOD HERE IN EQUIVALENT FORM, 0 change:
+- NoteNode's vditor dark-text fix (.vditor--dark .vditor-reset -> var(--textarea-text-color,
+  #d1d5da), their style.css:96-98): this app keys the same hardcoded #24292e through
+  .vditor-readonly .vditor-reset and .vditor:not(.vditor-readonly) .vditor-reset to --sc-fg.
+  Same bug fixed both ways; vendor hex there, one app token here -- 0 text value moved.
+- NoteNode's read-only fade cancel (their #vditorHistory scope, style.css:121-125): this app
+  carries the same two vditor rules cancelled under .vditor-readonly (mounted via
+  Markdown.vue's mount-class).
+- The six ir-mode marker hexes + panel shadow: copied verbatim from vditor's own dark block on
+  16 Dec, as NoteNode's setTheme delivers.
+- Toolbar icon colors here ride --sc-muted/--sc-accent -- theme-following, the pattern
+  NoteNode's own inventory calls its good item (its SAVE_ICON stroke=currentColor).
+
+NOT APPLICABLE HERE (0 such feature), 0 written: tag-chip day/night pair rules + the eight
+stored colour pairs + swatch gradients + wear ring; assistant-panel day/night literals;
+q-tree selection washes and labels; HistoryDiffPane vendor-token bindings; custom toolbar icon
+SVGs with baked hexes; note-row dim. Their quasar-variables.sass $primary pin equals Quasar's
+own default -- a 0-visual no-op; this app injects no sass vars.
+
+RULED 0-COPY, NOW STRENGTHENED BY MEASUREMENT: my-app-dark / my-app-day colour blocks (their
+BrowseView.vue:154-173). Measured in NoteNode today: the classes land on <html> while the rules
+are component-scoped, and grep over their src AND their dist answers 0 consumers of
+--surface-ground/--text-color -- the blocks are dead in NoteNode itself.
+
+FINDINGS NAMED IN NoteNode, 0 touched there (their ledger's turf, owed his word): stale comment
+pointers in their style.css -- vditor index.css "line 832" answers 826, "line 92" answers 89,
+"line 98" answers 95; the built-stylesheet ids data-v-e2fd4c7e / data-v-b5c74169 answer 0
+(measured 8fd9e15b / bbb93395); "HistoryDialog.vue:340" answers :452.
+
+FINDING NAMED IN THIS APP, 0 fixed: the busy composer. VEditor.vue calls editor.disabled() when
+busy, which sets contenteditable=false and vditor's 0.3 fade -- but the fade-cancel rules here
+are scoped .vditor-readonly, and only Markdown.vue mounts that class, so a sending composer
+shows the fade. Whether that is the wanted look is a taste call owed the owner.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vitest 19 files /
+98 tests, vite build ok; built CSS carries the #ffffff page, the #2f363d panel, and 0 literal
+f7f7f8.
+
+---
+
 ## Verifier commands
 
 ```bash
