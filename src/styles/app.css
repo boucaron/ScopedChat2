@@ -895,8 +895,6 @@ body.body--dark .vditor {
   min-width: 0;
   padding: 0;
   gap: 0;
-  max-height: 65vh;
-  overflow-y: auto;
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.2), 0 2px 2px rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12);
 }
 /* the dark swap -- .q-menu--dark (quasar.css:3339-3342) over --q-dark-shadow-color #fff
@@ -907,6 +905,22 @@ body.body--dark .menu-panel {
 .menu-sub {
   min-width: 0;
 }
+
+/* CORRECTION (17 Dec 2026, the third block in this area; the owner's word: "there is a
+   problem with the submenu language, it does not expand and a scroller is put also"): the
+   panel rule above carried the 65vh cap + overflow-y auto copied from .q-menu -- but a native
+   panel is the ANCHOR of its own flyout: the Language flyout hangs off its row at left:100%,
+   OUTSIDE the panel's box, so an overflow-clip on the panel swallows the flyout whole
+   (nothing appears to open) AND -- per CSS, a non-visible overflow-x computes visible ->
+   auto next to overflow-y:auto -- draws the scroller the owner saw. Quasar can carry that cap
+   because every QMenu is portaled into its own fixed popup (src/components/menu/QMenu.js:23
+   usePortal; .q-menu position: fixed !important, quasar.css:3323) -- a nested menu is never a
+   child of its parent menu's box. Here the nesting is real, so the cap is 0: max-height and
+   overflow-y were removed from .menu-panel just above -- 0 scroller on bar panels and flyouts
+   alike (the drawer keeps its own aside overflow-y, q-drawer's analogue, untouched). 0
+   behavior change: the Language opening and its nine children are pinned by
+   src/__tests__/menu-bar.test.ts:110-137 and were green all through -- the bug was CSS-only.
+   The paragraph above naming 65vh/overflow stands as history; this block is the record. */
 
 /* Panel rows: the q-item q-pa-xs text-caption habit (measured above). Beats
    .native-header .q-btn (the rows sit in the header's DOM too) and the shared button rule at

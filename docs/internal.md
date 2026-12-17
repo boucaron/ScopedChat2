@@ -700,6 +700,34 @@ CHECKS re-run (green): vue-tsc exit 0; eslint 0 errors / same 7 pre-existing war
 
 ---
 
+### 2026-12-17 (later still, same day) -- CORRECTION 2: the Language submenu opens again, 0 scroller
+
+The owner's word: "there is a problem with the submenu language, it does not expand and a
+scroller is put also". Cause: my own alignment block (769e419) had copied .q-menu's
+`max-height: 65vh` + `overflow-y: auto` onto `.menu-panel`. A native panel is the ANCHOR of
+its own flyout -- the Language flyout hangs off its row at `left: 100%` (`.menu-sub`), i.e.
+OUTSIDE the panel's box -- so the panel's overflow clip swallowed the flyout whole (the
+"does not expand") and, per CSS, an `overflow-y: auto` computes the panel's `overflow-x`
+visible -> auto, which drew the horizontal scroller (the "scroller is put also"). Quasar
+carries that cap safely only because every QMenu is portaled into its own fixed popup
+(src/components/menu/QMenu.js:23 usePortal; .q-menu position: fixed !important, quasar.css:
+3323) -- a nested menu there is never inside its parent menu's box.
+
+THE FIX (1 tracked path): `src/styles/app.css` -- `max-height: 65vh` and `overflow-y: auto`
+removed from `.menu-panel` (a dated correction block beside the rule records it; the copied
+paragraph stands as history). `max-content` / `max-width: 95vw` / padding 0 / gap 0 / the
+shadow stay -- they clip nothing. The drawer keeps its own aside overflow-y (q-drawer's
+analogue, committed earlier, 0 touched). 0 markup change, 0 behavior change: the Language
+opening and its nine children were already pinned by src/__tests__/menu-bar.test.ts:110-137
+and stayed green -- the bug was CSS-only and invisible to jsdom (the same reason row C exists:
+layout reading needs the owner's eye).
+
+CHECKS re-run (green): vue-tsc exit 0; eslint 0 errors / same 7 pre-existing warnings; vitest
+19 files / 98 tests; vite build ok -- built CSS `.menu-panel{...}` now carries NO max-height /
+overflow. Measures in numstat below; 0 CR; new text ASCII only; 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
