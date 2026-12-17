@@ -563,6 +563,103 @@ so future sessions have context; it is intentionally kept lean and deduplicated.
 
 ---
 
+### 2026-12-17 (session 2, style follow-up) -- the menubar aligned to NoteNode's style: the measured plan WRITTEN
+
+The owner's word (the live order): "There are various differences on the menubar for the style
+(size, alignment and so on): align based on NoteNode." The measurements were taken in the
+earlier part of this session (0 written then, all re-listed in HANDOFF.md); this block records
+the writing. Direction unchanged: NoteNode is the source, this app is the target.
+
+STATE re-taken before writing: HEAD bc4534a, `## main...origin/main [ahead 6]`, 0 dirty tracked
+path. 3 tracked paths written below; 0 package.json change, 0 test.setup.ts change, 0 new i18n
+key, 0 push, 0 new file. dist/ is git-ignored -- the rebuild dirties 0 tracked path.
+
+WHAT WAS WRITTEN
+
+- `src/styles/app.css` +156 / -14 (788 -> 930 lines): one dated alignment block appended, keyed
+  line-by-line to THIS repo's own `node_modules/quasar/dist/quasar.css` -- both apps run Quasar
+  2.36.0 (NoteNode pins it, frontend/notenode-app/package.json:25; this repo's ^2.35.6 resolves
+  to 2.36.0), and every cited line was re-read with sed at this stop before writing.
+  Bar group buttons: 24px (QBtn size="sm" -- use-size.js:3 `sm: 24`, written inline through
+  use-btn.js:113-114); line-height 1.715em, weight 500, UPPERCASE, transparent background,
+  border 0 -- all .q-btn's own (quasar.css:379-399); dense padding 0.285em + min-height 2em
+  (:472-475); corner radius 8px from NoteNode's Vite-template `button` rule
+  (frontend/notenode-app/src/style.css:35-42) because QBtnDropdown forces round:false on the
+  main button (QBtnDropdown.js:260, :288) and .q-btn declares 0 border-radius outside
+  --round/--square (quasar.css:460-468); icon gap 6px (dense .on-left, :481-483); 8px gap
+  between groups (q-gutter-sm children margin, :9922-9931); the .q-btn:before triple shadow
+  (:407-417) killed on pills and rows alike -- NoteNode's dropdown is flat (:14 there) and
+  .q-btn--flat:before is box-shadow none (:469-471).
+  Panel: the .q-menu shape (:3322-3332 -- width max-content, max 95vw / max-height 65vh,
+  overflow auto, radius 4px, the triple shadow whose colors are --q-shadow-color #000 mixed
+  20/14/12 percent, :6987 + :6992-6994) plus a `body.body--dark` swap mirroring .q-menu--dark
+  (:3339-3342) over --q-dark-shadow-color #fff (:6988, :6997-6999). The slice-1 panel's
+  min-width 190px, padding 4px, gap 2px and flat 4px/14px shadow die by cascade (same weight,
+  later in the file); its radius, token bg, token border and N1 transition line stand.
+  Rows: 12px NORMAL-case weight 400 (.text-caption, :11858-11861), 4px padding (.q-pa-xs,
+  :11279-11281), 32px tall (.q-list--dense > .q-item, :2944-2947), transparent, border 0,
+  radius 0; hover = color-mix(in srgb, currentColor 15%, transparent), the q-focus-helper
+  reading (currentColor at opacity 0.15, :12196-12201); disabled rows keep the shared
+  button:disabled dim (ask 29's drawn-grey habit).
+  Drawer: q-expansion-item habits -- body-size (--sc-font) NORMAL-case headers on .q-item's own
+  48px / 8px 16px (:2848-2852), weight 400, radius 0; dense inner rows 2px 16px padding /
+  32px tall (:2944-2947).
+  THE SLICE-1 BORDER-TRIANGLE RULES DIE IN THIS BLOCK, 0 leftover: .menu-caret and
+  .menu-caret-right -- both names survive only as history in comments (the new block names the
+  dying at :819). The .menu-caret class is RE-PURPOSED for the glyph (margin-left 8px, the
+  .q-btn-dropdown--simple * + .q-btn-dropdown__arrow reading, :537-539).
+- `src/components/MenuBar.vue` +29 / -12 (242 -> 259 lines): every button (group, parent, child,
+  leaf) now wraps icon + label + caret in the SAME span a real QBtn writes --
+  `q-btn__content text-center col items-center row no-wrap text-no-wrap` (QBtn.js:395-404;
+  the row / no-wrap half comes from use-btn.js:212-218; .row = display flex, quasar.css:
+  9763-9765). THE MEASURED CAUSE OF THE "ALIGNMENT" HALF OF THE ORDER: a bare native .q-btn is
+  inline-flex with flex-direction: column and align-items: stretch (quasar.css:380-382) --
+  before this change every bar button and every row stacked icon ABOVE label above caret.
+  quasar.css already styles every class the span carries, so the span needed 0 new rule; it
+  drops only q-anchor--skip (Quasar's anchor hook, 0 style here). The caret is a glyph now:
+  q-icon name="arrow_drop_down" (QBtnDropdown.js:209-215; default icon set,
+  dist/quasar.client.js:1018 `dropdown: "arrow_drop_down"`). Group icons drop size="16" and
+  inherit .q-btn .q-icon 1.715em like NoteNode's bar (quasar.css:401-403); ITEM icons keep
+  size 16 -- NoteNode's panel rows carry q-icon size="16px" too (MenuList.vue:34, :68, :83).
+- `src/components/Header.vue` +5 / -0 (132 -> 137 lines): `<div class="spacer" />` before the
+  bar -- `.native-header .spacer` already carries flex: 1 (:129), the native mirror of
+  .q-toolbar__title flex 1 1 0% (quasar.css:6031-6033), which is WHY NoteNode's menu groups sit
+  at the right end of its toolbar.
+
+NAMED DEVIATIONS (all restackable): (1) submenu PARENT rows carry the caret glyph -- NoteNode's
+bar parents carry none because theirs open on hover; a native parent opens on a press and shows
+what the press opens (ruling of this hand); (2) one button here vs NoteNode's split-mode
+button+arrow (QBtnDropdown.js:296-316 -- split is 0 in either app today); (3) panel text keeps
+the --sc-* tokens where .q-menu paints #fff (:3329), and the dark panel shadow swaps through
+body.body--dark over the values .q-menu--dark uses; (4) the drawer caret is arrow_drop_down at
+BOTH levels, where Quasar's non-dense expansion icon is keyboard_arrow_down (icon set,
+dist/quasar.client.js:1079-1082; picked at QExpansionItem.js:147-151); (5) drawer item icons
+keep the inline 16px that is faithful to the BAR rows, and drawer group icons inherit 1.715em
+of --sc-font where NoteNode's expansion header rides its own avatar section; (6) 0 swipe, 0
+hover-open, 0 keyboard layer -- the press model stands as slices 1-3 wrote it.
+
+CHECKS (all re-run at this stop, green): vue-tsc exit 0; eslint 0 errors / same 7 pre-existing
+no-explicit-any warnings; vitest 19 files / 98 tests -- UNCHANGED, the suites match by visible
+text / role / class (button.menu-group-btn, textContent), 0 by CSS, and the span adds 0 text;
+vite build ok. BUILT-CSS PROOF (dist/assets/index-B2t_9JV8.css, git-ignored): it carries
+`.native-header .menu-group-btn{...border-radius:8px...font-size:24px;line-height:1.715em}`,
+`.menu-bar{gap:8px}`, `.menu-caret{margin-left:8px}`,
+`.menu-panel{gap:0;width:max-content;min-width:0;max-width:95vw;max-height:65vh;padding:0;
+overflow-y:auto;box-shadow:0 1px 5px #0003,...}`, the `body.body--dark .menu-panel` triple,
+`.menu-panel .menu-item-btn{text-transform:none;...min-height:32px;padding:4px;font-size:12px;
+font-weight:400;line-height:1.25rem}`, the hover `color-mix(in srgb, currentColor 15%,
+transparent)`, both drawer rules -- and 0 hit for menu-caret-right. Measures: numstat quoted
+above; 0 CR written (all 3 files stay 0); non-ASCII counts UNCHANGED (app.css 6, MenuBar 0,
+Header 1 -- every one a pre-existing em-dash); the new text is ASCII only.
+
+STILL OPEN beside this (0 acted on): the browser reading of the bar's look -- row C, now a
+stronger reason for the owner's eye, since 24px labels, 8px corners, 32px rows and 48px drawer
+headers are exactly what a jsdom test cannot see; row B (N2 contrast audit); the dead keys
+('darkMode', 'languageLabel'); the code-highlight palette taste item; HANDOFF.md's disposition;
+the verifier block's stale "75/75".
+
+---
+
 ## Verifier commands
 
 ```bash

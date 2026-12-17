@@ -33,6 +33,22 @@ import type { MenuItem } from '../ui/menuModel'
 // a Quasar drawer shuts the DRAWER (the overlay), never the opened expansions inside it.
 // The markup is shared whole; only the open-semantics and the CSS (scoped .menu-drawer rules)
 // differ -- D15 one component, drawn twice.
+//
+// STYLE ALIGNMENT (17 Dec 2026, the owner's word "There are various differences on the menubar
+// for the style (size, alignment and so on): align based on NoteNode"): every button now wraps
+// its children in the span a real QBtn writes -- `q-btn__content text-center col items-center
+// row no-wrap text-no-wrap` (QBtn.js:395-404; the row / no-wrap half comes from
+// use-btn.js:212-218) -- because a bare .q-btn is inline-flex with flex-direction: column
+// (quasar.css:380-382) and stacks icon above label above caret; the span lays them in one row,
+// and quasar.css styles every class on it (0 new rule). The border-triangle carets are gone:
+// the caret is QBtnDropdown's own glyph now, q-icon name="arrow_drop_down"
+// (QBtnDropdown.js:209-215; icon set at dist/quasar.client.js:1018), and it rides on PARENT
+// rows too -- NoteNode's bar parents carry no arrow because theirs open on hover, but a native
+// parent opens on a press, so it shows what a press opens (named deviation, restackable). Group
+// icons drop size="16" and inherit 1.715em like NoteNode's bar (quasar.css:401-403); ITEM icons
+// keep 16 -- NoteNode's panel rows carry q-icon size="16px" as well (MenuList.vue:34, :68,
+// :83). Sizes, gaps, shadows and the panel's shape live in the app.css alignment block, keyed
+// line-by-line to quasar.css.
 const props = withDefaults(defineProps<{
   newNow: () => void
   clearSession: () => void
@@ -147,14 +163,14 @@ onBeforeUnmount(() => {
         :aria-expanded="isGroupOpen(g.label)"
         @click="toggleGroup(g.label)"
       >
-        <q-icon
-          size="16"
+        <span class="q-btn__content text-center col items-center row no-wrap text-no-wrap"><q-icon
           :name="g.icon"
           class="q-mr-xs"
-        /><span>{{ g.label }}</span><span
+        /><span>{{ g.label }}</span><q-icon
           class="menu-caret"
+          name="arrow_drop_down"
           aria-hidden="true"
-        />
+        /></span>
       </button>
       <ul
         v-if="isGroupOpen(g.label)"
@@ -178,14 +194,15 @@ onBeforeUnmount(() => {
               :disabled="item.disable?.()"
               @click="press(item)"
             >
-              <q-icon
+              <span class="q-btn__content text-center col items-center row no-wrap text-no-wrap"><q-icon
                 size="16"
                 :name="item.icon"
                 class="q-mr-xs"
-              /><span>{{ item.label }}</span><span
-                class="menu-caret-right"
+              /><span>{{ item.label }}</span><q-icon
+                class="menu-caret"
+                name="arrow_drop_down"
                 aria-hidden="true"
-              />
+              /></span>
             </button>
             <ul
               v-if="isSubOpen(item.label)"
@@ -204,11 +221,11 @@ onBeforeUnmount(() => {
                   :disabled="child.disable?.()"
                   @click="press(child)"
                 >
-                  <q-icon
+                  <span class="q-btn__content text-center col items-center row no-wrap text-no-wrap"><q-icon
                     size="16"
                     :name="child.icon"
                     class="q-mr-xs"
-                  /><span>{{ child.label }}</span>
+                  /><span>{{ child.label }}</span></span>
                 </button>
               </li>
             </ul>
@@ -221,11 +238,11 @@ onBeforeUnmount(() => {
               :disabled="item.disable?.()"
               @click="press(item)"
             >
-              <q-icon
+              <span class="q-btn__content text-center col items-center row no-wrap text-no-wrap"><q-icon
                 size="16"
                 :name="item.icon"
                 class="q-mr-xs"
-              /><span>{{ item.label }}</span>
+              /><span>{{ item.label }}</span></span>
             </button>
           </template>
         </li>

@@ -19,6 +19,10 @@ import { useAppLocale } from '../i18n/app'
 // :51-62 and keeps the flag in its chrome model; there is no chrome model here, so
 // the flag below is this file's one local ref -- 0 app wiring crosses it).
 // Below 1024px the bar hides and the toggle answers, Quasar's own thresholds copied.
+// Style alignment (17 Dec 2026, the owner's word "align based on NoteNode"): a spacer div
+// sits before the bar -- .native-header .spacer (app.css) carries flex: 1, the native mirror
+// of .q-toolbar__title (quasar.css:6031-6033, flex 1 1 0%), which is what pushes NoteNode's
+// menu groups to the right end of its toolbar.
 // The endpoint / key / model inputs moved to the Settings dialog (ControlsRow),
 // which now owns the Connection group. Pure presentational — every binding
 // forwards to a prop owned by App.vue's composable wiring, so behavior is
@@ -83,6 +87,7 @@ const { t } = useAppLocale()
       :prev-fork-session="prevForkSession"
       :next-fork-session="nextForkSession"
     />
+    <div class="spacer" />
     <MenuBar
       :new-now="newNow"
       :clear-session="clearSession"
