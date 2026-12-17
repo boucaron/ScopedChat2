@@ -1519,6 +1519,26 @@ About dialog (and the README rendering on github).
 
 ---
 
+### 2026-12-17 -- header logo: an icon just before the brand wordmark (owner's word "Also add the icon on the top left just before 'ScopedChat2'")
+
+Header.vue: <img class="app-logo"> sits directly before <strong>{{ t('brand') }}</strong>
+-- top left on desktop; on mobile it follows the drawer-toggle button, still before the
+wordmark. The src is the BOUND constant LOGO_SRC = '/icons/logo-48.png' -- the DERIVED
+copy, not the 1.4 MB original: a 24px slot reads 48px crisp at 2x DPR for 5,131 bytes.
+The bound-constant habit (the AboutDialog vitest finding above) applies to every <img> in
+a template. CSS: .app-logo 24px fixed square, border-radius 6, header flex gap spaces it.
+alt = brand constant, 0 i18n.
+
+TESTS: menu-bar.test.ts gains one test -- img.app-logo exists, src '/icons/logo-48.png',
+alt 'ScopedChat2', and document order puts it BEFORE the strong wordmark
+(compareDocumentPosition bit 4). Re-taken: 18 files / 102 tests.
+
+Checks at this landing: vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vite build
+ok. FILES, numstat re-taken: Header.vue 12/0, styles/app.css 8/0, menu-bar.test.ts 14/0.
+OWED to the owner's browser eye: the header logo face (both surfaces).
+
+---
+
 ## Verifier commands
 
 ```bash

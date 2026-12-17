@@ -74,6 +74,13 @@ function toggleSettings() {
 // pair of View rows (Day Mode / Night Mode) calling those same writers. Only its
 // surface moved.
 const { t } = useAppLocale()
+
+// Header logo (17 Dec 2026, the owner's word "Also add the icon on the top left just
+// before 'ScopedChat2'"): the public/icons/logo-48.png derived from public/logo.png --
+// the 24px slot reads it crisp at 2x DPR for 5,131 bytes instead of the 1.4 MB original.
+// BOUND constant, not a static template src -- the AboutDialog.vue finding (Vite asset-
+// import rewrite kills every vitest suite that mounts the app) applies here too.
+const LOGO_SRC = '/icons/logo-48.png'
 </script>
 
 <template>
@@ -92,6 +99,11 @@ const { t } = useAppLocale()
         name="navigation"
       />
     </button>
+    <img
+      class="app-logo"
+      :src="LOGO_SRC"
+      alt="ScopedChat2"
+    >
     <strong>{{ t('brand') }}</strong>
     <div class="spacer" />
     <MenuBar

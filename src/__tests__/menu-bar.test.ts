@@ -118,6 +118,20 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     expect(expanded(w)).toEqual(['false', 'false', 'false'])
   })
 
+  it('the header carries the logo just before the brand wordmark (17 Dec 2026, owner\'s word)', () => {
+    const w = mount(App)
+    const header = w.find('header.native-header').element
+    const logo = header.querySelector('img.app-logo')
+    const brand = header.querySelector('strong')
+    expect(logo).not.toBeNull()
+    expect(brand).not.toBeNull()
+    // The icon slot takes the derived 48px copy; alt is the brand constant, 0 i18n.
+    expect(logo!.getAttribute('src')).toBe('/icons/logo-48.png')
+    expect(logo!.getAttribute('alt')).toBe('ScopedChat2')
+    // Document order: the logo sits BEFORE the wordmark (bit 4 = FOLLOWING).
+    expect(logo!.compareDocumentPosition(brand!) & 4).toBeTruthy()
+  })
+
   it('Session holds New / Clear / Fork / Fork selection, Context the context pair, View Export / Import / Day / Night / Language / About', async () => {
     const w = mount(App)
     await openGroup(w, 'Session')

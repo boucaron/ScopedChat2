@@ -160,6 +160,14 @@ button[disabled] {
   font-weight: 600;
   white-space: nowrap;
 }
+/* Header logo (17 Dec 2026, the owner's word "Also add the icon on the top left just
+   before 'ScopedChat2'"): a small sibling of .about-logo -- fixed square in the bar,
+   rounded, sitting before the brand wordmark; the header flex gap spaces it. */
+.app-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
 .native-header .spacer { flex: 1; min-width: 6px; }
 /* Top-bar buttons: shrink Quasar's 14px q-btn text (and its tall line-height /
    min-height, which would outsize the 12px labels) back down to 12px. */
