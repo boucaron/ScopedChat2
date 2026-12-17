@@ -1141,3 +1141,40 @@ body.body--dark .menu-panel {
   opacity: 0.4;
   cursor: default;
 }
+
+/* TAB BAR ON MOBILE (2026-12-17, the owner's word "In mobile mode, if there are several
+   tabs, we need a way to compress the content and may be put a scrolling mechanism so we
+   can still focus on the content"): the wrap is the complaint -- every extra tab line the
+   .tab-bar wrap rule adds below 1024px steals height from the chat. Below the same 1024px
+   threshold the whole file already uses (quasar.css:12119-12132, the bar/drawer swap), the
+   tab row becomes a ONE-LINE horizontal strip: 0 wrap, overflow-x auto, and tabs get
+   flex 0 0 auto -- without it nowrap flex SHRINKS every pill toward zero instead of
+   overflowing. The strip keeps the single 32px+6px rhythm, so the content keeps the rest
+   of the viewport. Compression: pill max-width 220 -> 140px (the ellipsis the pills
+   already carry does the cutting), padding 4px 12px -> 4px 10px. Scroll quality:
+   scroll-snap x proximity (rows land near, the strip stays readable mid-drag),
+   overscroll-behavior-x contain (a fling at the strip's end does not hand scroll to the
+   page), touch momentum. The pencil snaps at the strip's END so a scroll to the right
+   lands on it. The focus half lives in TabBar.vue: when the active tab moves off-screen
+   the strip is asked to scroll it into view (scrollIntoView, inline nearest). */
+@media (max-width: 1023.98px) {
+  .tab-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .tab-bar .tab-btn,
+  .tab-bar .tab-rename-input {
+    flex: 0 0 auto;
+    max-width: 140px;
+  }
+  .tab-bar .tab-btn {
+    padding: 4px 10px;
+    scroll-snap-align: nearest;
+  }
+  .tab-bar .tab-rename-btn {
+    scroll-snap-align: end;
+  }
+}

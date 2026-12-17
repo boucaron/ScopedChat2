@@ -147,6 +147,27 @@ describe('session tabs (one page, click to switch)', () => {
     expect(store[activeId].title).toBeUndefined()
   })
 
+  it('the active tab is asked into view when it moves (the mobile focus assist)', async () => {
+    // jsdom ships no scrollIntoView -- TabBar.vue's guard makes the ask 0 work there.
+    // Stub the method on the prototype, RECORD the asks, restore after: the stub proves
+    // the ask happens; the scrolling itself is owed to the owner's browser reading.
+    const asked: string[] = []
+    const orig = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = function (this: Element) { asked.push((this.textContent ?? '').trim()) }
+    try {
+      const w = mount(App)
+      await w.find('textarea[placeholder*="Message"]').setValue('session A')
+      await clickText(w, 'Send')
+      // Second tab through the bar's Session > New: the active tab moves.
+      await clickMenu(w, 'Session', 'New')
+      // Click back to the first tab: another move, recorded too.
+      await clickTab(w, 'session A')
+      expect(asked).toContain('session A')
+    } finally {
+      Element.prototype.scrollIntoView = orig
+    }
+  })
+
   it('0 Previous/Next session buttons survive anywhere', () => {
     const w = mount(App)
     const labels = [...w.findAll('button')].map((b: any) => b.element.getAttribute('aria-label'))

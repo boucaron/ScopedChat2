@@ -1287,6 +1287,45 @@ day/night faces inside the drawer are part of that reading.
 
 ---
 
+### 2026-12-17 -- many tabs on mobile: the tab bar becomes a one-line scrolling strip and the active tab is scrolled into view (owner's word "In mobile mode, if there are several tabs, we need a way to compress the content and may be put a scrolling mechanism so we can still focus on the content")
+
+THE FAULT, read from the stylesheet: .tab-bar carried flex-wrap: wrap -- below 1024px
+every extra session tab added ANOTHER ROW, each one stealing viewport height from the
+chat. No scroll mechanism existed; the content, not the bar, was what got squeezed.
+
+SHAPE LANDED:
+1. Below the same 1024px threshold the file already uses for the bar/drawer swap, the tab
+   row is a ONE-LINE horizontal strip: 0 wrap, overflow-x auto. Tabs carry flex 0 0 auto
+   -- without it a nowrap flex row SHRINKS every pill toward zero instead of overflowing.
+   The strip keeps the single 32px + 6px rhythm, so the chat keeps the rest of the page.
+2. Compression: pill max-width 220 -> 140px (the ellipsis the pills already carry cuts the
+   label), padding 4px 12px -> 4px 10px. Rename input joins the flex/max-width pair.
+3. Scroll quality: scroll-snap x proximity (rows land near, readable mid-drag),
+   overscroll-behavior-x contain (a fling at the strip's end does not hand scroll to the
+   page), touch momentum on iOS. The pencil snaps at the strip's END.
+4. Focus, the component half (TabBar.vue): a watch on activeId + the sessions list asks
+   the strip to scroll the aria-selected tab into view (scrollIntoView, inline nearest,
+   block nearest) -- after New / Fork / any switch the active tab is on-screen, which is
+   what "still focus on the content" needs from the bar side. jsdom ships no
+   scrollIntoView: a typeof guard makes the ask 0 work there.
+
+TEST, re-taken counts: session-tabs.test.ts +1 test (96 total, 17 files): it stubs
+scrollIntoView on Element.prototype, records the asks through New and a tab click back to
+'session A', expects 'session A' among the records, and RESTORES the prototype so no other
+suite sees the stub. All 17 files / 96 tests pass.
+
+FILES modified, numstat re-taken: TabBar.vue 20/1 (navRef + watch + guarded scroll),
+styles/app.css 37/0 (the mobile strip block, measured against the existing tab rules),
+session-tabs.test.ts 21/0.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vitest
+17 files / 96 tests, vite build ok.
+
+STILL OWED: the owner's browser reading -- the strip's drag, the snap feel and the
+active-tab follow-through are jsdom-unreadable CSS/gestures (row C).
+
+---
+
 ## Verifier commands
 
 ```bash

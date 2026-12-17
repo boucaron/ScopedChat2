@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useAppLocale } from '../i18n/app'
 import type { Session } from '../types'
 
@@ -35,6 +35,24 @@ const sessions = computed(() => props.sessionList())
 // the session's own title, not a positional index).
 const editingId = ref<string | null>(null)
 
+// MOBILE FOCUS (17 Dec 2026, the owner's word "In mobile mode, if there are several tabs,
+// we need a way to compress the content and may be put a scrolling mechanism so we can
+// still focus on the content"): below 1024px the strip scrolls sideways (app.css, the
+// tab-bar mobile block). When the ACTIVE tab moves -- New, Fork, a switch -- and it sits
+// off-screen, ask the strip to bring it into view. jsdom ships no scrollIntoView: the
+// typeof guard makes this 0 work there, and a test stubs the method to pin the ask.
+const navRef = ref<HTMLElement | null>(null)
+function scrollActiveIntoView(): void {
+  const el = navRef.value?.querySelector('[aria-selected="true"]') ?? null
+  if (el && typeof el.scrollIntoView === 'function') {
+    el.scrollIntoView({ inline: 'nearest', block: 'nearest' })
+  }
+}
+watch(
+  [() => props.activeId, sessions],
+  () => { nextTick(scrollActiveIntoView) }
+)
+
 function labelFor(s: Session, i: number): string {
   const stored = (s.title || '').trim()
   if (stored) return stored.length > 24 ? stored.slice(0, 24) + '...' : stored
@@ -59,6 +77,7 @@ function saveRename(id: string, value: string) {
 
 <template>
   <nav
+    ref="navRef"
     class="tab-bar"
     role="tablist"
     :aria-label="t('sessionTabs')"
