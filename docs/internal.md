@@ -844,6 +844,18 @@ field. 0 test pins the strings. Checks green (vue-tsc 0, eslint 0 errors / 7 war
 
 ---
 
+### 2026-12-17 -- i18n: 'model (required)' -> 'Model (required)' (one line, per the rule above)
+
+The owner's word: "Replace 'model (required)' with 'Model (required)' and update the
+translations too". Capitalized where the language has case -- en 'Model (required)', es
+'Modelo (requerido)', fr 'Modèle (requis)', pt 'Modelo (obrigatório)', ru 'Модель
+(обязательно)'. 0 changed where 0 case exists or the word already stood capitalized: de 'Modell
+(erforderlich)', ja 'モデル（必須）', ko '모델 (필수)', zh '模型（必填）'. Same consumers as
+the endpoint line (ControlsRow caption/placeholder/aria-label). 0 test pins. Checks green
+(vue-tsc 0, eslint 0 errors / 7 warnings, vitest 19/98, build ok).
+
+---
+
 ## Verifier commands
 
 ```bash
