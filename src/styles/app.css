@@ -1271,3 +1271,56 @@ body.body--dark .menu-panel {
 .tab-bar {
   padding-bottom: 8px;
 }
+
+/* --- ABOUT dialog (2026-12-17, the owner's word "do it" on the About-dialog ask) ---
+   Built on the settings dialog's proven vocabulary above: fixed inset backdrop with the
+   same dim (rgba(0,0,0,0.45)) that closes on an outside tap, a token-painted panel with
+   8px corners + the same shadow family, head/body/foot separated by --sc-border lines
+   (the settings-head/-body/-foot habit), the Close button a plain native button (the
+   global button rule draws it; the settings-foot's right alignment stands here too).
+   Smaller than Settings: 380px, max 100% -- three short lines live. z 4000: an About
+   opened from the MOBILE drawer must sit ON TOP of it (the drawer aside rides 3000, its
+   backdrop 2999 -- quasar.css:3078-3080, :3138-3140, measured this day), so the About
+   band clears the whole layout stack -- header 2000 included. Settings keeps its 1000
+   (opened from the header gear, 0 drawer involvement). */
+.about-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+.about-dialog {
+  width: min(380px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--sc-item-bg);
+  border: 1px solid var(--sc-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+.about-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--sc-border);
+  font-weight: 600;
+}
+.about-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.about-body p {
+  margin: 0;
+}
+.about-foot {
+  padding: 10px 14px;
+  border-top: 1px solid var(--sc-border);
+  display: flex;
+  justify-content: flex-end;
+}

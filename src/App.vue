@@ -13,6 +13,7 @@ import ControlsRow from './components/ControlsRow.vue'
 import TabBar from './components/TabBar.vue'
 import ChatList from './components/ChatList.vue'
 import Composer from './components/Composer.vue'
+import AboutDialog from './components/AboutDialog.vue'
 
 // --- composition root -------------------------------------------------------
 // Each composable owns a slice of the former App.vue logic with no behavior
@@ -37,6 +38,12 @@ const fk = useFork({
 // The settings dialog open flag lives here (composition root) so both the header
 // gear button (opener) and ControlsRow (dialog body) share a single source.
 const settingsOpen = ref(false)
+// The About dialog flag (17 Dec 2026, the owner's word "do it" on the About-dialog ask):
+// it lives HERE (composition root) because the About menu row exists in FOUR places -- the
+// desktop bar, the drawer's bar twin, and their press handlers all reach this one flag.
+// The dialog itself is AboutDialog.vue, mounted once below.
+const aboutOpen = ref(false)
+function openAbout(): void { aboutOpen.value = true }
 
 // Each name is pulled from exactly one composable, so there's no cross-composable
 // shadowing and every unqualified template binding is traceable. The template is
@@ -104,6 +111,7 @@ function switchSession(id: string) { setActive(id); activeId.value = id }
         :restore="restore"
         :export-all="exportAll"
         :on-file="onFile"
+        :about-now="openAbout"
         @toggle-settings="settingsOpen = !settingsOpen"
       />
       <ControlsRow
@@ -157,6 +165,10 @@ function switchSession(id: string) { setActive(id); activeId.value = id }
         :busy="busy"
         :send="send"
         @update:msg-input="msgInput = $event"
+      />
+      <AboutDialog
+        :open="aboutOpen"
+        @update:open="aboutOpen = $event"
       />
     </div>
   </q-layout>

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import { Quasar } from 'quasar'
+import pkg from './package.json'
 
 // Quasar's default "quasar" specifier throws under SSR-less runtimes
 // (jsdom / Vitest): "The SSR server build was installed without an ssrContext".
@@ -16,6 +17,11 @@ const quasarClient = path.resolve(fileURLToPath(new URL('./node_modules/quasar/d
 // not styles); it is loaded in index.html for the real app.
 export default defineConfig({
   plugins: [vue()],
+  // The About dialog's version pin reads this -- the same injection the app build does
+  // (vite.config.ts), so the suite and the shipped dialog see one number.
+  define: {
+    'import.meta.env.VITE_APP_VERSION': JSON.stringify(pkg.version),
+  },
   resolve: {
     // Route the bare "quasar" specifier to the browser client build so the
     // Quasar-skinned components mount under jsdom without an SSR context.

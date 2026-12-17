@@ -49,6 +49,7 @@ defineProps<{
   restore: () => void
   exportAll: () => void
   onFile: (e: Event) => void
+  aboutNow: () => void
 }>()
 
 const emit = defineEmits<{
@@ -101,6 +102,7 @@ const { t } = useAppLocale()
       :restore="restore"
       :export-all="exportAll"
       :on-file="onFile"
+      :about-now="aboutNow"
     />
     <q-drawer
       v-model="mobileMenuOpen"
@@ -122,6 +124,7 @@ const { t } = useAppLocale()
         :restore="restore"
         :export-all="exportAll"
         :on-file="onFile"
+        :about-now="aboutNow"
       />
     </q-drawer>
     <button

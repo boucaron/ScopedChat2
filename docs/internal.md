@@ -1425,6 +1425,50 @@ ok. OWED: the hover itself -- native title tooltips are browser furniture, jsdom
 
 ---
 
+### 2026-12-17 -- About dialog: a View-group row opens a small native overlay (owner's ASK answered "do it")
+
+SHAPE (as proposed and accepted): an About ROW (leaf, icon 'info', last in View) in
+menuGroups.ts -- ONE builder, so the row answers in the desktop bar AND the mobile drawer
+at once. The command raises a single flag in App.vue (composition root -- the row exists
+in four renderings; the flag has one owner). AboutDialog.vue (new) is a native overlay on
+the settings dialog's proven vocabulary: full-screen tap-to-close backdrop, token-painted
+panel (380px max 100%, 8px corners, head/body/foot divided by --sc-border lines), Close
+button. Content: t('about') title, one description line, the version, the license line
+(BSD Zero-Clause, matching LICENSE), Close.
+
+VERSION, 0 hand-copied number: vite.config.ts + vitest.config.ts inject
+import.meta.env.VITE_APP_VERSION from package.json (define); the component reads it with
+a 'dev' fallback arm. Proven in the shipped bundle: dist/assets carries 0.2.0.
+
+Z-BAND (measured, named): the about backdrop rides z 4000 -- above the drawer pair
+(aside 3000, backdrop 2999 -- quasar.css:3078-3080, :3138-3140), because an About opened
+from the DRAWER must sit ON TOP of it; the drawer stays open behind, closing the dialog
+never touches the drawer flag (pinned). Settings keeps its 1000 band (0 drawer
+involvement there).
+
+i18n: 5 new keys (about / aboutBody / aboutVersion / aboutLicense / closeAbout) x 9
+locales; every string asked at render time, so a mid-dialog language change re-draws --
+NoteNode's R8.3 dialog habit, measured in their AboutDialog.vue this day (their shape:
+titled card, version line, Close -- the precedent the proposal cited; 0 logo/author
+fields here, this app carries 0 logo asset).
+
+TESTS: NEW suite about.test.ts, 3 tests -- bar path (dialog names version 0.2.0 +
+BSD Zero-Clause, Close shuts), backdrop tap shuts, DRAWER path raises the SAME dialog and
+leaves the drawer open. menu-bar.test.ts: two pins follow the new View row (the View row
+list gains 'About', the language-test item count 5 -> 6). Re-taken: 18 files / 101 tests.
+
+FILES: ADDED src/components/AboutDialog.vue, src/__tests__/about.test.ts. Modified,
+numstat re-taken: App.vue 12/0, Header.vue 3/0 (prop forward, both MenuBar instances),
+MenuBar.vue 2/0 (prop + handler pass), menuGroups.ts 10/0 (handler + row), i18n/app.ts
+50/0, styles/app.css 53/0, menu-bar.test.ts 3/3, vite.config.ts 9/0, vitest.config.ts
+6/0.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vite build
+ok. OWED: the dialog's face + the drawer-on-top stacking to the owner's browser reading
+(row C).
+
+---
+
 ## Verifier commands
 
 ```bash

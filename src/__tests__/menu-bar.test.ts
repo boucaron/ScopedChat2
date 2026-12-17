@@ -118,14 +118,14 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     expect(expanded(w)).toEqual(['false', 'false', 'false'])
   })
 
-  it('Session holds New / Clear / Fork / Fork selection, Context the context pair, View Export / Import / Day / Night / Language', async () => {
+  it('Session holds New / Clear / Fork / Fork selection, Context the context pair, View Export / Import / Day / Night / Language / About', async () => {
     const w = mount(App)
     await openGroup(w, 'Session')
     expect(texts(w, '[role="menuitem"]')).toEqual(['New', 'Clear', 'Fork', 'Fork selection'])
     await openGroup(w, 'Context')
     expect(texts(w, '[role="menuitem"]')).toEqual(['Remove from context', 'Restore from context'])
     await openGroup(w, 'View')
-    expect(texts(w, '[role="menuitem"]')).toEqual(['Export', 'Import', 'Day Mode', 'Night Mode', 'Language'])
+    expect(texts(w, '[role="menuitem"]')).toEqual(['Export', 'Import', 'Day Mode', 'Night Mode', 'Language', 'About'])
   })
 
   it('opens one group at a time, and aria-expanded says which one is open', async () => {
@@ -170,7 +170,7 @@ describe('Menu bar (row A slice 1): groups, rows, disclosure', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await new Promise((r) => setTimeout(r, 0))
     expect(w.findAll('.menu-sub [role="menuitem"]').length).toBe(0)
-    expect(w.findAll('[role="menuitem"]').length).toBe(5)
+    expect(w.findAll('[role="menuitem"]').length).toBe(6)
   })
 
   it('pressing one child switches the whole app language -- storage, the singleton, every bar label', async () => {

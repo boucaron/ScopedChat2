@@ -1,5 +1,11 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import pkg from './package.json'
+
+// The About dialog's version line (17 Dec 2026): the package version is INJECTED here so
+// the component never carries a hand-copied number -- one source (package.json), the
+// dialog always tells the truth. Mirrored in vitest.config.ts so the test suite reads the
+// same value.
 
 // Dev proxy target: the OpenAI-compatible inference server the SPA talks to.
 //
@@ -33,6 +39,9 @@ const proxyTarget = resolveProxyTarget()
 
 export default defineConfig({
   plugins: [vue()],
+  define: {
+    'import.meta.env.VITE_APP_VERSION': JSON.stringify(pkg.version),
+  },
   server: {
     proxy: {
       '/v1': {

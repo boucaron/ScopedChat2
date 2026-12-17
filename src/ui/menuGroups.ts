@@ -53,6 +53,9 @@ export interface MenuHandlers {
   exportAll: () => void
   /** The Import row is an opening, not a press: this clicks the hidden file input. */
   importNow: () => void
+  /** The About row (17 Dec 2026, the owner's word "do it" on the About-dialog ask): this
+   *  raises the App.vue dialog flag -- the row itself shows nothing but the dialog. */
+  aboutNow: () => void
 }
 
 export function buildMenuGroups(
@@ -95,6 +98,13 @@ export function buildMenuGroups(
         command: () => setLocale(l),
       })),
     },
+    // THE ABOUT ROW (17 Dec 2026, the owner's word "do it" on the About-dialog ask): a leaf,
+    // last in View, the 'info' glyph; the command raises the App.vue flag and the dialog
+    // itself lives in AboutDialog.vue. One row, both surfaces -- the bar and the drawer
+    // render this same builder. NoteNode's precedent measured this day: its About opens
+    // from a menu thunk (showAboutDialog) into a small titled dialog with a version line
+    // and a Close (AboutDialog.vue:1-22 there).
+    { label: t('about'), icon: 'info', command: h.aboutNow },
   ]
   return [
     { label: t('sessionGroup'), icon: 'account_circle', items: session },
