@@ -1048,6 +1048,60 @@ Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vi
 
 ---
 
+### 2026-12-17 -- SESSION MECHANIC CHANGED TO ONE PAGE + TABS at the owner's word (plan confirmation "we can remove them", go word "start")
+
+State re-taken before the write: HEAD 39e8205, [ahead 29], 0 pushed, 0 dirty path at opening.
+
+WHAT THE MECHANIC IS NOW: ONE page. Every stored session is a tab of a new native
+TabBar (role=tablist / role=tab / aria-selected) that App.vue places between
+ControlsRow and ChatList; a tab click switches the session in place
+(switchSession -> setActive + activeId; the useSession and useEditing watches on
+activeId carry the selected/sysInput/editing resets). Tab order = store order =
+creation order. Tab label = the session's first visible user message, one line,
+cut at 24 chars; an empty session reads the localized word + position
+(new keys sessionTabs / sessionTab, 9 locales). Reactivity: sessionsSig, read by
+sessionList(), bumps on create, on save (deep watch), and on import.
+
+WHAT LEFT THE BUILD (named, all measured before removal): window.open popups with
+#fork=1 / #new=1 hashes; the isolated fork-window store (fcp_fork_store /
+fcp_fork_active), the one-time cross-tab payload (fcp_fork_pending); forkMode,
+forkSig, forkActiveId, loadForkStore/saveForkStore, createForkSession,
+forkSessionList, forkIndex, setForkActive; ForkNav.vue and its Previous/Next
+buttons; the prevSession / prevSessionBack / nextSession / nextSessionForward
+keys (4 out of 9 locales + union). WHAT REPLACED THEM: Fork = an IN-STORE COPY
+-- createSession(parent_id = source, same system, detached item copies) opened
+as a new tab; whole-session and selection-fork semantics unchanged, hidden turns
+still carried with their flag. New = createSession(null, '') = a new tab, 0
+confirm (the current session survives as its own tab -- the old confirm guarded a
+switch that could lose the view) and 0 window.open. Clear keeps its confirm
+(it destroys content, not a view).
+
+FILES: modified -- useSession.ts, useFork.ts, App.vue, Header.vue, i18n/app.ts,
+styles/app.css (tab styles keyed to --sc-*, with the N1 cross-fade pair on the
+tab buttons; the active tab carries a --sc-border outline because on the now
+#ffffff day page a background alone would be invisible). ADDED --
+TabBar.vue, session-tabs.test.ts. REWRITTEN -- useFork.test.ts,
+fork-carries-whole-session.test.ts, useSession.test.ts. REMOVED --
+ForkNav.vue, fork-session-switch.test.ts, new-confirms.test.ts,
+fork-pending-transfer.test.ts (their mechanism is gone; session-tabs.test.ts
+covers switching + New and pins that 0 Previous/Next button survives).
+
+TEST COUNTS, re-taken, not inherited: the set moved from 19 files / 98 tests to
+17 files / 93 tests -- 3 files out (6 tests), 1 file in (3 tests), useFork 10 ->
+8, useSession 10 -> 10, fork-carries-whole-session 1 -> 1. The live verifier
+block still carries its stale number -- named long before this act, still owed
+the owner's word.
+
+FINDINGS NAMED, 0 touched: the three fork localStorage keys may stand dead in a
+browser that used an older build (no code reads them today); the ForkPayload
+interface in src/types.ts now has 0 consumers (kept, 0 deletion, the ledger row
+of dead keys is the owner's standing ruling question).
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings,
+vitest 17 files / 93 tests, vite build ok; dist CSS carries the tab-bar rules.
+
+---
+
 ## Verifier commands
 
 ```bash

@@ -1,12 +1,22 @@
 import { ref, computed, watch, onMounted, reactive } from 'vue'
 import { newSession } from '../session'
-import { loadActive, setActive, getSession, saveSession } from '../store'
+import { loadActive, setActive, getSession, saveSession, listSessions } from '../store'
 import type { Ref, ComputedRef } from 'vue'
 import type { Session, SessionItem } from '../types'
 
-// Session + fork-window state: the foundational composable. Owns the header
-// inputs, the reactive `session` computed, fork detection + isolation, and
-// persistence + ephemeral resets.
+// Session state: the foundational composable. Owns the header inputs, the reactive
+// `session` computed, persistence + ephemeral resets -- and, since 17 Dec 2026 (the
+// session-mechanic act, the owner's word "start" on the tab plan), the ONE-PAGE
+// model: every session lives in the shared store, every session is a tab of the
+// TabBar, and moving between sessions is a tab click on this same page.
+// What this act REMOVED, named so the record is complete: the fork-window world --
+// `window.open` popups with `#fork=1` / `#new=1` hashes, the isolated `forkStore`
+// localStorage namespace (`fcp_fork_store` / `fcp_fork_active`), the one-time
+// cross-tab payload (`fcp_fork_pending`), `forkMode` / `forkSig` / `forkActiveId`,
+// the in-window create/list/index/setActive family, and the back/forward stepping
+// (ForkNav's Previous/Next buttons). Fork became an in-store copy-session whose
+// parent_id points at its source; New became a new empty session = a new tab.
+
 export interface UseSessionReturn {
   endpoint: Ref<string>
   sysInput: Ref<string>
@@ -16,8 +26,7 @@ export interface UseSessionReturn {
   selected: Ref<Set<number>>
   keyInput: Ref<string>
   modelInput: Ref<string>
-  forkMode: Ref<boolean>
-  forkSig: Ref<number>
+  sessionsSig: Ref<number>
   session: ComputedRef<Session>
   ensure(): void
   onModelInput(e: Event): void
@@ -25,12 +34,9 @@ export interface UseSessionReturn {
   onKeyInput(e: Event): void
   clearKey(): void
   clearModel(): void
-  loadForkStore(): void
-  saveForkStore(): void
-  createForkSession(system: string): Session
-  forkSessionList(): Session[]
-  forkIndex(): number
-  setForkActive(id: string): void
+  createSession(parentId: string | null, system: string, items?: SessionItem[]): Session
+  sessionList(): Session[]
+  notifySessions(): void
   resetEphemeral(): void
   sel(seq: number): boolean
   toggle(seq: number): void
@@ -65,36 +71,11 @@ export function useSession(): UseSessionReturn {
   const keyInput = ref((localStorage.getItem('apiKey') || '').trim())
   const modelInput = ref((localStorage.getItem('model') || 'Tiel-Coder-35B-A3B-UD-IQ3_XXS').trim())
 
-  // --- fork window state ----------------------------------------------------
-  const forkMode = ref(false)
-  // Bumped by setForkActive(); lets the session computed react to forkActiveId,
-  // a plain (non-reactive) let.
-  const forkSig = ref(0)
-  // Isolated per-window session store (separate localStorage namespace), so a
-  // window keeps its OWN sessions and never touches the parent's shared store.
-  let forkStore: Record<string, Session> | null = null        // { id: sessionObj }
-  let forkActiveId: string | null = null     // active session id within THIS window
-  const FORK_STORE_KEY = 'fcp_fork_store'
-  const FORK_ACTIVE_KEY = 'fcp_fork_active'
+  // Bumped whenever the stored session SET changes (a session is created, the
+  // set is imported). sessionList() reads it, so any caller that calls it inside
+  // a computed or a render tracks the set -- that is what re-renders the TabBar.
+  const sessionsSig = ref(0)
 
-  function loadForkStore() {
-    try { const raw = localStorage.getItem(FORK_STORE_KEY); if (raw) { forkStore = JSON.parse(raw) as Record<string, Session>; forkActiveId = localStorage.getItem(FORK_ACTIVE_KEY) } } catch {}
-  }
-  function saveForkStore() {
-    try { localStorage.setItem(FORK_STORE_KEY, JSON.stringify(forkStore)); localStorage.setItem(FORK_ACTIVE_KEY, String(forkActiveId)) } catch {}
-  }
-  // Create + add an empty in-window fork session (drives the back/forward stack).
-  function createForkSession(system: string): Session {
-    const s = newSession(null, system)
-    forkStore = forkStore || {}
-    forkStore[s.id] = s
-    forkActiveId = s.id
-    saveForkStore()
-    return s
-  }
-  function setForkActive(id: string) { forkActiveId = id; forkSig.value++ }
-  function forkSessionList(): Session[] { if (!forkStore) return []; return Object.values(forkStore) }
-  function forkIndex(): number { return forkSessionList().findIndex(s => s.id === forkActiveId) }
   function resetEphemeral() { selected.value = new Set<number>() }
 
   // --- header / key / model inputs ------------------------------------------
@@ -124,14 +105,8 @@ export function useSession(): UseSessionReturn {
     localStorage.removeItem('model')
   }
 
-  const session = computed<Session>(() => {
-    // Read `forkSig` so switching the active fork session re-runs this computed.
-    void forkSig.value
-    if (forkMode.value && forkActiveId && forkStore && forkStore[forkActiveId]) {
-      return reactive(forkStore[forkActiveId])
-    }
-    return reactive(getSession(activeId.value) || newSession())
-  })
+  const session = computed<Session>(() => reactive(getSession(activeId.value) || newSession()))
+
   // item selection helpers (template bindings).
   function sel(seq: number) { return selected.value.has(seq) }
   function toggle(seq: number) {
@@ -140,55 +115,40 @@ export function useSession(): UseSessionReturn {
   }
 
   function ensure() {
-    if (!getSession(activeId.value)) { const s = newSession(null, sysInput.value); saveSession(s); setActive(s.id); activeId.value = s.id }
+    if (!getSession(activeId.value)) {
+      const s = newSession(null, sysInput.value)
+      saveSession(s); setActive(s.id); activeId.value = s.id; sessionsSig.value++
+    }
     sysInput.value = session.value.system || ''
   }
-  onMounted(() => {
-    loadForkStore()
 
-    if (location.hash.includes('fork=1')) {
-      // Child reads a one-time cross-tab payload (localStorage, not sessionStorage,
-      // which isn't reliably handed to a window.open popup). PENDING wins over the
-      // persisted store: a pending payload is a NEW fork (shadow the store); only a
-      // refresh (no pending) rehydrates the stored session.
-      const pending = localStorage.getItem('fcp_fork_pending')
-      let s: Session | null = null
-      if (pending) {
-        try {
-          const d = JSON.parse(pending)
-          s = newSession(null, d.system || ''); s.items = (d.items || []) as SessionItem[]
-        } catch {}
-        localStorage.removeItem('fcp_fork_pending')   // one-time, consumed on mount
-      }
-      if (s) {
-        forkStore = { [s.id]: s }; forkActiveId = s.id
-      } else if (forkStore && forkActiveId && forkStore[forkActiveId]) {
-        activeId.value = forkActiveId            // refresh: rehydrate persisted
-      } else {
-        s = newSession(null, '')
-        forkStore = { [s.id]: s }; forkActiveId = s.id
-      }
-      forkMode.value = true
-      saveForkStore()
-      activeId.value = forkActiveId
-      return
-    }
-    if (location.hash.includes('new=1')) {
-      const s = newSession(null, '')
-      forkStore = { [s.id]: s }; forkActiveId = s.id
-      forkMode.value = true
-      saveForkStore()
-      activeId.value = s.id
-      return
-    }
-    if (!forkMode.value) {
-      ensure()
-      sysInput.value = session.value.system || ''
-    }
-  })
+  /** Create + persist + activate ONE session -- a new tab on the same page.
+   *  `parentId` carries lineage (Fork copies point at their source); `items`
+   *  arrive already detached (the caller copied), so nothing aliases another
+   *  session's array. */
+  function createSession(parentId: string | null, system: string, items: SessionItem[] = []): Session {
+    const s = newSession(parentId, system)
+    s.items = items
+    saveSession(s)
+    setActive(s.id)
+    activeId.value = s.id
+    sessionsSig.value++
+    return s
+  }
 
-  // On active-session switch, reset ephemeral UI state (editing reset lives in
-  // useEditing, same watch).
+  /** All stored sessions, in store order -- which IS tab order. */
+  function sessionList(): Session[] {
+    void sessionsSig.value
+    return listSessions()
+  }
+
+  /** Tell the TabBar the set changed without creating anything (import). */
+  function notifySessions() { sessionsSig.value++ }
+
+  onMounted(() => { ensure() })
+
+  // On active-session switch (a tab click), reset ephemeral UI state (editing
+  // reset lives in useEditing, same watch).
   watch(activeId, () => {
     selected.value = new Set<number>(); sysInput.value = session.value.system || ''
   })
@@ -196,22 +156,17 @@ export function useSession(): UseSessionReturn {
   watch(sysInput, v => { session.value.system = v })
   watch(session, s => {
     if (!s) return
-    // Keep this window's sessions isolated from the parent's store.
-    if (forkMode.value) {
-      forkStore = forkStore || {}
-      forkStore[s.id] = s
-      saveForkStore()
-    } else {
-      saveSession(s)
-    }
+    saveSession(s)
+    // Same signal as a created session: content of a tab can change (first user
+    // message -> tab label), so the TabBar recomputes on save too.
+    sessionsSig.value++
   }, { deep: true })
 
   return {
     endpoint, sysInput, msgInput, busy, activeId, selected, keyInput, modelInput,
-    forkMode, forkSig, session,
+    sessionsSig, session,
     ensure, onModelInput, setModel, onKeyInput, clearKey, clearModel,
-    loadForkStore, saveForkStore, createForkSession,
-    forkSessionList, forkIndex, setForkActive, resetEphemeral,
+    createSession, sessionList, notifySessions, resetEphemeral,
     sel, toggle
   }
 }

@@ -1093,3 +1093,46 @@ body.body--dark .menu-panel {
 .settings-connection .model-name-field {
   flex-grow: 2;
 }
+
+/* TAB BAR (2026-12-17, session-mechanic act, the owner's word "start" on the tab
+   plan): one tab per stored session on the single page; click = switch. Native
+   buttons, role=tablist / role=tab, aria-selected marks the active one -- the
+   MenuBar's native-render ruling, so jsdom mounts it with 0 test.setup.ts change.
+   Look follows the aligned menu bar's shapes: 8px gaps (the .q-gutter-sm mirror,
+   quasar.css:9922-9931), 8px corners, transparent inactive pills in --sc-muted,
+   rows 12px / weight 400 / normal case like the panel rows, min-height 32px like
+   the dense rows (quasar.css:2944), hover lifts to --sc-fg. The active tab gets
+   --sc-item-bg + a --sc-border outline: with the day page now #ffffff too, a
+   background alone would be invisible against the page. Labels are session
+   content -- text stays NORMAL case (no bar-uppercase). N1's cross-fade applies:
+   the pair background-color 0.3s, color 0.3s stands on the tab buttons. */
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 8px 0;
+}
+.tab-bar .tab-btn {
+  font-size: 12px;
+  font-weight: 400;
+  padding: 4px 12px;
+  min-height: 32px;
+  max-width: 220px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sc-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.3s, color 0.3s;
+}
+.tab-bar .tab-btn:hover {
+  color: var(--sc-fg);
+}
+.tab-bar .tab-btn[aria-selected='true'] {
+  background: var(--sc-item-bg);
+  border: 1px solid var(--sc-border);
+  color: var(--sc-fg);
+}

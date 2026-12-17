@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
-import type { MsgRole, ReplyState, Session } from '../types'
+import type { Session, SessionItem } from '../types'
 import { useSession } from '../composables/useSession'
 import { newSession } from '../session'
 import { saveSession, setActive } from '../store'
@@ -21,16 +21,14 @@ interface SessionVm {
   session: { system: string; items: SessionItem[] }
   getEndpoint(): string
   setEndpoint(v: string): void
-  forkMode: boolean
-  forkSig: number
+  sessionsSig: number
   sel(seq: number): boolean
   toggle(seq: number): void
   setModel(v: string): void
-  createForkSession(system: string): Session
-  setForkActive(id: string): void
+  createSession(parentId: string | null, system: string, items?: SessionItem[]): Session
+  sessionList(): Session[]
   resetEphemeral(): void
 }
-type SessionItem = { seq: number; role: MsgRole; content: string; hidden: boolean; state?: ReplyState }
 
 // Mount useSession in a real component so onMounted/watch/computed run.
 function mountSession(): SessionVm {
@@ -42,7 +40,7 @@ function mountSession(): SessionVm {
         get session() { return s.session.value },       // unwrap the computed
         getEndpoint: () => s.endpoint.value,            // read the ref
         setEndpoint: (v: string) => { s.endpoint.value = v }, // write the ref
-        get forkSig() { return s.forkSig.value },       // unwrap the ref
+        get sessionsSig() { return s.sessionsSig.value }, // unwrap the ref
         items: () => s.session.value.items,
       }
     },
@@ -51,20 +49,45 @@ function mountSession(): SessionVm {
   return mount(C).vm as unknown as SessionVm
 }
 
-describe('useSession', () => {
+describe('useSession (one-page tab model)', () => {
   beforeEach(() => { _s = {} })
 
-  it('booted without a fork hash loads the active session from the store', async () => {
+  it('boots into the active session from the store', async () => {
     const s = newSession(null, 'sys'); saveSession(s)
     const w = mountSession(); await flush()
     expect(w.session.system).toBe('sys')
   })
 
-  it('booted as a fork window (#fork=1) uses a fresh empty session', async () => {
-    try { window.location.hash = '#fork=1' } catch {}
+  it('ensure() at boot creates a session when the store is empty', async () => {
     const w = mountSession(); await flush()
-    expect(w.forkMode).toBe(true)
-    expect(w.session.items).toEqual([])
+    const ids = Object.keys(JSON.parse(_s['fcp_sessions']) as Record<string, Session>)
+    expect(ids.length).toBe(1)
+    expect(w.sessionList().length).toBe(1)
+  })
+
+  it('createSession() persists, activates, and bumps sessionsSig', async () => {
+    const w = mountSession(); await flush()
+    const before = w.sessionsSig
+    const created = w.createSession('parent-x', 'sys2', [{ seq: 1, role: 'user', content: 'copied', hidden: false }])
+    expect(created.id).toBeTruthy()
+    const store = JSON.parse(_s['fcp_sessions']) as Record<string, Session>
+    expect(store[created.id].system).toBe('sys2')
+    expect(store[created.id].parent_id).toBe('parent-x')
+    expect(store[created.id].items[0].content).toBe('copied')
+    expect(_s['fcp_active']).toBe(created.id)
+    expect(w.sessionsSig).toBe(before + 1)
+    // The computed now serves the new (active) session.
+    await flush()
+    expect(w.session.system).toBe('sys2')
+  })
+
+  it('sessionList() lists the stored sessions in store order', async () => {
+    const a = newSession(null, 'a'); saveSession(a)
+    const b = newSession(null, 'b'); saveSession(b)
+    setActive(a.id)
+    const w = mountSession(); await flush()
+    const ids = w.sessionList().map(s => s.id)
+    expect(ids).toEqual([a.id, b.id])
   })
 
   it('sel() and toggle() select then clear an item', async () => {
@@ -76,23 +99,6 @@ describe('useSession', () => {
     expect(w.sel(1)).toBe(true)
     w.toggle(1)
     expect(w.sel(1)).toBe(false)
-  })
-
-  it('createForkSession() creates + tracks an in-window fork session', async () => {
-    const w = mountSession(); await flush()
-    const created = w.createForkSession('forksys')
-    expect(created.id).toBeTruthy()
-    expect(created.system).toBe('forksys')
-    // persisted in the isolated fork store
-    const store = JSON.parse(_s['fcp_fork_store'])
-    expect(store[created.id].system).toBe('forksys')
-  })
-
-  it('setForkActive() bumps forkSig so the session computed re-runs', async () => {
-    const w = mountSession(); await flush()
-    const before = w.forkSig
-    w.setForkActive('s_any')
-    expect(w.forkSig).toBe(before + 1)
   })
 
   it('endpoint defaults to localhost when nothing is persisted', async () => {
@@ -132,7 +138,7 @@ describe('useSession', () => {
     expect(_s['model']).toBeUndefined()
   })
 
-  it('resetEphemeral() clears selected + streamed text', async () => {
+  it('resetEphemeral() clears the selection', async () => {
     const w = mountSession(); await flush()
     w.toggle(1)
     expect(w.sel(1)).toBe(true)

@@ -1,0 +1,104 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount } from '@vue/test-utils'
+import type { Msg } from '../memory'
+import App from '../App.vue'
+
+// The session mechanism is ONE PAGE + TABS (17 Dec 2026, session-mechanic act):
+// one tab per stored session, click = switch, 0 extra windows. This suite
+// replaces fork-session-switch.test.ts (the Previous/Next buttons are gone) and
+// new-confirms.test.ts (New asks nothing -- the current session survives as a
+// tab of its own).
+
+vi.mock('../llm', () => ({
+  streamChat: vi.fn(async (_ep: string, _msgs: Msg[], onDelta: (d: string) => void) => { onDelta('reply') }),
+}))
+
+let _store: Record<string, string> = {}
+const mem = {
+  getItem: (k: string) => k in _store ? _store[k] : null,
+  setItem: (k: string, v: unknown) => { _store[k] = String(v) },
+  removeItem: (k: string) => { delete _store[k] },
+  clear: () => { _store = {} },
+  key: (i: number) => Object.keys(_store)[i] || null,
+  length: 0,
+}
+Object.defineProperty(globalThis, 'localStorage', { value: mem, configurable: true })
+
+const flush = async () => { await Promise.resolve(); await Promise.resolve() }
+interface TestW {
+  find(sel: string): any
+  findAll(sel: string): any[]
+}
+const items = (w: TestW) => w.findAll('[style*="border-radius: 6px"]').map((d: any) => d.element.textContent.trim())
+const clickText = async (w: TestW, text: string) => {
+  const node = [...w.findAll('button')].find((b: any) => b.element.textContent.trim() === text)
+  await node.trigger('click'); await flush()
+}
+const clickMenu = async (w: TestW, group: string, item: string) => {
+  const gb = [...w.findAll('button')].find((b) => b.element.textContent.trim() === group)
+  await gb.trigger('click'); await flush()
+  const mi = [...w.findAll('[role="menuitem"]')].find((b) => b.element.textContent.trim() === item)
+  await mi.trigger('click'); await flush()
+}
+const tabs = (w: TestW) => w.findAll('[role="tab"]')
+const clickTab = async (w: TestW, label: string) => {
+  const t = tabs(w).find((t: any) => t.element.textContent.trim() === label)
+  await t.trigger('click'); await flush()
+}
+
+describe('session tabs (one page, click to switch)', () => {
+  beforeEach(() => { try { localStorage.clear() } catch {} })
+
+  it('one tab per session: New adds a tab, clicking a tab restores its content', async () => {
+    const w = mount(App)
+    await w.find('textarea[placeholder*="Message"]').setValue('session A')
+    await clickText(w, 'Send')
+    expect(items(w).join('|')).toContain('session A')
+    expect(tabs(w)).toHaveLength(1)
+    expect(tabs(w)[0].text().trim()).toBe('session A')
+    expect(tabs(w)[0].attributes('aria-selected')).toBe('true')
+
+    // New: a fresh empty session, as a SECOND tab on the same page.
+    await clickMenu(w, 'Session', 'New')
+    expect(tabs(w)).toHaveLength(2)
+    expect(tabs(w)[1].text().trim()).toBe('Session 2')
+    expect(tabs(w)[1].attributes('aria-selected')).toBe('true')
+    expect(tabs(w)[0].attributes('aria-selected')).toBe('false')
+    expect(items(w).join('|')).not.toContain('session A')
+
+    // Click back: the first tab's content is exactly where it was.
+    await clickTab(w, 'session A')
+    expect(items(w).join('|')).toContain('session A')
+    expect(tabs(w)[0].attributes('aria-selected')).toBe('true')
+  })
+
+  it('New stays on the page: 0 window.open, 0 confirm, and the old session lives on', async () => {
+    const openSpy = vi.fn()
+    const openOrig = window.open
+    window.open = openSpy as unknown as typeof window.open
+    const confirmSpy = vi.fn(() => true)
+    const confirmOrig = window.confirm
+    window.confirm = confirmSpy
+
+    const w = mount(App)
+    await w.find('textarea[placeholder*="Message"]').setValue('keep me')
+    await clickText(w, 'Send')
+    await clickMenu(w, 'Session', 'New')
+
+    expect(openSpy).not.toHaveBeenCalled()
+    expect(confirmSpy).not.toHaveBeenCalled()
+    const store = JSON.parse(localStorage.getItem('fcp_sessions') as string) as Record<string, { items: Array<{ content: string }> }>
+    expect(Object.keys(store)).toHaveLength(2)
+    expect(Object.values(store).some(s => s.items.some(i => i.content === 'keep me'))).toBe(true)
+
+    window.open = openOrig
+    window.confirm = confirmOrig
+  })
+
+  it('0 Previous/Next session buttons survive anywhere', () => {
+    const w = mount(App)
+    const labels = [...w.findAll('button')].map((b: any) => b.element.getAttribute('aria-label'))
+    expect(labels).not.toContain('Previous session')
+    expect(labels).not.toContain('Next session')
+  })
+})

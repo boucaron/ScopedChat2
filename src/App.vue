@@ -10,6 +10,7 @@ import { useEditing } from './composables/useEditing'
 import { useFork } from './composables/useFork'
 import Header from './components/Header.vue'
 import ControlsRow from './components/ControlsRow.vue'
+import TabBar from './components/TabBar.vue'
 import ChatList from './components/ChatList.vue'
 import Composer from './components/Composer.vue'
 
@@ -28,10 +29,7 @@ const payload: ComputedRef<RequestExtra & { messages: Msg[]; stream: boolean }> 
 const sd = useSend({ ...st, payload, requestExtra: rt.requestExtra })
 const ed = useEditing({ session: st.session, activeId: st.activeId, sendAll: sd.sendAll })
 const fk = useFork({
-  session: st.session, forkMode: st.forkMode, selected: st.selected,
-  setForkActive: st.setForkActive, createForkSession: st.createForkSession,
-  forkSessionList: st.forkSessionList, forkIndex: st.forkIndex,
-  resetEphemeral: st.resetEphemeral, clearEditing: ed.resetEditing
+  session: st.session, selected: st.selected, createSession: st.createSession
 })
 
 // --- explicit public bindings (no magic spread) -----------------------------
@@ -44,13 +42,13 @@ const settingsOpen = ref(false)
 // shadowing and every unqualified template binding is traceable. The template is
 // byte-identical to before.
 const {
-  endpoint, msgInput, busy, activeId, keyInput, modelInput, forkMode,
-  session, onModelInput, setModel, onKeyInput, clearKey, clearModel, sel, toggle
+  endpoint, msgInput, busy, activeId, keyInput, modelInput,
+  session, sessionList, onModelInput, setModel, onKeyInput, clearKey, clearModel, sel, toggle
 } = st
 const { rpProgress, pingInput, useTools, toolsTime, toolsInfo, openaiMode, thinkingLevel, persistSetting, resetRequestSettings } = rt
 const { send } = sd
 const { editingSeq, editDraft, modify, saveEdit, cancelEdit } = ed
-const { fork, remove, restore, prevForkSession, nextForkSession, newNow, clearSession } = fk
+const { fork, remove, restore, newNow, clearSession } = fk
 
 // Store-layer import helper (kept here: it reads/writes the shared store, not a
 // feature concern that belongs in a composable).
@@ -63,6 +61,7 @@ function onFile(e: Event) {
     importAll(text)
     const ids = Object.keys(listSessions().reduce<Record<string, number>>((m, s) => (m[s.id] = 1, m), {}))
     if (ids.length) { setActive(ids[0]); activeId.value = ids[0] }
+    st.notifySessions()
   }
   r.readAsText(f); (e.target as HTMLInputElement).value = ''
 }
@@ -71,10 +70,16 @@ function onFile(e: Event) {
 // via its own watch, so setting `.value` here (in script, where the ref is not
 // auto-unwrapped) is enough to update it — no extra persistence needed.
 function setEndpoint(v: string) { endpoint.value = v }
+
+// A tab click: switch the active session in place (one page, tabs -- 17 Dec 2026).
+// The store write + the activeId watch carry the rest (selected + sysInput reset;
+// useEditing watches activeId too and clears editing).
+function switchSession(id: string) { setActive(id); activeId.value = id }
 </script>
 
 <template>
-  <!-- Keep component order Header → ControlsRow → ChatList → Composer. The
+  <!-- Keep component order Header → ControlsRow → TabBar → ChatList → Composer
+       (TabBar joined the row on 17 Dec 2026, the tab act). The
        ChatList inline-edit VEditor must appear in document order BEFORE the
        composer's VEditor, so w.find('textarea') resolves to the edit box. In
        the test (jsdom) environment both VEditors fall back to a native
@@ -85,9 +90,6 @@ function setEndpoint(v: string) { endpoint.value = v }
        fills the available height. -->
   <div class="app-shell">
     <Header
-      :fork-mode="forkMode"
-      :prev-fork-session="prevForkSession"
-      :next-fork-session="nextForkSession"
       :new-now="newNow"
       :clear-session="clearSession"
       :fork="fork"
@@ -125,6 +127,11 @@ function setEndpoint(v: string) { endpoint.value = v }
       @update:tools-info="toolsInfo = $event"
       @update:openai-mode="openaiMode = $event"
       @update:thinking-level="thinkingLevel = $event"
+    />
+    <TabBar
+      :active-id="activeId"
+      :session-list="sessionList"
+      @switch="switchSession"
     />
     <ChatList
       :session="session"

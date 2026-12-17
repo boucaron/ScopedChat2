@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
-import ForkNav from './ForkNav.vue'
 import MenuBar from './MenuBar.vue'
 import { useAppLocale } from '../i18n/app'
 
@@ -28,10 +27,10 @@ import { useAppLocale } from '../i18n/app'
 // forwards to a prop owned by App.vue's composable wiring, so behavior is
 // unchanged from the reference.
 // Native elements styled with Quasar's q-* classes (Quasar-as-library skin).
+// Session mechanism (17 Dec 2026, the tab act): ForkNav and the fork-window hash
+// modes are GONE. Session switching lives on the TabBar, which App.vue places
+// between ControlsRow and ChatList. 0 line above this note changed.
 defineProps<{
-  forkMode: boolean
-  prevForkSession: () => void
-  nextForkSession: () => void
   newNow: () => void
   clearSession: () => void
   fork: (isSel?: boolean) => void
@@ -82,11 +81,6 @@ const { t } = useAppLocale()
       />
     </button>
     <strong>{{ t('brand') }}</strong>
-    <ForkNav
-      :fork-mode="forkMode"
-      :prev-fork-session="prevForkSession"
-      :next-fork-session="nextForkSession"
-    />
     <div class="spacer" />
     <MenuBar
       :new-now="newNow"
