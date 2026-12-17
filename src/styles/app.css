@@ -143,6 +143,10 @@ button[disabled] {
   transform: none;
 }
 .send-btn { background: var(--sc-accent); color: #fff; border-color: var(--sc-accent); }
+/* ASK 8 at the owner's word (recommendation B): night face measured white on
+   --sc-accent #6ea0ff at 2.58:1 -- dark ink on the loud blue instead, measured
+   7.03:1. Day face and the shared --sc-accent value stand untouched. */
+body.body--dark .send-btn { color: #10161f; }
 .send-btn:hover { filter: brightness(1.08); }
 
 /* --- Header --- */

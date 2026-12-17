@@ -1888,6 +1888,29 @@ files / 114 tests; vite build ok). 0 push.
 
 ---
 
+### 2026-12-17 -- ASK 8: night Send button gets dark ink, contrast fixed (owner's word "Recommendation")
+
+ASK 8, REMAINS row 3 (the named Send-button finding), ruled at the owner's word
+"Recommendation" -- option B of three stands as the order: paint the label+icon with
+dark ink in the night face only.
+
+Re-taken before the act: .send-btn paints background var(--sc-accent) with color #fff
+(app.css:145, read whole); night accent #6ea0ff (app.css:67), day #2f6feb (app.css:38).
+Ratios recomputed with a fresh calculation: white on night accent 2.58:1 (fails WCAG
+4.5), white on day accent 4.57:1 (passes, 0 touched), dark ink #10161f on night accent
+7.03:1. Shared accent var stands: 12+ rules use it, 0 changed.
+
+ACT: one rule added in src/styles/app.css beside the existing pair --
+body.body--dark .send-btn { color: #10161f; } -- with a short comment naming the
+numbers. File 1432 -> 1436 lines. Day face untouched; hover rule untouched.
+(My first write said 1437; mended to the re-taken 1436 before the commit.)
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20
+files / 114 tests; vite build ok). OWED to the owner's eye: the Send button in the
+night face, ready send and hover. 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
