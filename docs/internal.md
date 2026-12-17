@@ -1841,6 +1841,31 @@ still 822 lines, eol still i/crlf w/crlf. 0 push.
 
 ---
 
+### 2026-12-17 -- ASK 5: the badge words (sending)/(receiving)/(error) now follow the language (owner's word "Recommendation")
+
+ASK 5, REMAINS row 2 item 4, ruled at the owner's word "Recommendation" -- the hand's
+recommendation (translate) stands as the order. Named 17 Dec by the role-badge section
+as "the thinking-state words are still raw enum text". Re-taken before the act: the
+badge template (ChatList.vue, whole-line read) built ' (' + it.state + ')' from the raw
+enum; ReplyState = sending | receiving | complete | error (types.ts:12); 0 tests pin
+the bracket words (exact greps answered 0).
+
+ACT: 3 keys (stateSending / stateReceiving / stateError) added to src/i18n/app.ts --
+3 union entries + 27 value lines (9 x 3), file 822 -> 852, CRLF kept (i/crlf w/crlf).
+Words: en sending/receiving/error (0 change for English faces), de Senden/Empfangen/
+Fehler, es enviando/recibiendo/error, fr envoi/reception/erreur, ja, ko, pt, ru, zh
+localized beside each locale's existing role pair. ChatList.vue: a stateLabel() helper
+mirrors roleLabel() (anything outside the three states still passes through raw) and
+the template now calls it -- comparisons and the wire enum keep the English words, per
+the standing payload rule. English face renders byte-identical to before.
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 20
+files / 114 tests; vite build ok); built bundle dist/assets/index-CY3__jLH.js carries
+the new strings (grep proven). OWED to the owner's eye: a send in French or another
+language, night and day faces. 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
