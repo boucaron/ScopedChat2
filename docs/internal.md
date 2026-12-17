@@ -906,6 +906,30 @@ the default). Proof from the built bundle: the shipped string is `...request bod
 
 ---
 
+### 2026-12-17 -- contrast audit performed, ONLY the contrast: light --sc-muted 4.29/4.01 -> 5.41/5.05 (owner's word "Just do the Contrast changed")
+
+State re-taken before the write: HEAD fab4f36, [ahead 24], 0 pushed; the full first attempt
+bd54c96 stands reverted at his word. This redo carries the contrast part ONLY -- the dead keys
+and the stale verifier number stay as named findings, 0 line of either touched here.
+
+The audit. First ratios ever measured in this repo -- grep WCAG/contrast answered 0 in src/
+before this session. Method: WCAG relative luminance, 8-bit sRGB, ratios to 2 decimals, read on
+the tokens as committed in src/styles/app.css. LIGHT --sc-fg #1a1a1a answers 17.40:1 on
+--sc-item-bg #ffffff and 16.26:1 on --sc-page-bg #f7f7f8 -- stands. LIGHT --sc-muted #7a7a7a
+answers 4.29:1 on --sc-item-bg and 4.01:1 on --sc-page-bg -- both FAIL the 4.5:1 AA floor for
+the 13px body rows and 12px caption rows this token paints. It moves to #6a6a6a: 5.41:1 on
+--sc-item-bg, 5.05:1 on --sc-page-bg. The DARK face stands untouched: --sc-fg #ececec 13.42:1
+item / 15.30:1 page; --sc-muted #9a9a9a 5.63:1 item / 6.42:1 page. 0 dark token moved, 0
+selector touched, 0 other hex touched. NoteNode's measured-block pattern (their style.css:80-98,
+1.20:1 broken -> 8.30:1 fixed) is the model, read from their committed text, nothing copied. A
+dated audit comment stands beside the moved token. Proof after build: dist CSS carries 6a6a6a x 1
+and 7a7a7a x 0; the only 7a7a7a left in src/ is the comment's own citation of the old value.
+
+Checks at this landing: vue-tsc 0, eslint 0 errors / 7 pre-existing warnings, vitest 19 files /
+98 tests, vite build ok.
+
+---
+
 ## Verifier commands
 
 ```bash

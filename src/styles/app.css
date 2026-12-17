@@ -10,11 +10,21 @@
  * div in ChatList.vue — a test asserts `[style*="border-radius: 6px"]`.
  */
 
+/* N2 (2026-12-17, at the owner's word "Just do the Contrast changed"): the first contrast
+   ratios ever measured in this repo (grep WCAG/contrast answered 0 before this block), written
+   NoteNode-style after their 1.20:1 -> 8.30:1 block. WCAG relative luminance, 8-bit sRGB. LIGHT
+   face re-taken: --sc-fg #1a1a1a answers 17.40:1 on --sc-item-bg #ffffff and 16.26:1 on
+   --sc-page-bg #f7f7f8 -- stands. --sc-muted #7a7a7a answers 4.29:1 on --sc-item-bg and 4.01:1
+   on --sc-page-bg -- both FAIL the 4.5:1 AA floor this token earns at body size (13px rows, 12px
+   captions). It moves to #6a6a6a: 5.41:1 on --sc-item-bg, 5.05:1 on --sc-page-bg. DARK face
+   stands untouched: --sc-fg #ececec 13.42:1 item / 15.30:1 page; --sc-muted #9a9a9a 5.63:1 item
+   / 6.42:1 page. 0 dark token moved, 0 selector touched. */
+
 :root {
   --sc-page-bg: #f7f7f8;
   --sc-item-bg: #ffffff;
   --sc-fg: #1a1a1a;
-  --sc-muted: #7a7a7a;
+  --sc-muted: #6a6a6a;
   --sc-border: #dddddd;
   --sc-input-bg: #ffffff;
   --sc-accent: #2f6feb;
