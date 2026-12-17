@@ -1021,3 +1021,16 @@ body.body--dark .menu-panel {
 .settings-dialog {
   width: min(720px, 100%);
 }
+
+/* Model name field slightly enlarged (17 Dec 2026, the owner's word "enlarge also the field
+   of the model name slightly"): the OpenAI-mode model input shares its row with the quick-pick
+   select and the refresh/clear buttons -- all flex: 1 1 auto with content-driven bases, so a
+   long option in the quick-pick squeezed the input. The input carries class
+   model-name-field (ControlsRow.vue) and gets flex-grow 2: it now takes TWICE the surplus
+   space of the quick-pick. 0 min-width here on purpose -- grow-only cannot overflow a narrow
+   viewport (the dialog goes 100% below 720px and phone rows keep wrapping 0 hard floor).
+   The llama.cpp-mode picker needs nothing: its row is select + buttons and the select already
+   owns the whole remainder. */
+.settings-connection .model-name-field {
+  flex-grow: 2;
+}

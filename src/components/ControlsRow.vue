@@ -215,6 +215,7 @@ function doReset() {
                  llama.cpp mode: the picker replaces the input entirely. -->
             <input
               v-if="openaiMode"
+              class="model-name-field"
               :value="modelInput"
               :placeholder="t('model')"
               :aria-label="t('model')"

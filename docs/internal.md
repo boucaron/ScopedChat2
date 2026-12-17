@@ -869,6 +869,19 @@ tests, build ok.
 
 ---
 
+### 2026-12-17 -- model name field slightly enlarged (one line, per the rule above)
+
+The owner's word: "enlarge also the field of the model name slightly". The OpenAI-mode model
+input (ControlsRow.vue, now `class="model-name-field"`) gets `flex-grow: 2` -- its row is
+caption + input + quick-pick select + refresh/clear buttons, all `flex: 1 1 auto` with
+content-driven bases, so a long quick-pick option squeezed the input; the input now takes twice
+the surplus space. 0 min-width on purpose (grow-only cannot overflow a narrow viewport). The
+llama.cpp-mode picker needs nothing: its select already owns the whole row remainder. Built CSS
+carries `.settings-connection .model-name-field{flex-grow:2}`. Checks green: vue-tsc 0, eslint 0
+errors / 7 warnings, vitest 19 files / 98 tests, build ok.
+
+---
+
 ## Verifier commands
 
 ```bash
