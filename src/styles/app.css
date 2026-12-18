@@ -1469,3 +1469,46 @@ body.body--dark .menu-panel {
   display: flex;
   justify-content: flex-end;
 }
+
+/* --- COMPOSER FOOTER OVERFLOW (2026-12-18, the owner's ordered ask: check whether
+   ScopedChat2 is impacted by the assistant-footer overflow defect just fixed in NoteNode,
+   and if so fix it there) ---
+   IMPACTED: yes. Both readings re-taken in this file:
+     - .native-composer (:563-577) caps the footer with `max-height: 50vh` (:576) and carries
+       0 overflow line -- a cap with NO bar.
+     - .vditor-composer-vditor (:598-606) -- the footer's Vditor mount (VEditor.vue:41 default
+       mountClass, rendered at :196) -- carries 0 max-height and 0 overflow line.
+   Its height is content-driven, and the vendor `.vditor-reset { overflow: auto }`
+   (public/vditor/dist/index.css:825-834, :830) scrolls only a BOXED height -- the mount has
+   none -- so a long draft grew the mount past the 50vh cap and, per CSS, an element with
+   visible overflow paints past its box: the spill landed outside the footer's edge. Same
+   shape, same cause as NoteNode's assistant composer.
+   THE FIX (sibling: NoteNode 68f04d9 -- bar on the footer + bounded max-height with
+   overflow-y:auto on the editor mount inside it). Append-only: the two rules below stand
+   AFTER the two quoted above at the same 0,1,0 specificity, so the later rule wins and 0
+   !important is needed. 0 standing line rewritten -- the 50vh cap, the min-heights, the
+   paddings and the Send row all stand untouched.
+     1. a bar on the footer itself -- the catch-all scroller;
+     2. a cap on the mount WITH its own bar -- a long draft now scrolls inside the editor box.
+   THE CALC, taken from this file's own numbers (0 copy of NoteNode's 12px): box-sizing is
+   border-box app-wide (quasar.css:3-5 `*, *:before, *:after { box-sizing: inherit }` fed by
+   :20-21 `html, body { box-sizing: border-box }`, and app.css carries 0 box-sizing line of
+   its own), so the footer's 50vh BOX already spends its 1px border-top (:568) and its
+   padding `6px 8px` (--sc-pad, :40 -- 6 top + 6 bottom = 12): inner content area =
+   50vh - 13px. The mount cap is set to exactly that. Note the mount spends a further 12px
+   padding + 2px border (:601-602, its own box) before its text starts -- stated, 0 moved.
+   WHAT THE BAR ANSWERS: with the drop hint showing (.composer-drop-hint takes flex-basis
+   100% and `gap: var(--sc-gap)` :566 adds a 6px ROW gap once the footer wraps) the footer
+   rows can exceed 50vh together -- the footer's own bar covers that case; the mount cap
+   keeps the editor row alone inside.
+   ONE FACE OWED TO THE OWNER'S EYE, 0 fixed here: `overflow-y: auto` computes overflow-x
+   visible -> auto (the lesson this file recorded for the menu panel at :1006-1020), so a
+   very narrow viewport could draw a horizontal bar on the footer. 0 measure taken here --
+   jsdom reads no CSS; it waits for the owner's browser reading. */
+.native-composer {
+  overflow-y: auto;
+}
+.vditor-composer-vditor {
+  max-height: calc(50vh - 13px);
+  overflow-y: auto;
+}

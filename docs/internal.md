@@ -2074,11 +2074,72 @@ vite build ok). OWED to the owner's eye: in the browser -- click row 1, Shift+cl
 
 ---
 
+### 2026-12-18 -- composer footer overflow: the 50vh cap finally gets a bar (owner's ordered ask: "check whether ScopedChat2 is impacted by the assistant-footer overflow defect just fixed in NoteNode, and if so fix it there")
+
+IMPACTED: yes -- the same shape as NoteNode's assistant composer, and the sibling fix is
+NoteNode `68f04d9` (bar on the footer + bounded max-height with overflow-y:auto on the editor
+mount inside it). Both rules were read whole first:
+
+- `.native-composer` (`src/styles/app.css:563-577`) caps the footer with `max-height: 50vh`
+  (:576) and carries **0 overflow line** -- a cap with no bar.
+- `.vditor-composer-vditor` (:598-606), the footer's Vditor mount (VEditor.vue's default
+  `mountClass` at :41, rendered at :196), carries **0 max-height and 0 overflow line**.
+
+Its height is content-driven; the vendor `.vditor-reset { overflow: auto }`
+(`public/vditor/dist/index.css:825-834`, the `auto` at :830) scrolls only a BOXED height and
+the mount has none, so a long draft grew the mount past 50vh and -- visible overflow paints
+past its box -- the spill landed outside the footer's edge. Machine proof the pins below
+catch the defect rather than decorate it: a node read of `git show HEAD:src/styles/app.css`
+answered `overflow-y: auto` = false in BOTH blocks before this commit.
+
+THE FIX (1 tracked path): an append-only dated block at the tail of `src/styles/app.css`
+(1471 -> 1514 lines, 43 added / 0 removed, 0 standing line rewritten, numstat proof). It adds
+`overflow-y: auto` to `.native-composer` and `max-height: calc(50vh - 13px); overflow-y: auto`
+to `.vditor-composer-vditor`. Both new rules sit AFTER the standing ones at the same 0,1,0
+specificity, so the later rule wins and **0 `!important` was needed**. The 50vh cap, both
+min-heights, every padding and the Send row stand untouched.
+
+THE 13px, taken from this file's own numbers -- 0 copy of NoteNode's 12px. box-sizing is
+border-box app-wide (`quasar.css:3-5` `*, *:before, *:after { box-sizing: inherit }` fed by
+:20-21 `html, body { box-sizing: border-box }`; app.css carries 0 box-sizing line of its own),
+so the footer's 50vh BOX spends its 1px `border-top` (:568) plus its `padding: var(--sc-pad)`
+= `6px 8px` (:40 -- 6 top + 6 bottom = 12). Inner content area = 50vh - 13px; the mount cap is
+set to exactly that. The mount then spends its own 12px padding + 2px border (:601-602) before
+its text starts -- stated, 0 moved. With the drop hint showing (`.composer-drop-hint` takes
+flex-basis 100% and `gap: var(--sc-gap)` :566 adds a 6px ROW gap once the footer wraps) the
+footer rows can exceed 50vh together -- the footer's own bar answers that case.
+
+TESTS: `src/__tests__/composer-overflow.test.ts` NEW, 2 pins -- one per rule, each asserting
+the cascade carries the cap AND a bar. Suite 21 files / 120 tests -> **22 files / 122 tests**.
+Why a stylesheet read rather than a mounted render, and why from disk: this suite has 0 CSS-read
+pin of its own (jsdom reads no CSS -- `menu-bar.test.ts` names it; `vitest.config.ts` says
+"tests assert DOM/behavior, not styles"), and a mounted render cannot see max-height or
+overflow at all. Two idioms were probed and rejected in the open: `../styles/app.css?raw`
+returned a string of LENGTH 0 (Vitest stubs CSS imports -- its `css` option stands off and this
+config never turns it on; 0 config was flipped to feed one test), and
+`new URL('../styles/app.css', import.meta.url)` threw "The URL must be of scheme file" under
+jsdom. The pin therefore reads the file from the repo root with `node:fs` -- the same file
+`main.ts:11` imports last, after quasar.css and vditor's own css.
+
+CHECKS: gate green (vue-tsc 0; eslint 0 errors / 7 pre-existing warnings; vitest 22 files /
+122 tests; vite build ok). 0 CR added: app.css carried 1120 CR bytes before and 1120 after --
+it is a mixed-EOL file as committed, and the 43 new lines carry 0 CR; the new suite carries 0
+CR and 0 non-ASCII (app.css's 6 pre-existing non-ASCII lines stand untouched). OWED to the
+owner's eye, 0 fixed here: `overflow-y: auto` computes overflow-x visible -> auto (the lesson
+this file already recorded for the menu panel at app.css:1006-1020), so a very narrow viewport
+could draw a horizontal bar on the composer -- 0 measure taken, jsdom reads no CSS. The inline
+edit box was inspected and NOT touched: it lives inside `.native-list` (:228-234, the bar at
+:231), which already carries `overflow-y: auto`, and it carries 0 vh cap of its own -- a
+different situation, 0
+defect claimed. 0 push.
+
+---
+
 ## Verifier commands
 
 ```bash
 npx vue-tsc --noEmit   # → exit 0
 npx eslint .           # → 0 errors
-npx vitest run         # → 20 files / 114 tests
+npx vitest run         # -> 22 files / 122 tests (re-taken 2026-12-18; the line stood 20/114, stale the same way 2c1e326 corrected 75/75)
 npx vite build         # → dist/ succeeds
 ```
